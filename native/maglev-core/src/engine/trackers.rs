@@ -29,7 +29,7 @@ impl MaglevEngine {
         let not_running = || {
             EngineError::new(
                 ErrorCode::Unsupported,
-                "Find more peers only works while a torrent is downloading or seeding",
+                "「查找更多节点」仅在种子下载或做种时可用",
             )
         };
         let _tick = self.tick_lock.lock().await;
@@ -76,7 +76,7 @@ impl MaglevEngine {
         let not_running = || {
             EngineError::new(
                 ErrorCode::Unsupported,
-                "Find more peers only works while a torrent is downloading or seeding",
+                "「查找更多节点」仅在种子下载或做种时可用",
             )
         };
         if !self.is_active_transfer(&id, &h) {
@@ -84,7 +84,7 @@ impl MaglevEngine {
         }
         if let Err(secs) = self.reannounce_limiter.lock().try_acquire(&id, Instant::now()) {
             return Err(EngineError::retry_later(
-                format!("Try again in {secs} seconds"),
+                format!("请在 {secs} 秒后重试"),
                 secs,
             ));
         }
@@ -120,7 +120,7 @@ impl MaglevEngine {
         self.handle.spawn(async move {
             let outcome = match tokio::time::timeout(OP_TIMEOUT, me.restart_peer_sources(&id, &h)).await {
                 Ok(r) => r,
-                Err(_) => Err(EngineError::internal("That took too long. Try again.")),
+                Err(_) => Err(EngineError::internal("耗时过长。请重试。")),
             };
             if let Err(e) = outcome {
                 warn!("re-announce after a file change failed for {id}: {}", e.message);
@@ -188,7 +188,7 @@ impl MaglevEngine {
                 if pending {
                     Err(EngineError::new(
                         ErrorCode::NotReady,
-                        "Maglev is still getting this torrent's details. Try again in a moment.",
+                        "Maglev 仍在获取该种子的详细信息。请稍后重试。",
                     ))
                 } else {
                     Err(EngineError::not_found())
@@ -203,7 +203,7 @@ impl MaglevEngine {
         if h.maglev_private().unwrap_or(false) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Private torrents only use the trackers they came with.",
+                "私有种子只使用自带的追踪器。",
             ));
         }
         Ok(())
@@ -279,14 +279,14 @@ impl MaglevEngine {
         if wanted.is_empty() {
             return Err(EngineError::new(
                 ErrorCode::InvalidArgument,
-                "Choose which tracker to remove",
+                "选择要移除的追踪器",
             ));
         }
         let (id, h) = self.handle_with_metadata(id)?;
         Self::reject_if_private(&h)?;
         let current = h.trackers();
         let found = find_tracker(&current, wanted).ok_or_else(|| {
-            EngineError::new(ErrorCode::NotFound, "That tracker isn't in the list")
+            EngineError::new(ErrorCode::NotFound, "该追踪器不在列表中")
         })?;
         let next: Vec<String> = current.into_iter().filter(|u| *u != found).collect();
         h.set_trackers(next);
@@ -304,13 +304,13 @@ impl MaglevEngine {
         if self.meta.lock().get(&key).is_some_and(|m| m.private_discovery) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "This torrent may include a private tracker. Get the original file from your indexer.",
+                "该种子可能包含私有追踪器。请从索引站获取原始文件。",
             ));
         }
         let info_bytes = h.with_metadata(|m| m.info_bytes.clone()).map_err(|_| {
             EngineError::new(
                 ErrorCode::NotReady,
-                "Maglev is still getting this torrent's details. Try again in a moment.",
+                "Maglev 仍在获取该种子的详细信息。请稍后重试。",
             )
         })?;
         let trackers = h.trackers();
@@ -320,7 +320,7 @@ impl MaglevEngine {
             let (code, message) = classify_runtime_error(&e.to_string());
             match code {
                 ErrorCode::DiskFull | ErrorCode::Permission => EngineError::new(code, message),
-                _ => EngineError::internal("Couldn't save the .torrent file. Try again."),
+                _ => EngineError::internal("无法保存 .torrent 文件。请重试。"),
             }
         })?;
         Ok(TorrentExported {

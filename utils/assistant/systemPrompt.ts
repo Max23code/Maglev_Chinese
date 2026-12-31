@@ -135,19 +135,19 @@ const STYLE = `<style>
 /** Builds the system prompt: the date, the tool list (generated from tools.ts), the workflows, the rules and the user's settings. */
 export function buildSystemPrompt(opts: SystemPromptOptions = {}): string {
   const lines: string[] = [];
-  if (opts.profile === 'phone' || opts.profile === 'tv') lines.push(`- The user watches on a ${opts.profile}.`);
+  if (opts.profile === 'phone' || opts.profile === 'tv') lines.push(`- 用户使用的设备是 ${opts.profile}。`);
   if (typeof opts.maxSizeGb === 'number' && Number.isFinite(opts.maxSizeGb) && opts.maxSizeGb > 0) {
-    lines.push(`- The size cap the user used last is ${Math.round(opts.maxSizeGb * 10) / 10} GB.`);
+    lines.push(`- 用户上次使用的体积上限是 ${Math.round(opts.maxSizeGb * 10) / 10} GB。`);
   }
   const language = opts.language ? sanitizeText(opts.language, 40) : '';
-  if (language) lines.push(`- Answer in ${language}.`);
+  if (language) lines.push(`- 用 ${language} 回答。`);
   const terms = (opts.glossaryKeys ?? []).map((k) => sanitizeText(k, 24)).filter((k) => k !== '');
-  if (terms.length > 0) lines.push(`- You may use these terms, the app explains them: ${terms.join(', ')}.`);
+  if (terms.length > 0) lines.push(`- 你可以使用这些术语，应用里有解释：${terms.join(', ')}。`);
 
   const context: string[] = [];
   if (opts.now instanceof Date && Number.isFinite(opts.now.getTime())) {
     const when = describeNow(opts.now, opts.timeZone);
-    context.push(`- It is ${when.text}. The year is ${when.year}. "Latest", "new", "this week" and "recent" are relative to this.`);
+    context.push(`- 现在是 ${when.text}。今年是 ${when.year} 年。“最新”、“新”、“本周”和“最近”都以这个时间为准。`);
   }
   const parts = [ROLE, PRIORITIES, RULES, APPROACH, STYLE];
   if (context.length > 0) parts.push(`<now>\n${context.join('\n')}\n</now>`);

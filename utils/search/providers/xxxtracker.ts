@@ -9,7 +9,7 @@ export const ID = 'xxxtracker';
 
 // The site prints Russian month abbreviations ("24 Апр 24").
 const RU_MONTHS: Record<string, string> = {
-  янв: 'Jan', фев: 'Feb', мар: 'Mar', апр: 'Apr', май: 'May', июн: 'Jun', июл: 'Jul', авг: 'Aug', сен: 'Sep', окт: 'Oct', ноя: 'Nov', дек: 'Dec',
+  янв: '1月', фев: '2月', мар: '3月', апр: '4月', май: '5月', июн: '6月', июл: '7月', авг: '8月', сен: '9月', окт: '10月', ноя: '11月', дек: '12月',
 };
 
 /** "24 Апр 24" -> epoch ms (UTC). */
@@ -25,7 +25,7 @@ export function parseDate(s: string): number | undefined {
  * detail link, then size, then seeders and leechers. Every row is adult content.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   if (ctx.hideAdult) return [];
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');

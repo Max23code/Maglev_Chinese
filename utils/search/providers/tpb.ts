@@ -41,7 +41,7 @@ export function isTrustedUploader(status: unknown): boolean {
 
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const rows = parseJson(body);
-  if (!Array.isArray(rows)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(rows)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const r of rows) {
     // The "No results returned" sentinel has id 0 and an all-zero hash.
@@ -78,7 +78,7 @@ export const tpb: SearchProvider = {
   mirrors: ['https://apibay.org'],
   categories: ['movies', 'tv', 'music', 'apps', 'games', 'books', 'other', 'adult'],
   nsfw: false,
-  unsafeReason: 'Many fake or malware uploads. Check comments before downloading.',
+  unsafeReason: '很多上传是假的或带恶意软件。下载前先看评论。',
   enabledByDefault: false,
   method: 'json',
   canPage: false,

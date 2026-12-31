@@ -12,7 +12,7 @@ export const ID = 'fitgirl';
  * and `resolveMagnet` reads the post when the user adds one. `infoHash` is a stand-in (`fitgirl:<post id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<article/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<article/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const art of body.split(/<article\b/i).slice(1)) {
     const open = /^([^>]*)>/.exec(art)?.[1] ?? '';
@@ -55,9 +55,9 @@ export const fitgirl: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', '页面上没有磁力链接');
     return found;
   },
 };

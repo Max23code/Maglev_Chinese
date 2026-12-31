@@ -27,7 +27,7 @@ export const FilterPills = memo(function FilterPills({ value, counts, onChange }
       <ScrollView
         horizontal
         accessibilityRole="radiogroup"
-        accessibilityLabel="Filter"
+        accessibilityLabel="筛选"
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}
         style={styles.scroll}

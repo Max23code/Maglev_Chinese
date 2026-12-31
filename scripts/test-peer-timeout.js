@@ -71,15 +71,15 @@ async function main() {
 
   console.log('settings row and search');
   const q = read('components/settings/QueueSection.tsx');
-  check('row label', /label="Stop a stuck torrent after"/.test(q));
-  check('timeout uses the shared slider and persisted stops', /<SliderSetting\s+label="Stop a stuck torrent after"[^>]*stops=\{PEER_TIMEOUT_OPTIONS\}/.test(q));
+  check('row label', /label="卡住的种子在以下时间后停止"/.test(q));
+  check('timeout uses the shared slider and persisted stops', /<SliderSetting\s+label="卡住的种子在以下时间后停止"[^>]*stops=\{PEER_TIMEOUT_OPTIONS\}/.test(q));
   check('ratio and duration keep their buttons', ['RATIOS', 'DURATIONS'].every(name => q.split('<ChipGroup').slice(1).some(part => part.split('/>')[0].includes('options={' + name + '}'))));
-  check('labels are available for every minute value', ['5 min', '10 min', '30 min', '1 hour', '3 hours', '6 hours', '12 hours', 'Never'].every((l, i) => q.includes(PEER_TIMEOUT_OPTIONS[i] + ": '" + l + "'")));
+  check('labels are available for every minute value', ['5 min', '10 min', '30 min', '1 hour', '3 hours', '6 hours', '12 hours', '从不'].every((l, i) => q.includes(PEER_TIMEOUT_OPTIONS[i] + ": '" + l + "'")));
   check('row writes peerTimeoutMins', /peerTimeoutMins: v/.test(q));
-  const entry = SETTINGS_INDEX.find((x) => x.title === 'Stop a stuck torrent after');
+  const entry = SETTINGS_INDEX.find((x) => x.title === '卡住的种子在以下时间后停止');
   check('search entry exists on the speed page', !!entry && entry.page === 'speed');
   for (const kw of ['timeout', 'peers', 'stalled', 'stuck', 'waiting']) {
-    check(`searching "${kw}" finds it`, searchSettings(kw).some((r) => (r.entry ?? r).title === 'Stop a stuck torrent after'));
+    check(`searching "${kw}" finds it`, searchSettings(kw).some((r) => (r.entry ?? r).title === '卡住的种子在以下时间后停止'));
   }
 
   console.log('Rust wiring');

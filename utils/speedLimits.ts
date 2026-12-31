@@ -16,7 +16,7 @@ export const MAX_MB = 1000;
 
 /** "512 KB/s" below 1 MB/s, "5 MB/s", "7.5 MB/s" or a typed "2.55 MB/s" above; "Unlimited" for 0. */
 export function formatLimit(bytesPerSec: number): string {
-  if (bytesPerSec <= 0) return 'Unlimited';
+  if (bytesPerSec <= 0) return '不限';
   const mb = bytesPerSec / BYTES_PER_MB;
   return mb >= 1 ? `${parseFloat(mb.toFixed(2))} MB/s` : `${Math.round(bytesPerSec / 1024)} KB/s`;
 }
@@ -39,4 +39,4 @@ export const bpsToMb = (bps: number) => (bps > 0 ? bps / BYTES_PER_MB : Infinity
 export const mbToBps = (mb: number) => (mb === Infinity || !(mb > 0) ? 0 : Math.round(mb * BYTES_PER_MB));
 
 /** A slider value with the same words as a transfer page's Speed limit row: "512 KB/s", "5 MB/s", "No limit". */
-export const formatLimitMb = (mb: number) => (mb === Infinity ? 'No limit' : formatLimit(mbToBps(mb)));
+export const formatLimitMb = (mb: number) => (mb === Infinity ? '不限速' : formatLimit(mbToBps(mb)));

@@ -45,7 +45,7 @@ const CHIP_VECTORS = [
   { id: 4, labels: ['CAM', 'x264', 'AC3'] },
   { id: 14, labels: ['2160p', 'WEB-DL', 'Dolby Vision', 'H.265', 'DD+'] },
   { id: 17, labels: ['BluRay', '1080p', 'Hi10P', 'FLAC', 'Multi-audio'] },
-  { id: 18, labels: ['720p', 'HDRip', 'Burned-in subs', 'x264', 'AAC'] },
+  { id: 18, labels: ['720p', 'HDRip', '硬字幕', 'x264', 'AAC'] },
   { id: 19, labels: ['Multi-audio', '1080p', 'WEB', 'x264'] },
   { id: 22, labels: ['1080p', 'HDTV', 'MPEG-2'] },
 ];

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Bookmarks screen: a full list with search, reached from the browser page menu and from "See all" on the start page.
+// The Bookmarks screen: a full list with search, reached from the browser page menu and from "查看全部" on the start page.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -151,15 +151,15 @@ const copy = read('constants/bookmarkCopy.ts');
 for (const k of ['screenTitle', 'menuRow', 'searchPlaceholder', 'noResults', 'seeAllBookmarksLabel', 'moreLabel']) check(`bookmarkCopy.${k}`, new RegExp(`\\b${k}\\b`).test(copy));
 
 // 6. Move to top, Settings row, saved-state icon.
-check('copy has Move to top', /moveToTop:\s*'Move to top'/.test(copy));
+check('copy has Move to top', /moveToTop:\s*'移到顶部'/.test(copy));
 check('Bookmarks screen offers Move to top, hidden for the first', /M\.moveToTop/.test(screen) && /moveBookmark\(\w+\.id, 0\)/.test(screen) && /shown\[0\]\?\.id !== /.test(screen));
 check('Start page offers Move to top, hidden for the first', /M\.moveToTop/.test(start) && /moveBookmark\(target\.id, 0\)/.test(start) && /bookmarks\[0\]\?\.id !== /.test(start));
 const sb = read('app/settings/browser.tsx');
 check('Settings has a Bookmarks row to /browser-bookmarks', /title=\{bookmarkCopy\.screenTitle\}[\s\S]{0,120}router\.push\('\/browser-bookmarks'\)/.test(sb));
 const idx = read('utils/settingsIndex.ts');
-check('settings index has the Bookmarks row', /"browser-open-bookmarks",\s*"Bookmarks"/.test(idx));
+check('settings index has the Bookmarks row', /"browser-open-bookmarks",\s*"书签"/.test(idx));
 check('address bar shows a Bookmarked indicator that opens the sheet', /findBookmark\(bookmarks, page\.url\)/.test(browser) && /accessibilityLabel=\{bookmarkCopy\.savedIndicator\}/.test(browser) && /<BookmarkSheet/.test(browser));
-check('indicator copy', /savedIndicator:\s*'Bookmarked'/.test(copy));
+check('indicator copy', /savedIndicator:\s*'已加入书签'/.test(copy));
 
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('\nbookmarks screen: all checks passed');

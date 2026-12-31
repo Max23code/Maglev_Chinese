@@ -53,8 +53,8 @@ function ResultRowImpl({ name, category, sizeBytes, seeders, leechers, age, via,
   const narrow = useNarrowText();
   const size = sizeBytes ? formatBytes(sizeBytes) : '—';
   const kind = mediaKind({ name, category });
-  const seedWords = seeders === undefined ? 'seeders unknown' : `${seeders.toLocaleString('en-US')} seeding`;
-  const leechWords = leechers === undefined ? 'downloaders unknown' : `${leechers.toLocaleString('en-US')} downloading`;
+  const seedWords = seeders === undefined ? '做种数未知' : `${seeders.toLocaleString('en-US')} seeding`;
+  const leechWords = leechers === undefined ? '下载数未知' : `${leechers.toLocaleString('en-US')} downloading`;
   const label = `${MEDIA_WORD[kind]}, ${size}, ${seedWords}, ${leechWords}${age ? `, uploaded ${age}` : ''}, via ${via}`;
   const badge = sharingBadge(seeders);
   // The whole card lights up while a finger is on it (same colour as a pressed ListRow), and stays lit while held.
@@ -68,11 +68,11 @@ function ResultRowImpl({ name, category, sizeBytes, seeders, leechers, age, via,
           haptic('select');
           onOpen();
         }}
-        accessibilityHint="Press and hold for the same details"
+        accessibilityHint="长按可查看相同详情"
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         accessibilityRole="button"
-        accessibilityLabel={`${name}. ${label}. Show details`}
+        accessibilityLabel={`${name}。${label}。显示详情`}
       >
         <View style={styles.tile} importantForAccessibility="no-hide-descendants">
           <PixelIcon name={KIND_ICON[kind]} size={20} color={colors.text} />
@@ -110,10 +110,10 @@ function ResultRowImpl({ name, category, sizeBytes, seeders, leechers, age, via,
             </View>
           ) : null}
           {risky ? (
-            <View style={styles.risk} accessible accessibilityLabel={`Risky source: ${risky.join(', ')}`}>
+            <View style={styles.risk} accessible accessibilityLabel={`风险源：${risky.join(', ')}`}>
               <PixelIcon name="warning" size={16} color={colors.warning} />
               <Text style={styles.riskText} numberOfLines={1}>
-                Risky source: {risky.join(', ')}
+                风险源：{risky.join(', ')}
               </Text>
             </View>
           ) : null}

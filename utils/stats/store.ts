@@ -120,7 +120,7 @@ function addMonthTotals(current: readonly number[], incoming: readonly number[])
   return incoming.map((value, index) => {
     const base = current[index] ?? 0;
     if (!(base >= 0 && value >= 0 && value <= Number.MAX_SAFE_INTEGER - base)) {
-      throw new Error('Stats month totals are outside the supported range');
+      throw new Error('统计月度合计超出支持范围');
     }
     return base + value;
   });
@@ -171,7 +171,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
     }
     const write = await t.run('INSERT INTO stats_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]);
     if (write.changes === 0 && !(await t.all('SELECT 1 FROM stats_meta WHERE key = ? AND value = ?', [key, value])).length) {
-      throw new Error('Stats metadata was not saved');
+      throw new Error('统计元数据未保存');
     }
   }
 
@@ -320,7 +320,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
     for (const h of hits) {
       const write = await t.run('INSERT OR IGNORE INTO stats_milestones (key, at, seen) VALUES (?, ?, 0)', [h.key, h.at]);
       if (write.changes === 0 && !(await t.all('SELECT 1 FROM stats_milestones WHERE key = ?', [h.key])).length) {
-        throw new Error('Stats milestone was not saved');
+        throw new Error('统计里程碑未保存');
       }
       stamped.add(h.key);
     }
@@ -429,7 +429,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
     for (const h of hits) {
       const write = await t.run('INSERT OR IGNORE INTO stats_milestones (key, at, seen) VALUES (?, ?, 0)', [h.key, h.at]);
       if (write.changes === 0 && !(await t.all('SELECT 1 FROM stats_milestones WHERE key = ?', [h.key])).length) {
-        throw new Error('Stats milestone was not saved');
+        throw new Error('统计里程碑未保存');
       }
       stamped.add(h.key);
     }
@@ -470,14 +470,14 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
          active_secs = active_secs + excluded.active_secs, retried = retried + excluded.retried`,
       [month, ...contribution],
     );
-    if (summary.changes !== 1) throw new Error('Stats month summary was not saved');
+    if (summary.changes !== 1) throw new Error('统计月度摘要未保存');
     for (const p of capHosts(partsOfRows(rows, tz), HOST_PARTS_MAX)) {
       const part = await t.run(
         `INSERT INTO stats_monthly_part (month, dim, key, count, bytes, secs) VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(month, dim, key) DO UPDATE SET count = count + excluded.count, bytes = bytes + excluded.bytes, secs = secs + excluded.secs`,
         [month, p.dim, p.key, p.count, p.bytes, p.secs],
       );
-      if (part.changes !== 1) throw new Error('Stats month breakdown was not saved');
+      if (part.changes !== 1) throw new Error('统计月度明细未保存');
     }
     const best = bestOfRows(rows);
     for (const kind of BEST_KINDS) {
@@ -490,12 +490,12 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
       );
       if (write.changes === 0 && !(await t.all(
         'SELECT 1 FROM stats_monthly_best WHERE month = ? AND what = ? AND value >= ?', [month, kind, b.value],
-      )).length) throw new Error('Stats month record was not saved');
+      )).length) throw new Error('统计月度记录未保存');
     }
     for (let i = 0; i < rows.length; i += CHUNK) {
       const ids = rows.slice(i, i + CHUNK).map((r) => r.id);
       const removed = await t.run(`DELETE FROM stats WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
-      if (removed.changes !== ids.length) throw new Error('Stats details were not removed after folding');
+      if (removed.changes !== ids.length) throw new Error('折叠后统计详情未被移除');
     }
     await writeMeta(t, 'last_fold', nowMonth);
     return rows.length;
@@ -704,7 +704,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
           if (write.changes === 0 && !(await t.all(
             'SELECT 1 FROM stats WHERE id = ? AND kind = ? AND added_at = ? AND finished_at = ? AND no_site = ?',
             [r.id, r.kind, r.addedAt, r.finishedAt, r.noSite ?? 0],
-          )).length) throw new Error('Stats detail was not restored');
+          )).length) throw new Error('统计详情未恢复');
           o.records += write.changes;
         }
         for (const d of s.daily) {
@@ -720,7 +720,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
             const [saved] = await t.all<Record<(typeof DAY_COLS)[number], number>>(
               `SELECT ${DAY_COLS.join(', ')} FROM stats_daily WHERE day = ?`, [d.day],
             );
-            if (!saved || DAY_COLS.some((col, i) => !(saved[col] >= v[i]))) throw new Error('Stats day was not restored');
+            if (!saved || DAY_COLS.some((col, i) => !(saved[col] >= v[i]))) throw new Error('统计日数据未恢复');
           }
           if (before.length === 0) o.daily += 1;
         }
@@ -731,7 +731,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
             'INSERT OR IGNORE INTO stats_monthly (month, downloaded, uploaded, wifi, mobile, finished, active_secs, retried) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [m.month, m.downloaded, m.uploaded, m.wifi, m.mobile, m.finished, m.activeSecs, m.retried],
           );
-          if (written.changes !== 1) throw new Error('Stats month was not restored');
+          if (written.changes !== 1) throw new Error('统计月数据未恢复');
           o.monthly++;
           accepted.add(m.month);
         }
@@ -743,7 +743,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
           );
           if (write.changes === 0 && !(await t.all(
             'SELECT 1 FROM stats_monthly_part WHERE month = ? AND dim = ? AND key = ? AND count = ? AND bytes = ? AND secs = ?', values,
-          )).length) throw new Error('Stats month breakdown was not restored');
+          )).length) throw new Error('统计月细分数据未恢复');
           o.parts += write.changes;
         }
         for (const b of s.best) {
@@ -754,7 +754,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
           );
           if (write.changes === 0 && !(await t.all(
             'SELECT 1 FROM stats_monthly_best WHERE month = ? AND what = ? AND value = ? AND via IS ? AND host IS ? AND at = ?', values,
-          )).length) throw new Error('Stats month record was not restored');
+          )).length) throw new Error('统计月记录未恢复');
           o.best += write.changes;
         }
         for (const m of s.milestones) {
@@ -764,7 +764,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
           );
           if (write.changes === 0 && !(await t.all(
             'SELECT 1 FROM stats_milestones WHERE key = ? AND at <= ? AND seen >= ?', [m.key, m.at, m.seen],
-          )).length) throw new Error('Stats milestone was not restored');
+          )).length) throw new Error('统计里程碑未恢复');
           o.milestones += write.changes;
         }
         if (s.meta.blocked_since) {
@@ -774,7 +774,7 @@ export function createStatsStore(db: StatsDb, _prefs: () => StatsPrefs) {
           );
           if (write.changes === 0 && !(await t.all(
             "SELECT 1 FROM stats_meta WHERE key = 'blocked_since' AND value <= ?", [s.meta.blocked_since],
-          )).length) throw new Error('Stats block history date was not restored');
+          )).length) throw new Error('统计块历史日期未恢复');
         }
         await verifyFoldableTotals(t, tz);
         return o;

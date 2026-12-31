@@ -34,7 +34,7 @@ check('refused and crashed pages are never recorded', /skipRecord = d\.crashed \
 check('recordVisit is called nowhere else', (browser.match(/recordVisit\(/g) || []).length === 1);
 
 console.log('browser menu and suggestions');
-check('the menu has a History row that opens the screen', /title=\{historyCopy\.menuRow\}/.test(browser) && /router\.push\('\/browser-history'\)/.test(browser) && /menuRow: 'History'/.test(copy));
+check('the menu has a History row that opens the screen', /title=\{historyCopy\.menuRow\}/.test(browser) && /router\.push\('\/browser-history'\)/.test(browser) && /menuRow: '历史记录'/.test(copy));
 check('suggestions show only while editing', /\{editing \? \(\s*<HistorySuggestions/.test(browser));
 check('suggestions are gated by suggestFromHistory', /prefs\.suggestFromHistory/.test(sugg));
 check('suggestions are capped at 6 and ask the store', /suggestHistory\(query, 6\)/.test(sugg));
@@ -66,7 +66,7 @@ check('History clears with clearHistoryRange(all)', /clearHistoryRange\('all'\)/
 check('cookies and cache go through the bridge', /clearBrowserData\(\{ cookies: data\.cookies, cache: data\.cache \}\)/.test(sheet));
 check('a cookie clear forgets the site checks and keeps saved sign-ins',
   /if \(data\.cookies\) clearSiteChecks\(\);/.test(sheet) && !/savedSignIns/.test(sheet)
-  && /cookies: 'Cookies and site data'/.test(copy));
+  && /cookies: 'Cookie 和网站数据'/.test(copy));
 check('Done shows a notice, Failed offers Retry', /notices\.browser\.historyCleared/.test(sheet) && /notices\.browser\.dataCleared/.test(sheet) && /phase === 'failed' \? copy\.retry/.test(sheet));
 check('copy has both notices', /historyCleared: 'History cleared\.'/.test(copy) && /dataCleared: 'Browsing data cleared\.'/.test(copy));
 

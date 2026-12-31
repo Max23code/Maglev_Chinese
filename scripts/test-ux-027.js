@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 0.27 UX fixes (source checks):
-//  1. Add torrent hands a plain web link to Add a link; that screen runs "Get info" once by itself.
+//  1. Add torrent hands a plain web link to Add a link; that screen runs "获取信息" once by itself.
 //     An empty Add a link, or any link from another caller, still waits for a tap.
 //  2. Sheet avoids the on-screen keyboard itself on Android (edge-to-edge no longer resizes the window).
 const fs = require('fs');

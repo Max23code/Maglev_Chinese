@@ -642,7 +642,7 @@ async function main() {
     });
     check('an address listed in incompatible categories is not guessed', () => {
       const stream = row('stream', cdn + 'v/list.m3u8?sig=one');
-      const file = row('file', stream.url, null);
+      const file = row('个文件', stream.url, null);
       assert.deepStrictEqual(ids([stream, file], { urls: [stream.url] }), []);
     });
     check('a master, and any variant of it, marks the one visible row', () => {
@@ -829,7 +829,7 @@ async function main() {
     assert.ok(/name="play"/.test(tray));
     assert.ok(/alpha\(c\.accent/.test(tray) && /borderColor: c\.accent/.test(tray));
     assert.ok(/playing && !selecting && styles\.thumbPlaying/.test(tray));
-    assert.ok(/foundTray\.playing/.test(tray) && /playing:\s*'Playing'/.test(copy));
+    assert.ok(/foundTray\.playing/.test(tray) && /playing:\s*'播放中'/.test(copy));
   });
   check('Maglev leaves nothing on the page to notice', () => {
     assert.ok(!/__maglev_recheck|dispatchEvent|new (?:Custom)?Event\(/.test(playingJs + view + sniffJs), 'the page could see an event');

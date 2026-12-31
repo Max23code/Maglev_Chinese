@@ -6,7 +6,7 @@
  * (alignSelf: 'stretch', like the mobile-data options or the folder row) sits inside an animated
  * Chunk wrapper; if that wrapper has no width of its own it shrinks to its content, the rows inside
  * collapse to a sliver and wrap one letter per line, and the step renders blank (found on a device,
- * 0.12, step 5 "Download on mobile data?").
+ * 0.12, step 5 "使用移动数据下载？").
  *
  * Checks: Chunk forwards a style to its Animated.View, and the `extra` Chunk is stretched to the
  * column's full width.

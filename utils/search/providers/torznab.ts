@@ -175,8 +175,8 @@ function indexerPrivacy(item: string, flags: string[]) {
 export function parse(body: string, ctx: ParseContext, providerId = 'torznab'): SearchResult[] {
   body = xmlForTags(body);
   const err = /<error\s[^>]*description="([^"]*)"/i.exec(body);
-  if (err) throw new ProviderError('http', err[1] || 'Indexer error');
-  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (err) throw new ProviderError('http', err[1] || '索引器错误');
+  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const item of extractBlocks(body, 'item')) {
     const name = tagText(item, 'title');

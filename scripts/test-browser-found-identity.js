@@ -18,19 +18,19 @@ async function testFoundIdentity() {
   assert.deepEqual(dedupeByUrl(rows).map(x => x.url), urls, 'signed query bytes select distinct requests');
   assert.deepEqual(visibleFound(rows, new Set()).map(x => x.url), urls, 'the tray preserves every unproven stream');
   assert.equal(selectStream(rows[1], 'tab', { url: rows[1].pageUrl, documentId: 'doc' }).url, urls[1]);
-  const page = { url: rows[1].pageUrl, documentId: 'doc', title: 'First' };
+  const page = { url: rows[1].pageUrl, documentId: 'doc', title: '优先' };
   const a = selectStream(rows[1], 'tab', page);
   const b = selectStream(rows[1], 'tab', page);
   assert(a.selectionOccurrence && b.selectionOccurrence && a.selectionOccurrence !== b.selectionOccurrence, 'each explicit selection gets its own opaque owner');
   assert.deepEqual(Object.keys(a.selectionOccurrence), [], 'the owner does not contain the request or page');
-  assert.strictEqual(followStreamPage(a, 'tab', { ...page, title: 'New' }, false).selectionOccurrence, a.selectionOccurrence, 'a title update preserves the owner');
+  assert.strictEqual(followStreamPage(a, 'tab', { ...page, title: '新' }, false).selectionOccurrence, a.selectionOccurrence, 'a title update preserves the owner');
   assert.strictEqual(withPlayerTitle(a, 'tab', 'doc', [{ ...rows[1], playerTitle: 'Player' }]).selectionOccurrence, a.selectionOccurrence, 'a player title preserves the owner');
 
   assert.equal(dedupeByUrl([rows[0], item('same', urls[0] + '#fragment')]).length, 1, 'an exact request duplicate is one row');
   const files = [item('f1', 'https://media.invalid/file.mp4?utm_source=one', { stream: null }),
     item('f2', 'https://media.invalid/file.mp4?utm_source=two', { stream: null })];
   assert.equal(dedupeByUrl(files).length, 1, 'unrelated file-list behavior remains unchanged');
-  const plain = item('file', 'https://media.invalid/manifest?utm_source=one', { stream: null });
+  const plain = item('个文件', 'https://media.invalid/manifest?utm_source=one', { stream: null });
   const stream = item('stream', 'https://media.invalid/manifest');
   assert.equal(dedupeByUrl([plain, stream]).length, 2, 'a file tracking key cannot hide a different HLS request');
   const { probeStreamWithAgents } = await import('../components/browser/streamProbe.ts');

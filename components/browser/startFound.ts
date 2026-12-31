@@ -15,7 +15,7 @@ export interface StartDeps {
 
 // What the engine answers when its own time limit on a check runs out (engine.rs, `run`). A refusal, a block or a
 // failed connection comes back under its own code.
-const CHECK_TIMED_OUT = 'That took too long. Try again.';
+const CHECK_TIMED_OUT = '耗时过久。请重试。';
 
 export async function startFound(
   deps: StartDeps,

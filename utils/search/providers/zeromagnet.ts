@@ -13,7 +13,7 @@ export const ID = 'zeromagnet';
  * Every result is adult.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   if (ctx.hideAdult) return [];
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
@@ -47,7 +47,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const value = tag ? /\bvalue="([^"]*)"/i.exec(tag)?.[1] : undefined;
   const magnet = value ? decodeEntities(value) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', '页面上没有磁力链接');
   return { magnet, infoHash: hash };
 }
 
@@ -59,7 +59,7 @@ export const zeromagnet: SearchProvider = {
   mirrors: ['https://9mag.net'],
   categories: ['adult'],
   nsfw: true,
-  unsafeReason: 'Anyone can list files here and nobody checks them, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: '任何人都能在这里列出文件，没人审核，所以会出现假文件和有害文件。打开任何东西之前，先核对名称和大小。',
   enabledByDefault: false,
   method: 'html',
   canPage: false,
@@ -69,7 +69,7 @@ export const zeromagnet: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     return parseMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
   },
 };

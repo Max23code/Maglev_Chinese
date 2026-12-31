@@ -32,7 +32,7 @@ async function main() {
 
   const proposed3 = m.planInitial(3);
   const at = (index, phase) => ({ kind: 'running', total: 3, index, phase });
-  const halted1 = { kind: 'halted', total: 3, index: 1, reason: 'Storage full.' };
+  const halted1 = { kind: 'halted', total: 3, index: 1, reason: '存储空间已满。' };
 
   // Rows of the transition table.
   expectStep('proposed + CONFIRM (all steps valid) revalidates step 0 and does not execute it', proposed3, { type: 'CONFIRM', checks: [ok3, ok3, ok3] }, 'running', [
@@ -60,8 +60,8 @@ async function main() {
   expectStep('running(last, executing) + STEP_OK is done with the summary', at(2, 'executing'), { type: 'STEP_OK' }, 'done', [
     { type: 'summary', text: 'Done: 3 steps.' },
   ]);
-  expectStep('running(1, executing) + STEP_ERR halts', at(1, 'executing'), { type: 'STEP_ERR', message: 'Storage full.' }, 'halted', [
-    { type: 'halt', step: 1, message: 'Storage full.', notRun: [2] },
+  expectStep('running(1, executing) + STEP_ERR halts', at(1, 'executing'), { type: 'STEP_ERR', message: '存储空间已满。' }, 'halted', [
+    { type: 'halt', step: 1, message: '存储空间已满。', notRun: [2] },
   ]);
   expectStep('halted(1) + RETRY rechecks step 1 and does not run it yet', halted1, { type: 'RETRY' }, 'running', [
     { type: 'recheck', step: 1 },

@@ -52,11 +52,11 @@ export function fmtTook(secs: number): string {
   if (s < 3600) {
     const m = Math.floor(s / 60);
     const r = s % 60;
-    return r ? `${m} min ${r} s` : `${m} min`;
+    return r ? `${m} 分 ${r} 秒` : `${m} min`;
   }
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? `${h} 小时 ${m} 分` : `${h} h`;
 }
 
 /** "13.9 MB/s"; under 1 MB/s, "412 KB/s". */
@@ -95,12 +95,12 @@ export function gaugeMax(mbps: number): number {
   return [5, 10, 20, 40, 60, 100, 200].find((n) => mbps <= n) ?? 400;
 }
 
-const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH_FULL = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 const weekName = (r: StatsRange, today: number): string => {
   const mon = mondayOf(today);
-  if (r.start === mon) return 'This week';
-  if (r.start === mon - 7) return 'Last week';
+  if (r.start === mon) return '本周';
+  if (r.start === mon - 7) return '上周';
   return spanLabelOf(r.start, r.end);
 };
 
@@ -116,28 +116,28 @@ export function rangeTitle(r: StatsRange, today: number): string {
 export function periodPhrase(r: StatsRange, today: number): string {
   const now = rangeHolds(r, today);
   const p = partsOf(r.start);
-  if (r.kind === 'year') return now ? 'this year' : `in ${p.y}`;
-  if (r.kind === 'month') return now ? 'this month' : `in ${MONTH_FULL[p.m]}${p.y === partsOf(today).y ? '' : ` ${p.y}`}`;
+  if (r.kind === 'year') return now ? '今年' : `in ${p.y}`;
+  if (r.kind === 'month') return now ? '本月' : `in ${MONTH_FULL[p.m]}${p.y === partsOf(today).y ? '' : ` ${p.y}`}`;
   if (now) return 'this week';
-  return r.start === mondayOf(today) - 7 ? 'last week' : 'that week';
+  return r.start === mondayOf(today) - 7 ? 'last week' : '那一周';
 }
 
 /** The line under the big total. */
 export function rangeCaption(r: StatsRange, today: number): string {
   const p = periodPhrase(r, today);
-  return r.kind === 'week' && p === 'this week' ? 'downloaded this week so far' : `downloaded ${p}`;
+  return r.kind === 'week' && p === 'this week' ? '本周至今已下载' : `downloaded ${p}`;
 }
 
-export const categoryLabel = (key: string): string => CATEGORY_LABELS[key] ?? (key === 'other' ? 'Other' : 'Unsorted');
+export const categoryLabel = (key: string): string => CATEGORY_LABELS[key] ?? (key === 'other' ? '其他' : '未分类');
 
-const SOURCE_WORDS: Record<string, string> = { link: 'links', share: 'shared to Maglev', torrent: 'torrents', video: 'video sites', browser: 'browser', debrid: 'debrid', feed: 'feeds', watch: 'watched pages', search: 'search' };
+const SOURCE_WORDS: Record<string, string> = { link: 'links', share: '分享至 Maglev', torrent: 'torrents', video: '视频网站', browser: 'browser', debrid: 'debrid', feed: 'feeds', watch: '浏览过的页面', search: 'search' };
 /** Where an item came from, in plain words. Every search provider reads "search". */
 export const sourceLabel = (s: string): string => SOURCE_WORDS[s] ?? 'search';
 
 /** The second line of the city readout. */
 export function bucketReadout(b: Pick<Bucket, 'downloaded' | 'finished' | 'failed' | 'cancelled' | 'future'>): string {
-  if (b.future) return 'Not here yet';
-  if (!(b.downloaded > 0) && !(b.finished > 0)) return 'Nothing downloaded';
+  if (b.future) return '暂无';
+  if (!(b.downloaded > 0) && !(b.finished > 0)) return '没有下载';
   const parts = [fmtSize(b.downloaded), `${b.finished} finished`];
   if (b.failed) parts.push(`${b.failed} failed`);
   if (b.cancelled) parts.push(`${b.cancelled} canceled`);
@@ -146,7 +146,7 @@ export function bucketReadout(b: Pick<Bucket, 'downloaded' | 'finished' | 'faile
 
 /** A finished row's status lead: "Done in 2 min 41 s" (or "Done in under 1 s") when the engine timed it, else "Done". */
 export const doneLead = (activeSecs?: number, finishedAt?: number): string =>
-  (finishedAt ?? 0) > 0 ? `Done in ${(activeSecs ?? 0) > 0 ? fmtTook(activeSecs!) : 'under 1 s'}` : 'Done';
+  (finishedAt ?? 0) > 0 ? `耗时 ${(activeSecs ?? 0) > 0 ? fmtTook(activeSecs!) : 'under 1 s'}` : '完成';
 
 /** "Today 14:05", "Yesterday 22:03", "Nov 14 22:03". `tz` minutes east of UTC; omitted means the phone's zone. */
 export function whenLabel(unixSecs: number, nowMs: number, tz?: number): string {
@@ -190,7 +190,7 @@ export function timingView(t: TimingInput, nowMs: number, tz?: number) {
   const mobile = t.bytesMobile ?? 0;
   return {
     known,
-    tookLabel: done ? 'Took' : 'Downloading for',
+    tookLabel: done ? '耗时' : '下载用时',
     took,
     avg: avg != null ? fmtSpeed(avg) : null,
     added: (t.addedAt ?? 0) > 0 ? whenLabel(t.addedAt!, nowMs, tz) : null,

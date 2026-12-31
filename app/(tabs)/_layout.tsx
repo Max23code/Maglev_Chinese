@@ -184,8 +184,8 @@ export default function TabLayout() {
     search: tab('search', 'Search', 'tab-search', !shown.includes('search')),
     feeds: tab('feeds', 'Feeds', 'tab-feeds', !shown.includes('feeds'), true, feedsNew),
     settings: tab('settings', 'Settings', 'tab-settings', !shown.includes('settings'), true),
-    assistant: tab('assistant', 'Assistant', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
-    browse: tab('browse', 'Browser', 'tab-browse', !shown.includes('browse')),
+    assistant: tab('assistant', '助手', 'tab-assistant', !shown.includes('assistant'), false, 0, unseenReply),
+    browse: tab('browse', '浏览器', 'tab-browse', !shown.includes('browse')),
   };
 
   // If the tab being shown is turned off, go to Transfers. Only a change of the bar triggers this,

@@ -23,7 +23,7 @@ export const SIZE_STOPS: number[] = [0, 50 * MB, 100 * MB, 250 * MB, 500 * MB, G
 
 /** "Any" at both ends, otherwise "100 KB", "50 MB", "1 GB". The Files list passes its own smaller stops. */
 export function stopLabel(idx: number, stops: readonly number[] = SIZE_STOPS): string {
-  if (idx <= 0 || idx >= stops.length - 1) return 'Any';
+  if (idx <= 0 || idx >= stops.length - 1) return '任意';
   const b = stops[idx];
   return b >= GB ? `${b / GB} GB` : b >= MB ? `${b / MB} MB` : `${b / KB} KB`;
 }
@@ -88,7 +88,7 @@ export function sizeLabel(f: SizeFilter): string {
   const min = f.minBytes && f.minBytes > 0 ? f.minBytes : undefined;
   const max = f.maxBytes;
   const part = (b: number) => `${amount(b, unitFor(b))} ${unitFor(b)}`;
-  if (min === undefined && max === undefined) return 'Any size';
+  if (min === undefined && max === undefined) return '任意大小';
   if (max === undefined) return `Over ${part(min as number)}`;
   if (min === undefined) return `Under ${part(max)}`;
   const u = unitFor(min);

@@ -69,7 +69,7 @@ export function LinkFields({
       {onCancel ? (
         <ButtonPair>
           <Button label={RELINK.use} fullWidth loading={busy} disabled={!value.trim() || busy} onPress={onUse} testID="link-use" />
-          <Button label="Cancel" variant="secondary" fullWidth disabled={busy} onPress={onCancel} />
+          <Button label="取消" variant="secondary" fullWidth disabled={busy} onPress={onCancel} />
         </ButtonPair>
       ) : (
         <Button label={RELINK.use} fullWidth loading={busy} disabled={!value.trim() || busy} onPress={onUse} testID="link-use" />

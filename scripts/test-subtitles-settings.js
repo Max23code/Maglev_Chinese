@@ -29,15 +29,15 @@ function check(name, cond, extra) {
   console.log('[page]');
   const page = read('app/settings/subtitles.tsx');
   check('the subtitle settings screens exist and are registered in the layout', ['subtitles', 'subtitle-languages', 'subtitle-sources', 'opensubtitles'].every((n) => exists(`app/settings/${n}.tsx`) && read('app/_layout.tsx').includes(`name="settings/${n}"`)));
-  check('master switch "Subtitles" with its subtitle', copy.SETTINGS_TITLE === 'Subtitles' && copy.SETTINGS_SWITCH_SUBTITLE === 'Show Find subtitles on videos' && /SETTINGS_SWITCH_SUBTITLE/.test(page) && /patch\(\{ enabled \}\)/.test(page));
+  check('master switch "字幕" with its subtitle', copy.SETTINGS_TITLE === '字幕' && copy.SETTINGS_SWITCH_SUBTITLE === '在视频上显示查找字幕' && /SETTINGS_SWITCH_SUBTITLE/.test(page) && /patch\(\{ enabled \}\)/.test(page));
   check('rows in order: switch, Languages, Hearing impaired, Sources, privacy line', (() => { const p = ['patch({ enabled })', 'copy.languages.title', 'copy.hearing.title', 'copy.sources.title', '<Caption>{PRIVACY_LINE}'].map((x) => page.indexOf(x)); return p.every((x, i) => x > 0 && (i === 0 || x > p[i - 1])); })());
-  check('hearing options are Show both / Prefer / Avoid', eq(Object.values(copy.HEARING_OPTIONS), ['Show both', 'Prefer', 'Avoid']) && /hearingImpaired/.test(page));
+  check('hearing options are Show both / Prefer / Avoid', eq(Object.values(copy.HEARING_OPTIONS), ['两者都显示', '优先', 'Avoid']) && /hearingImpaired/.test(page));
   check('with the master switch off the other rows stay visible but are disabled', /const off = !sub\.enabled/.test(page) && /pointerEvents=\{off \? 'none' : 'auto'\}/.test(page) && /opacity: 0\.45/.test(page) && (page.match(/disabled=\{off\}/g) || []).length >= 2);
   check('the privacy line is the exact text', copy.PRIVACY_LINE === "Looking up subtitles sends the video's file name and a short code that identifies the exact file to the source you use. The source can see what you're watching. Nothing is sent until you tap Find subtitles.");
   check('the OpenSubtitles row is always visible under Where from and opens /settings/opensubtitles', /openSubtitlesStatus\(/.test(page) && /osStatus\.title/.test(page) && /opensubtitles/.test(page));
   check('settings are UI only: written through updateSettings({subtitles}), never toNativeConfig', /subtitles: \{ \.\.\.prev\.subtitles/.test(read('components/subtitles-settings/useSubtitleSettings.ts')) && !/subtitle/i.test(read('modules/maglev-engine/src/toNativeConfig.ts')));
   const tab = read('app/(tabs)/settings.tsx');
-  check('the Settings tab lists Subtitles under Finding things', /findRows: RowSpec\[\][\s\S]*title: 'Subtitles'[^}]*route: 'subtitles'[\s\S]*?\];/.test(tab) && /icon: 'subtitles'/.test(tab));
+  check('the Settings tab lists Subtitles under Finding things', /findRows: RowSpec\[\][\s\S]*title: '字幕'[^}]*route: 'subtitles'[\s\S]*?\];/.test(tab) && /icon: 'subtitles'/.test(tab));
   check('the subtitles icon exists', read('components/icons.generated.ts').includes('"subtitles":') && /subtitles: 'badge-captions'/.test(read('scripts/gen-icons.js')));
   check('every new row and screen is in the search index (rule 7)', ['subtitles-enabled', 'subtitles-languages', 'subtitles-hearing', 'subtitles-sources', 'subtitles-privacy', 'subtitle-languages-yours', 'subtitle-sources-list', 'updates-highlights'].every((id) => SETTINGS_INDEX.some((x) => x.id === id)));
   const kw = (id) => (SETTINGS_INDEX.find((x) => x.id === id) || { keywords: [] }).keywords.join(' ');
@@ -69,7 +69,7 @@ function check(name, cond, extra) {
   check('a turned-off source is locked and shows the note', /locked=\{!!r\.turnedOff\}/.test(src) && /turnedOffWithNote\(r\.turnedOff\.note\)/.test(src));
   check('the list-updated line is shown, with the same words as Updates', /listsCopy\.sources\.updated/.test(src) && /listsCopy\.sources\.builtIn/.test(src) && /copy\.listLine\(listLine\)/.test(src));
   check('re-reads when a new list is applied', /useListsVersion\(\)/.test(src) && /listSubtitleEntries\(\)/.test(src));
-  check('an empty registry shows "No sources yet"', /rows\.length === 0/.test(src) && /empty: 'No sources yet'/.test(read('constants/copy.ts')));
+  check('an empty registry shows "暂无源"', /rows\.length === 0/.test(src) && /empty: '暂无源'/.test(read('constants/copy.ts')));
 
   console.log('[sources: rows with fake providers]');
   const fake = (id, o = {}) => ({ id, name: o.name || id.toUpperCase(), homepage: `https://${id}.example`, mirrors: [`https://${id}.example`], languages: 'many', kinds: ['movie', 'episode'], matches: ['name'], group: 'A', enabledByDefault: true, search: async () => [], download: async () => ({ kind: 'text', bytes: new Uint8Array(), format: 'srt' }), ...o });
@@ -79,7 +79,7 @@ function check(name, cond, extra) {
   const rows = S.sourceRows([A, B, C], { sourceEnabled: {} }, null);
   check('one row per provider, in registry order, with name and monogram', eq(rows.map((r) => r.id), ['alpha', 'beta', 'gamma']) && rows[0].name === 'Alpha Subs' && rows[0].abbr === 'AL');
   check('"matches by" reads fingerprint, name, IMDb', rows[0].matches === 'By fingerprint and name' && rows[1].matches === 'By IMDb' && rows[2].matches === 'By fingerprint, name and IMDb');
-  check('languages read "Many languages", the list, or a short list with a count', rows[0].languages === 'Many languages' && rows[1].languages === 'German, French' && rows[2].languages === 'English, German, French and 2 more');
+  check('languages read "多种语言", the list, or a short list with a count', rows[0].languages === '多种语言' && rows[1].languages === 'German, French' && rows[2].languages === 'English, German, French and 2 more');
   check('on/off follows enabledByDefault when the user said nothing', eq(rows.map((r) => r.on), [true, false, true]));
   const mine = S.sourceRows([A, B, C], { sourceEnabled: prefs.withSourceEnabled({ sourceEnabled: {} }, 'beta', true) }, null);
   check('a user switch turns a source on', mine[1].on === true && mine[0].on === true);
@@ -87,10 +87,10 @@ function check(name, cond, extra) {
   check('and off', mine2[0].on === false);
   const ov = { alpha: { enabled: false, note: 'Back next week' }, beta: { enabled: false } };
   const off = S.sourceRows([A, B, C], { sourceEnabled: { alpha: true, beta: true } }, ov);
-  check('"Turned off by Maglev": the list wins over the user switch and carries its note', off[0].on === false && off[0].turnedOff.note === 'Back next week' && off[1].on === false && off[1].turnedOff.note === null && off[2].turnedOff === null);
-  check('turned-off text is the exact text', copy.TURNED_OFF_BY_MAGLEV === 'Turned off by Maglev');
+  check('"已被 Maglev 关闭": the list wins over the user switch and carries its note', off[0].on === false && off[0].turnedOff.note === 'Back next week' && off[1].on === false && off[1].turnedOff.note === null && off[2].turnedOff === null);
+  check('turned-off text is the exact text', copy.TURNED_OFF_BY_MAGLEV === '已被 Maglev 关闭');
   check('the rows agree with enabledProviders (what actually runs)', eq(S.sourceRows([A, B, C], { sourceEnabled: { beta: true } }, ov).filter((r) => r.on).map((r) => r.id), reg.enabledProviders({ enabled: true, sourceEnabled: { beta: true } }, ov, [A, B, C]).map((p) => p.id)));
-  check('the page value counts sources that are on, and says so when there are none', S.sourcesValue(rows) === '2 on' && S.sourcesValue(off) === '1 on' && S.sourcesValue([]) === 'None yet');
+  check('the page value counts sources that are on, and says so when there are none', S.sourcesValue(rows) === '2 on' && S.sourcesValue(off) === '1 on' && S.sourcesValue([]) === '暂无');
   check('with the shipped registry the rows build without error', Array.isArray(S.sourceRows(reg.SUBTITLE_PROVIDERS, { sourceEnabled: {} }, null)));
 
   console.log(failed ? `\n${failed} failed` : '\nsubtitle settings: all passed');

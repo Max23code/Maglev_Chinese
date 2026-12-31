@@ -38,7 +38,7 @@ console.log('address and layers');
   check('the layers that hide are never collapsed, so no web view moves to another parent', (scr.match(/style=\{styles\.layer\} pointerEvents="box-none" collapsable=\{false\} \{\.\.\.hiddenWhen\(/g) || []).length === 2 && /    layer: \{ \.\.\.StyleSheet\.absoluteFill \}/.test(scr));
 }
 
-console.log('files button');
+console.log('文件按钮');
 const fb = read('components/browser/FilesButton.tsx');
 check('the overlay draws the Found button with the remembered spot and the setting', /<FilesButton\b/.test(scr) && /showButton=\{prefs\.showFilesButton\}/.test(scr) && /spot=\{prefs\.filesButtonSpot\}/.test(scr) && /updateBrowserPrefs\(\{ filesButtonSpot \}\)/.test(scr));
 check('the button is dragged with a pan and opened with a tap', /usePanGesture\(/.test(fb) && /useTapGesture\(/.test(fb) && /useExclusiveGestures\(pan, tap\)/.test(fb));
@@ -132,7 +132,7 @@ const sh = read('components/ui/Sheet.tsx');
 check('FloatingSheet takes the same props as Sheet', ['visible', 'onClose', 'title', 'subtitle', 'children', 'testID', 'returnFocusRef'].every((p) => new RegExp(`\\b${p}\\??:`).test(fl.split('export function FloatingSheet')[0])));
 check('FloatingSheet wraps Sheet with variant="floating" and no raw Modal', /<Sheet\b[\s\S]*?variant="floating"/.test(fl) && !/<Modal\b/.test(fl));
 check('Sheet floating variant is inset 16 px with radius.xl corners and sits above the bottom inset', /paddingHorizontal: spacing\.lg/.test(sh) && /borderRadius: radius\.xl/.test(sh) && /const bottomMargin = isFloating \? \(kb > 0 \? spacing\.lg : Math\.max\(insets\.bottom, spacing\.lg\)\) : 0/.test(sh) && /marginBottom: bottomMargin/.test(sh));
-check('Sheet closes from the scrim and from Back', /onPress=\{onClose\}/.test(sh) && /accessibilityLabel="Close"/.test(sh) && /onRequestClose=\{\(\) => \{\s*if \(!onBack\?\.\(\)\) onClose\(\);\s*\}\}/.test(sh));
+check('Sheet closes from the scrim and from Back', /onPress=\{onClose\}/.test(sh) && /accessibilityLabel="关闭"/.test(sh) && /onRequestClose=\{\(\) => \{\s*if \(!onBack\?\.\(\)\) onClose\(\);\s*\}\}/.test(sh));
 check('Sheet follows its content height and moves TalkBack focus', /setAccessibilityFocus/.test(sh) && /accessibilityViewIsModal/.test(sh));
 check('Sheet honours reduce motion', /m\.disabled/.test(sh));
 {
@@ -186,7 +186,7 @@ for (const f of ['FoundDownload', 'StreamSheet']) {
   const src = fs.readFileSync(path.join(root, `components/browser/${f}.tsx`), 'utf8');
   const i = src.indexOf('notices.browser.addedToTransfers');
   const before = src.slice(Math.max(0, i - 260), i);
-  check(`${f}: "Added to Transfers." is raised after the sheet closes`, i > 0 && /afterSheetCloses\(\(\) => showNotice\(\{ message: notices\.browser\.addedToTransfers/.test(src) && /onClose|onStarted/.test(before));
+  check(`${f}: "已添加到传输。" is raised after the sheet closes`, i > 0 && /afterSheetCloses\(\(\) => showNotice\(\{ message: notices\.browser\.addedToTransfers/.test(src) && /onClose|onStarted/.test(before));
 }
 
 (async () => {

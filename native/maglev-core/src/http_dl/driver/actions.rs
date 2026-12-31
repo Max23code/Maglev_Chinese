@@ -11,7 +11,7 @@ impl Downloads {
     pub fn add(self: &Arc<Self>, url: &str, options_json: &str) -> Result<AddedDownload, EngineError> {
         let mut opts = parse_options(options_json)?;
         if opts.restore_from_backup && (!opts.paused || opts.duplicate_action.is_some()) {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Restore needs a new paused download"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "恢复需要一个新建的暂停下载"));
         }
         let convert_ext = convert_ext(opts.audio_format.as_deref());
         let (clean, auth) = parse_http_url(url)?;
@@ -20,11 +20,11 @@ impl Downloads {
         // The sound of a stream is taken out of its one saved track, so a stream may extract. Two plain files may not:
         // they are joined, which is a different post-step.
         if opts.extract_audio && two_files.is_some() {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "这些下载选项无效"));
         }
         if let Some(p) = two_files.as_ref() {
             if opts.stream.is_some() {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "这些下载选项无效"));
             }
             parse_http_url(&p.audio.url)?;
             opts.stream = Some(StreamSpec { kind: StreamKind::Parts, variant_id: "parts".to_string(), audio_id: None });
@@ -106,11 +106,11 @@ impl Downloads {
             let id = if opts.restore_from_backup {
                 // Start all later uses this ID as its receipt for a single addition.
                 let instance = crate::meta::backup_instance_id().ok_or_else(|| {
-                    EngineError::new(ErrorCode::InvalidState, "Couldn't create the download")
+                    EngineError::new(ErrorCode::InvalidState, "无法创建下载")
                 })?;
                 let id = format!("dl_{instance}");
                 if inner.records.contains_key(&id) {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "Couldn't create the download"));
+                    return Err(EngineError::new(ErrorCode::InvalidState, "无法创建下载"));
                 }
                 id
             } else {
@@ -362,7 +362,7 @@ impl Downloads {
     /// The manual action holds backup_start_lock through the save. A failed pause stays in force.
     fn save_revocation(&self, id: &str) -> Result<(), EngineError> {
         if !self.save() {
-            return Err(EngineError::new(ErrorCode::StorageUnavailable, "Couldn't save the downloads list. Try again."));
+            return Err(EngineError::new(ErrorCode::StorageUnavailable, "无法保存下载列表。请重试。"));
         }
         self.update(id, |_, live| live.backup_disarm_pending = false);
         Ok(())
@@ -453,7 +453,7 @@ impl Downloads {
             return self.start_over_with(id, None, None).map(|_| Admitted::GO);
         }
         let State::Error(e) = s else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Only a failed download can be retried"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "只有失败的下载才能重试"));
         };
         if !auto {
             self.started_by_hand(id);
@@ -568,10 +568,10 @@ impl Downloads {
         let mut next = inner.records.get(id).cloned().ok_or_else(crate::transfer_instance::stale)?;
         crate::transfer_instance::require(next.transfer_instance.as_deref(), instance)?;
         if next.state != State::Finished {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Only a finished download can start over."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "只有已完成的下载才能重新开始。"));
         }
         if !next.name.is_empty() && final_path(Path::new(&next.folder), &next.name).exists() {
-            return Err(EngineError::new(ErrorCode::InvalidState, "The file is still there"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "文件仍然存在"));
         }
         Self::reset_partial(&mut next).map_err(|event| storage_error(&event))?;
         next.transfer_instance = Some(token);
@@ -635,7 +635,7 @@ impl Downloads {
         news.remove(id);
         let records = inner.records.values().filter(|row| row.id != id).map(persisted).collect();
         let staged = self.stage_snapshot(records, &news).map_err(|_| {
-            EngineError::new(ErrorCode::StorageUnavailable, "Couldn't save the downloads list. Try again.")
+            EngineError::new(ErrorCode::StorageUnavailable, "无法保存下载列表。请重试。")
         })?;
         if direct {
             files::delete_current_file(rec)?;
@@ -644,7 +644,7 @@ impl Downloads {
             let message = if direct {
                 "The file is gone, but the download is still listed. Check Transfers."
             } else {
-                "Couldn't save the downloads list. Try again."
+                "无法保存下载列表。请重试。"
             };
             EngineError::new(ErrorCode::StorageUnavailable, message)
         })?;
@@ -688,11 +688,11 @@ impl Downloads {
             crate::transfer_instance::require(rec.transfer_instance.as_deref(), token)?;
         }
         if rec.state == State::Finished {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download has finished"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该下载已完成"));
         }
         let confirmed = self.remove_locked(&mut inner, id, true, false)?;
         if !confirmed && expected.is_some() {
-            return Err(EngineError::new(ErrorCode::Permission, "The transfer was removed, but some files couldn't be deleted."));
+            return Err(EngineError::new(ErrorCode::Permission, "传输已移除，但部分文件无法删除。"));
         }
         Ok(())
     }
@@ -704,7 +704,7 @@ impl Downloads {
             down_limit_bps: Option<u64>,
         }
         let l: L = serde_json::from_str(json)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those limits aren't valid"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "这些限制无效"))?;
         let v = l.down_limit_bps.unwrap_or(0);
         self.update(id, |rec, _| rec.down_limit_bps = v).ok_or_else(EngineError::not_found)?;
         self.save();
@@ -790,7 +790,7 @@ impl Downloads {
             })
             .ok_or_else(EngineError::not_found)?;
         if opts.confirmed_stream.is_some() && (!is_stream || opts.session || opts.kept_link || opts.parts.is_some() || opts.stream.is_some()) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This choice needs the original video stream"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "此选项需要原始视频流"));
         }
         let paused = matches!(state, State::Paused(_));
         if state != State::NeedsLink && !paused && decision.is_none() {
@@ -802,14 +802,14 @@ impl Downloads {
             return Err(EngineError::new(ErrorCode::InvalidState, msg));
         }
         if opts.restart && !paused {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Only a paused download can start over with a new link"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "只有暂停的下载才能用新链接重新开始"));
         }
         // A kept link given back late (the Keystore failed for a moment at the start): only to the wait it was kept for,
         // and only for the saved path, so a link left from an older link of this download never points it elsewhere.
         if opts.kept_link
             && !self.update(id, |r, _| lost_kept_link(r) && safe_url(clean.as_str()) == r.url).unwrap_or(false)
         {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download doesn't wait for that link"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该下载没有在等待该链接"));
         }
         // The step that takes the link needs the card, and until then the link is given back again and again. So the card is
         // looked at before the link is sent: one that is good for a few requests only would be used up without it.
@@ -821,7 +821,7 @@ impl Downloads {
         }
         if opts.restart && is_stream {
             // A stream's segments are proven one by one, so it never starts over; it takes a fresh link, as `retry`.
-            return Err(EngineError::new(ErrorCode::InvalidState, "A video stream takes a new link; it doesn't start over"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "视频流会接受新链接，而不是重新开始"));
         }
         if self.network_blocked() {
             return Err(EngineError::new(ErrorCode::Blocked, BLOCKED_MSG));
@@ -829,7 +829,7 @@ impl Downloads {
         if is_stream {
             // A stream's segment list can't be compared while paused; it takes a new link when it needs one.
             if paused {
-                return Err(EngineError::new(ErrorCode::InvalidState, "A video stream takes a new link only when it needs one"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "视频流仅在需要时才会接受新链接"));
             }
             return self.refresh_stream_url(id, clean, auth, opts, current).await;
         }
@@ -1046,7 +1046,7 @@ impl Downloads {
                     Sidecar::load(&path).filter(|old| old.validator == p.validator && old.total == p.size).map(|old| old.segments)
                 };
                 let Some(segments) = segments else {
-                    refusal = Some(EngineError::new(ErrorCode::InvalidState, "Couldn't save the new link"));
+                    refusal = Some(EngineError::new(ErrorCode::InvalidState, "无法保存新链接"));
                     return None;
                 };
                 let mut sc = Sidecar::new(&reply.final_url, &rec.name, reply.info.size, reply.info.validator.clone()).with_origin(sidecar_origin(rec));
@@ -1062,7 +1062,7 @@ impl Downloads {
                     sc.save(&path).is_ok()
                 };
                 if !saved {
-                    refusal = Some(EngineError::new(ErrorCode::InvalidState, "Couldn't save the new link"));
+                    refusal = Some(EngineError::new(ErrorCode::InvalidState, "无法保存新链接"));
                     return None;
                 }
                 if !proven { publication::forget_older(rec); }

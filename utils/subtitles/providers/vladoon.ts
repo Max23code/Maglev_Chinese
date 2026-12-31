@@ -48,10 +48,10 @@ function coversEpisode(item: any, season: number, episode: number): boolean {
 /** `{results: [...]}`. Items for other titles, years or episodes are dropped. */
 export function parseSearch(body: string, q: SubtitleQuery): SubtitleCandidate[] {
   const j = parseJson(body);
-  if (!j || typeof j !== 'object') throw new ProviderError('parse', 'Unexpected response');
+  if (!j || typeof j !== 'object') throw new ProviderError('parse', '意外响应');
   const list = j.results;
   if (list === undefined || list === null) return [];
-  if (!Array.isArray(list)) throw new ProviderError('parse', 'Unexpected response');
+  if (!Array.isArray(list)) throw new ProviderError('parse', '意外响应');
   const ep = episodeOf(q);
   const out: SubtitleCandidate[] = [];
   for (const item of list) {
@@ -106,7 +106,7 @@ export const vladoon: SubtitleProvider = {
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
     const url = downloadUrl(ctx.baseUrl, c.id);
-    if (!url) throw new ProviderError('parse', 'Bad subtitle id');
+    if (!url) throw new ProviderError('parse', '字幕 ID 无效');
     const { bytes } = await httpBytes(url, { signal: ctx.signal, accept: 'application/zip, */*', headers: { Referer: `${stripSlash(ctx.baseUrl)}/subs/` } });
     return toPayload(bytes, 'bg');
   },

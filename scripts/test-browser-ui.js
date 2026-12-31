@@ -121,7 +121,7 @@ async function main() {
       startDownload: async (url, options) => { starts.push({ url, ...options }); return { ok: true, id: '1' }; } };
     const modules = {
       react: { __esModule: true, default: React, ...React },
-      'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
+      'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: '查看' },
       'maglev-engine': { sanitizeFileName, maglevEngine: {
         sortPreview: (request) => new Promise(resolve => sortRequests.push({ request, resolve })),
         downloadConflict: async () => ({ ok: true, conflict: null, plan: 'fixture-plan' }),
@@ -207,8 +207,8 @@ async function main() {
     answer = refuse;
     let sheet = await show(target);
     check('it is asked about first, with the button to allow it', probes.length === 1 && !probes[0].allowLan &&
-      !!sheet['Allow this device'] && !!sheet.Cancel && !sheet['Try again']);
-    sheet['Allow this device']?.();
+      !!sheet['允许此设备'] && !!sheet.Cancel && !sheet['重试']);
+    sheet['允许此设备']?.();
     sheet = await show(target);
     check('allowing it checks the same file again', probes.length === 2 && probes[1].url === target.url && probes[1].allowLan === true && !!sheet.Start);
     sheet.Start?.();
@@ -230,11 +230,11 @@ async function main() {
     await show(null);
     answer = () => ({ ok: false, code: 'NETWORK' });
     sheet = await show(target);
-    check('any other failure still offers Try again', !!sheet['Try again'] && !sheet['Allow this device']);
+    check('any other failure still offers Try again', !!sheet['重试'] && !sheet['允许此设备']);
     await show(null);
     answer = (o) => (o.allowLan ? { ok: false, code: 'IS_STREAM' } : refuse(o));
     sheet = await show(target);
-    sheet['Allow this device']?.();
+    sheet['允许此设备']?.();
     await show(target);
     check('a playlist takes the permission to the stream sheet', streams.length === 1 && streams[0][2] === true &&
       /onStream=\{\(t, kind, allowLan\)[\s\S]*?openStreamFor\([^\n]*allowLan/.test(read('app/browser.tsx')) &&
@@ -246,9 +246,9 @@ async function main() {
     const video = { ...target, url: 'https://fixture.test/fixture.mp4', name: 'fixture.mp4', mime: 'video/mp4' };
     const folders = folder => ({ known: true, folder });
     await show(video);
-    sortRequests.at(-1).resolve(folders('Videos'));
+    sortRequests.at(-1).resolve(folders('视频'));
     await show(video);
-    check('the ready found file shows its detected type', saveCard.detectedFolder === 'Videos');
+    check('the ready found file shows its detected type', saveCard.detectedFolder === '视频');
 
     field.onChangeText('draft');
     await show(video);
@@ -256,9 +256,9 @@ async function main() {
     check('a basename preview sends the server MIME used by Start',
       basename.request.name === 'draft' && basename.request.contentType === 'video/mp4');
     check('a renamed file does not inherit the previous preview while it waits', saveCard.detectedFolder == null);
-    basename.resolve(folders('Videos'));
+    basename.resolve(folders('视频'));
     await show(video);
-    check('the renamed basename can still show Videos', saveCard.detectedFolder === 'Videos');
+    check('the renamed basename can still show Videos', saveCard.detectedFolder === '视频');
 
     field.onChangeText('draft.txt');
     await show(video);
@@ -531,7 +531,7 @@ async function main() {
         isTorrentSource: () => false, INVALID_TEXT: '', getLinkHeaders: async () => ({}), streamKindOfLink: () => null, probeStream: async () => ({ ok: false }),
         isEngineStopped: () => false, splitName: (n) => ({ base: n }), foundOnParam: () => ({}), loadPlaybackSupport: async () => null,
         videoReadErrorTitle: () => '', setSignInLink() {},
-        ...Object.fromEntries(['StreamAllowLan', 'Message', 'SiteDetails', 'StoppedProbe', 'StreamItem', 'PageRead', 'Peek', 'SignInUse', 'OptionId', 'SoundOverride', 'BaseName', 'NoVideo', 'NotAFile', 'ReaderOld']
+        ...Object.fromEntries(['StreamAllowLan', '消息', 'SiteDetails', 'StoppedProbe', 'StreamItem', 'PageRead', 'Peek', 'SignInUse', 'OptionId', 'SoundOverride', 'BaseName', 'NoVideo', 'NotAFile', 'ReaderOld']
           .map((n) => ['set' + n, () => {}])),
         setProbe: set('probe'), setSite: set('site'), setSiteCode: set('siteCode'), setErrorView: set('error'), setPhase: (p) => { s.phases.push(p); },
         probeUrl: () => later(checkMs, answer),
@@ -883,7 +883,7 @@ async function main() {
     check('updated line: nothing known, nothing said', newestUpdate(null) === null && newestUpdate({ lists: [row('easylist', null)] }) === null);
   }
 
-  console.log('Blocking on this site');
+  console.log('此网站的拦截');
   {
     const { siteBlocking } = await import('../utils/browser/siteRules.ts');
     const is = (allowed, visit, on, tap) => { const b = siteBlocking(allowed, visit); return b.on === on && b.tap === tap; };
@@ -1116,18 +1116,18 @@ async function main() {
   const V = (id, height, bandwidth, estBytes, audio = 'muxed') => ({ id, height, width: null, bandwidth, codecs: null, estBytes, audio });
   const vs = [V('a', 720, 2e6, 1.5e9), V('b', 1080, 4e6, 1.2 * 1024 ** 3), V('c', 480, 1e6, null)];
   const plain = V('single', null, 0, null);
-  check('a playlist with no height or bandwidth has no invented quality tier', sc.qualityLabel(plain, [plain]) === 'Stream');
+  check('a playlist with no height or bandwidth has no invented quality tier', sc.qualityLabel(plain, [plain]) === '在线播放');
   const other = { ...plain, id: 'another' };
   check('unknown alternatives are numbered rather than ranked', sc.qualityLabel(other, [plain, other]) === 'Stream 2');
   const { streamBitrate } = await import('../constants/format.ts');
   check('invalid heights are unknown for labels and selection', [0, -1, NaN, Infinity].every(height => {
     const bad = V('bad', height, 0, null);
-    return sc.qualityName(bad, [bad]) === 'Stream' && sc.defaultVariant([bad, vs[1]]) === vs[1]
+    return sc.qualityName(bad, [bad]) === '在线播放' && sc.defaultVariant([bad, vs[1]]) === vs[1]
       && sc.pickStreamVariant([bad, vs[1]], '360') === vs[1] && sc.isAudioOnly({ ...bad, codecs: 'mp4a.40.2' });
   }));
   check('unreported stream rates are unknown', [0, -1, NaN, Infinity].every(n => streamBitrate?.(n) === 'Bitrate unknown'));
   check('small positive stream rates never round to zero', streamBitrate?.(32000) === '32 kbps' && streamBitrate?.(512000) === '0.5 Mbps');
-  check('the stream sheet keeps Start in a pair with Cancel, under Copy link', /label="Copy link"[\s\S]*<ButtonPair>[\s\S]*label="Start"[\s\S]*label="Cancel"[\s\S]*<\/ButtonPair>/.test(read('components/browser/StreamSheet.tsx')));
+  check('the stream sheet keeps Start in a pair with Cancel, under Copy link', /label="复制链接"[\s\S]*<ButtonPair>[\s\S]*label="开始"[\s\S]*label="取消"[\s\S]*<\/ButtonPair>/.test(read('components/browser/StreamSheet.tsx')));
   check('the stream sheet formats the advertised bitrate', read('components/browser/StreamSheet.tsx').includes('streamBitrate(v.bandwidth)'));
   check('default is the tallest', sc.defaultVariant(vs).id === 'b' && sc.defaultVariant([]) === null);
   check('default without heights is the biggest bandwidth', sc.defaultVariant([V('x', null, 1e6, null), V('y', null, 3e6, null)]).id === 'y');
@@ -1137,20 +1137,20 @@ async function main() {
   {
     const au = { id: 'v9', height: null, width: null, bandwidth: 128000, codecs: 'mp4a.40.2', estBytes: 1015808, audio: 'muxed' };
     const vid = { id: 'v1', height: 720, width: 1280, bandwidth: 2000000, codecs: 'avc1.4d401f,mp4a.40.2', estBytes: null, audio: 'muxed' };
-    check('audio-only variant is labelled Audio only', sc.qualityName(au, [au, vid]) === 'Audio only' && /^Audio only · ~/.test(sc.qualityLabel(au, [au, vid])));
-    check('blind variant with a video codec is still tiered', sc.qualityName({ ...vid, height: null }, [{ ...vid, height: null }]) === 'Medium quality');
+    check('audio-only variant is labelled Audio only', sc.qualityName(au, [au, vid]) === '仅音频' && /^Audio only · ~/.test(sc.qualityLabel(au, [au, vid])));
+    check('blind variant with a video codec is still tiered', sc.qualityName({ ...vid, height: null }, [{ ...vid, height: null }]) === '中等质量');
     check('no codecs info is not called audio only', sc.isAudioOnly({ ...au, codecs: null }) === false);
     const b1 = { ...vid, id: 'b1', height: null, bandwidth: 1 }, b2 = { ...vid, id: 'b2', height: null, bandwidth: 2 };
-    check('audio-only does not shift the quality tiers', sc.qualityName(b1, [b1, b2, au]) === 'Low quality' && sc.qualityName(b2, [b1, b2, au]) === 'High quality');
+    check('audio-only does not shift the quality tiers', sc.qualityName(b1, [b1, b2, au]) === '低质量' && sc.qualityName(b2, [b1, b2, au]) === '高质量');
   }
   check('stream links are told by path', sc.streamKindOfLink('https://a.test/x/v.m3u8?t=1') === 'hls' && sc.streamKindOfLink('https://a.test/v.MPD#x') === 'dash' && sc.streamKindOfLink('https://a.test/v.mp4') === null && sc.streamKindOfLink('https://a.test/m3u8/file.zip') === null);
   check('add download sends an IS_STREAM answer to the stream sheet', /'IS_STREAM'/.test(read('app/add-download.tsx')));
   check('a probe answer that lands after the save sheet closed is dropped', /const mine = \+\+token\.current;\s*if \(!url \|\| !target\) \{[^}]*setPhase\('probing'\);\s*return;\s*\}/.test(read('components/browser/FoundDownload.tsx')));
   check('a playlist handed from the save sheet keeps its referer and user agent', /openStreamFor\(t\.url, kind, \{[^}]*referer: t\.referer, noReferer: t\.noReferer, userAgent: t\.userAgent/.test(read('app/browser.tsx')) && /openStreamFor\(e\.url, streamKind, \{[^}]*referer: e\.referer, noReferer: e\.noReferer, userAgent: e\.userAgent/.test(read('app/browser.tsx')));
   check('add download probes streams and opens the stream sheet', /streamKindOfLink\(input\)/.test(read('app/add-download.tsx')) && /<StreamSheet item=\{streamItem\}/.test(read('app/add-download.tsx')));
-  check('no height falls back to bandwidth tiers', sc.qualityName(blind[0], blind) === 'Low quality' && sc.qualityName(blind[1], blind) === 'Medium quality' && sc.qualityName(blind[2], blind) === 'High quality' && sc.qualityName(blind[0], [blind[0]]) === 'Medium quality');
-  const tr = [{ id: 't1', lang: 'en', name: 'English', bandwidth: null }, { id: 't2', lang: 'fr', name: null, bandwidth: null }, { id: 't3', lang: null, name: null, bandwidth: null }];
-  check('audio label: name, lang, Track N', sc.audioLabel(tr[0], 0) === 'English' && sc.audioLabel(tr[1], 1) === 'fr' && sc.audioLabel(tr[2], 2) === 'Track 3');
+  check('no height falls back to bandwidth tiers', sc.qualityName(blind[0], blind) === '低质量' && sc.qualityName(blind[1], blind) === '中等质量' && sc.qualityName(blind[2], blind) === '高质量' && sc.qualityName(blind[0], [blind[0]]) === '中等质量');
+  const tr = [{ id: 't1', lang: 'en', name: '英语', bandwidth: null }, { id: 't2', lang: 'fr', name: null, bandwidth: null }, { id: 't3', lang: null, name: null, bandwidth: null }];
+  check('audio label: name, lang, Track N', sc.audioLabel(tr[0], 0) === '英语' && sc.audioLabel(tr[1], 1) === 'fr' && sc.audioLabel(tr[2], 2) === 'Track 3');
   check('audio picker only for separate audio with 2+ tracks', sc.needsAudioPicker(V('s', 1, 1, 1, 'separate'), tr) && !sc.needsAudioPicker(V('m', 1, 1, 1, 'muxed'), tr) && !sc.needsAudioPicker(V('s', 1, 1, 1, 'separate'), [tr[0]]));
   check('default audio is first, a valid pick is kept', sc.defaultAudio(tr) === 't1' && sc.defaultAudio(tr, 't2') === 't2' && sc.defaultAudio(tr, 'gone') === 't1' && sc.defaultAudio([]) === null);
   const sel = sc.buildSelection('hls', { audioTracks: tr }, V('s', 1, 1, 1, 'separate'), 't2');
@@ -1209,7 +1209,7 @@ async function main() {
       nameOwner: { current: null }, setRelinking: noop, setPhase: noop, setProbe: noop, setMessage: noop,
       setVariantId: noop, setAudioId: noop, resetSave: { current: noop }, accepted: { current: null },
       item: { id: 'one', url: 'https://cdn.test/a', pageUrl: 'https://page.test/' },
-      pageTitle: 'Page', pageUrl: 'https://page.test/', preferredStreamName: () => 'Default',
+      pageTitle: 'Page', pageUrl: 'https://page.test/', preferredStreamName: () => '默认',
       sanitizeFileName: (x) => x, value: '', setName: (x) => { state.value = x; } };
     state.selectionOwner = owner(state.item);
     startProbe(state);
@@ -1220,7 +1220,7 @@ async function main() {
     state.item = { ...state.item, id: 'two', url: 'https://cdn.test/b' };
     state.selectionOwner = owner(state.item);
     startProbe(state);
-    check('a different stream gets its own default name', state.value === 'Default' && !state.editedRef.current);
+    check('a different stream gets its own default name', state.value === '默认' && !state.editedRef.current);
     state.value = 'Kept title';
     state.editedRef.current = true;
     state.item = { ...state.item, playerTitle: 'Updated player title' };
@@ -1236,14 +1236,14 @@ async function main() {
     state.item = { ...state.item, selectionOccurrence: {} };
     state.selectionOwner = owner(state.item);
     startProbe(state);
-    check('a same-address explicit selection gets its own picker name', state.value === 'Default' && !state.editedRef.current);
+    check('a same-address explicit selection gets its own picker name', state.value === '默认' && !state.editedRef.current);
     for (const [label, change] of [['document', { selectedDocument: 'new-document' }], ['session', { session: 'new-session' }]]) {
       state.value = 'Old ' + label;
       state.editedRef.current = true;
       state.item = { ...state.item, ...change };
       state.selectionOwner = owner(state.item);
       startProbe(state);
-      check('a same-address selection in a different ' + label + ' clears the old rename', state.value === 'Default' && !state.editedRef.current);
+      check('a same-address selection in a different ' + label + ' clears the old rename', state.value === '默认' && !state.editedRef.current);
     }
     check('a same-address selection from another page restarts with its own name',
       /\[url, referer, tries, item\?\.id, item\?\.pageUrl,/.test(sheetSrc));
@@ -1263,7 +1263,7 @@ async function main() {
   check('start and queue both require a valid selection', /if \(!selection\) return;/.test(sheetSrc) &&
     /stream: selection,/.test(sheetSrc) &&
     /<Button\s+label=\{queueCopy\.addToQueue\}[^>]*disabled=\{[^}]*!selection/.test(sheetSrc) &&
-    /<MorphButton\s+label="Start"[^>]*disabled=\{[^}]*!selection/.test(sheetSrc));
+    /<MorphButton\s+label="开始"[^>]*disabled=\{[^}]*!selection/.test(sheetSrc));
   check('the quality sheet shows no MP4 switch', !/Toggle/.test(sheetSrc) && !/saveAsMp4/i.test(sheetSrc));
   check('the quality sheet adds once, even on a double tap', /if \(phase !== 'ready' \|\| !probe \|\| !variant\) return;/.test(sheetSrc));
   check('Start and Add to queue stop reading cookies when the sheet closes',
@@ -1306,7 +1306,7 @@ async function main() {
   }
   check('perf measure prints null percentiles when no frames', /f\+0 == 0[\s\S]{0,120}\\"p50\\":null[\s\S]{0,200}no frames \(list empty\?\)/.test(read('scripts/perf/measure.sh')));
   // 0.15: the Browser button is a compact labelled button (globe + the word) that hides when the Browser tab is on.
-  check('search tab has a labelled Browser button', />\s*Browser\s*</.test(read('app/(tabs)/search.tsx')) && /accessibilityLabel="Open the browser"/.test(read('app/(tabs)/search.tsx')));
+  check('search tab has a labelled Browser button', />\s*Browser\s*</.test(read('app/(tabs)/search.tsx')) && /accessibilityLabel="打开浏览器"/.test(read('app/(tabs)/search.tsx')));
   check('settings list has Browser row', /route: 'browser'/.test(read('app/(tabs)/settings.tsx')));
   check('add-download offers Open in browser', /Open in browser/.test(read('app/add-download.tsx')));
 

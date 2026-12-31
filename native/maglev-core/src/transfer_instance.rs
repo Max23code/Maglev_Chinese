@@ -22,13 +22,13 @@ pub(crate) fn require(current: Option<&str>, expected: &str) -> Result<(), Engin
 }
 
 pub(crate) fn stale() -> EngineError {
-    EngineError::new(ErrorCode::StaleTransfer, "This transfer changed. Select it again.")
+    EngineError::new(ErrorCode::StaleTransfer, "该传输已变更。请重新选择。")
 }
 
 pub(crate) fn not_active() -> EngineError {
-    EngineError::new(ErrorCode::NotActive, "This transfer is no longer in progress.")
+    EngineError::new(ErrorCode::NotActive, "该传输已不再进行中。")
 }
 
 pub(crate) fn not_saved() -> EngineError {
-    EngineError::internal("Couldn’t save this transfer’s details. Try again.")
+    EngineError::internal("无法保存该传输的详细信息。请重试。")
 }

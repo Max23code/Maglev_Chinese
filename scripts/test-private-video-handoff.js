@@ -60,7 +60,7 @@ function recover(hidden) {
   let route;
   const fix = callback(rows, 'function jobFix(', 'function jobRow(', 'jobFix', {
     BROWSER_ACTION_ACCESSIBILITY_LABEL,
-    C: { openJob: 'Open' }, quickShareCopy: { video: { openInBrowser: 'Browser' } },
+    C: { openJob: '打开' }, quickShareCopy: { video: { openInBrowser: '浏览器' } },
     openBrowser: () => { route = 'browser'; },
   });
   fix({ private: hidden, action: 'open_browser', code: 'SITE_NO_VIDEO', url }, { push: to => { route = to; } }).onPress();
@@ -302,7 +302,7 @@ const checks = {
         phase: 'error', errorCode: code, errorDetails: { site: 'example.test' }, errorText: 'failed', url, privateOpen: true, info: null, picked: null, itemMode: false,
         videoPrefs: { privateBrowsing }, accountModeRef: account, startRead: (...args) => calls.push([account.current, args[4]]), openBrowser: (_router, page) => calls.push(page.url),
         React: { createElement: (type, props, ...children) => ({ type, props, children }) }, Screen: 'Screen', SignInErrorBlock: 'SignInErrorBlock', EmptyBlock: 'EmptyBlock',
-        C: { tryAgain: 'Try again', close: 'Close' }, signInCopy: { openInBrowser: 'Browser' }, videoSitesCopy: { add: {} }, router: {}, close() {},
+        C: { tryAgain: '重试', close: '关闭' }, signInCopy: { openInBrowser: '浏览器' }, videoSitesCopy: { add: {} }, router: {}, close() {},
       });
       return { ...screen.children[0], calls };
     };
@@ -314,13 +314,13 @@ const checks = {
     login.props.onTryWithAccount();
     assert.deepEqual(login.calls[1], ['on', 'on']);
     const failed = buttons('SITE_FAILED', true);
-    assert.deepEqual([failed.props.primary.label, failed.props.secondary.label], ['Try again', 'Browser']);
+    assert.deepEqual([failed.props.primary.label, failed.props.secondary.label], ['重试', '浏览器']);
     failed.props.secondary.onPress();
     assert.deepEqual(failed.calls, [url]);
-    assert.equal(buttons('SITE_UNAVAILABLE', true).props.primary.label, 'Browser');
+    assert.equal(buttons('SITE_UNAVAILABLE', true).props.primary.label, '浏览器');
     // With private browsing off again its page would open in a normal tab, which keeps history.
     assert.equal(buttons('SITE_FAILED', false).props.secondary, undefined);
-    assert.equal(buttons('SITE_UNAVAILABLE', false).props.primary.label, 'Close');
+    assert.equal(buttons('SITE_UNAVAILABLE', false).props.primary.label, '关闭');
   },
   'the account press on Add a link reaches Download options once, for its own link'() {
     const { noteAccountPress, takeAccountPress } = require('../utils/signIn.ts');

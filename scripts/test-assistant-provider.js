@@ -35,33 +35,33 @@ async function main() {
 
   // ---- Copy strings ----
   console.log('copy');
-  check('Paste a key', COPY.pasteKey === 'Paste a key');
+  check('粘贴密钥', COPY.pasteKey === '粘贴密钥');
   check('That address must start with https://', COPY.httpsOnly === 'That address must start with https://');
-  check('Pick a model', COPY.pickModel === 'Pick a model');
-  check("This model can't work with Maglev's actions. Pick another.", COPY.cantUseTools === "This model can't work with Maglev's actions. Pick another.");
+  check('选择模型', COPY.pickModel === '选择模型');
+  check("这个模型无法配合 Maglev 的操作。换一个。", COPY.cantUseTools === "这个模型无法配合 Maglev 的操作。换一个。");
   check('bad key copy has a {provider} placeholder', COPY.badKey === "{provider} didn't accept this key. Paste it again or make a new one.");
   check('out of credit copy has a {provider} placeholder', COPY.outOfCredits === 'Your {provider} account is out of credit. Top up on their site or pick another model.');
-  check("Couldn't reach the provider. Try again.", COPY.cantReach === "Couldn't reach the provider. Try again.");
-  check("Sign-in didn't finish. Try again.", COPY.signInFailed === "Sign-in didn't finish. Try again.");
-  check('local caption', COPY.localCaption === 'Runs on your network. Nothing leaves it.');
+  check("无法连接到服务商。请重试。", COPY.cantReach === "无法连接到服务商。请重试。");
+  check("登录没有完成。请重试。", COPY.signInFailed === "登录没有完成。请重试。");
+  check('local caption', COPY.localCaption === '在你的网络内运行，不会传出任何数据。');
   check('initial state is noKey', INITIAL_PROVIDER_STATE.kind === 'noKey');
   check('fillProvider fills the name', fillProvider(COPY.badKey, 'openai') === "OpenAI didn't accept this key. Paste it again or make a new one.", fillProvider(COPY.badKey, 'openai'));
-  check('providerName falls back for an unknown preset', providerName('nope') === 'The provider');
+  check('providerName falls back for an unknown preset', providerName('nope') === '服务商');
   check('the sign-in timeout is 10 minutes', PROVIDER_TIMEOUT_MS === 600000);
 
   // ---- Field validation for SAVE ----
   console.log('save validation');
-  check('empty key -> Paste a key', validateSave({ baseUrl: 'https://a.example/v1', model: 'm', key: '  ' }) === 'Paste a key');
+  check('empty key -> Paste a key', validateSave({ baseUrl: 'https://a.example/v1', model: 'm', key: '  ' }) === '粘贴密钥');
   check('public http -> https message', validateSave({ baseUrl: 'http://a.example/v1', model: 'm', key: 'k' }) === COPY.httpsOnly);
   check('LAN http is valid', validateSave({ baseUrl: 'http://192.168.1.4:11434/v1', model: 'm', key: 'k' }) === null);
   check('custom with no address -> asks for it', validateSave({ preset: 'custom', baseUrl: ' ', model: 'm', key: '' }) === COPY.needAddress);
   check('.local address -> its own reason', /\.local/.test(validateSave({ preset: 'custom', baseUrl: 'http://nas.local:11434/v1', model: 'm', key: '' }) ?? ''));
-  check('empty model -> Pick a model', validateSave({ baseUrl: 'https://a.example/v1', model: '', key: 'k' }) === 'Pick a model');
-  check('key error wins over the others', validateSave({ baseUrl: 'bad', model: '', key: '' }) === 'Paste a key');
+  check('empty model -> Pick a model', validateSave({ baseUrl: 'https://a.example/v1', model: '', key: 'k' }) === '选择模型');
+  check('key error wins over the others', validateSave({ baseUrl: 'bad', model: '', key: '' }) === '粘贴密钥');
   check('base URL error wins over model', validateSave({ baseUrl: 'bad', model: '', key: 'k' }) === COPY.httpsOnly);
   check('custom (Ollama) preset needs no key', validateSave({ preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'm', key: '' }) === null);
   check('custom preset still needs a valid address', validateSave({ preset: 'custom', baseUrl: 'bad', model: 'm', key: '' }) === COPY.httpsOnly);
-  check('other presets still need a key', validateSave({ preset: 'openai', baseUrl: 'https://a.example/v1', model: 'm', key: '' }) === 'Paste a key');
+  check('other presets still need a key', validateSave({ preset: 'openai', baseUrl: 'https://a.example/v1', model: 'm', key: '' }) === '粘贴密钥');
 
   // ---- Table rows ----
   console.log('table rows');
@@ -72,7 +72,7 @@ async function main() {
     ['ready EDIT -> editing', S.ready, { type: 'EDIT' }, S.editing, []],
     ['invalid EDIT -> editing', S.invalid('x'), { type: 'EDIT' }, S.editing, []],
     ['editing SAVE valid -> testing, probe only (the key is not stored yet)', S.editing, VALID_SAVE, S.testing(), probeOpenAI],
-    ['editing SAVE empty key -> editing', S.editing, { ...VALID_SAVE, key: '' }, S.editing, [{ type: 'showError', message: 'Paste a key' }]],
+    ['editing SAVE empty key -> editing', S.editing, { ...VALID_SAVE, key: '' }, S.editing, [{ type: 'showError', message: '粘贴密钥' }]],
     ['editing SAVE bad URL -> editing', S.editing, { ...VALID_SAVE, baseUrl: 'http://example.com/v1' }, S.editing, [{ type: 'showError', message: COPY.httpsOnly }]],
     ['editing SAVE empty model -> editing', S.editing, { ...VALID_SAVE, model: ' ' }, S.editing, [{ type: 'showError', message: COPY.pickModel }]],
     ['editing SAVE custom preset without a key -> testing, probe with empty key', S.editing, { type: 'SAVE', preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'llama3', key: '' }, S.testing('custom', ''), [{ type: 'probe', preset: 'custom', baseUrl: 'http://192.168.1.4:11434/v1', model: 'llama3', key: '' }]],
@@ -130,7 +130,7 @@ async function main() {
     const keyFlow = reduceProvider(S.exchanging(), { type: 'KEY', key: ' sk-or-9 ', baseUrl: 'https://openrouter.ai/api/v1', model: 'm' });
     check('OpenRouter KEY does not store either; it probes first', !keyFlow.effects.some((e) => e.type === 'storeKey'));
     const e = reduceProvider(S.editing, { ...VALID_SAVE, key: '' });
-    check('field error carries the exact message', effectsJson(e.effects) === JSON.stringify([{ type: 'showError', message: 'Paste a key' }]));
+    check('field error carries the exact message', effectsJson(e.effects) === JSON.stringify([{ type: 'showError', message: '粘贴密钥' }]));
     const c = reduceProvider(S.awaitingCode(), { type: 'CODE', pasted: '  code-9  ' });
     check('CODE passes the trimmed code', effectsJson(c.effects) === JSON.stringify([{ type: 'exchangeCode', code: 'code-9' }]));
   }
@@ -147,8 +147,8 @@ async function main() {
 
   // ---- A good key survives a failed test (new OpenRouter user, no credit) ----
   console.log('key kept through invalid');
-  check('402 copy for OpenRouter', COPY.noCreditOpenRouter === 'Your OpenRouter account has no credit yet. Pick a free model below, or add credit on openrouter.ai and test again.');
-  check('save-failed copy', COPY.saveFailed === "Couldn't save the key on this phone. Try again.");
+  check('402 copy for OpenRouter', COPY.noCreditOpenRouter === '你的 OpenRouter 账号还没有余额。在下面选一个免费模型，或者到 openrouter.ai 充值后再测试。');
+  check('save-failed copy', COPY.saveFailed === "无法在这台手机上保存密钥。请重试。");
   {
     // Sign-in -> exchanged key -> probe 402 -> invalid keeps the key -> new model -> Test model -> ready, no second sign-in.
     let r = reduceProvider(S.exchanging(), { type: 'KEY', key: 'sk-or-1', baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-5-nano' });

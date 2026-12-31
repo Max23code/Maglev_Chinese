@@ -14,7 +14,7 @@ const cellOf = (row: string, cls: string) => new RegExp(`<td class="${cls}"[^>]*
  * TorrentKitty's sizes are often tiny and wrong (they come from DHT metadata): treat them as a hint.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
@@ -48,7 +48,7 @@ export const torrentkitty: SearchProvider = {
   mirrors: ['https://torrentkitty.tv'],
   categories: ['other'],
   nsfw: false,
-  unsafeReason: 'Anyone can list files here and nobody checks them, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: '任何人都能在这里列出文件，没人审核，所以会出现假文件和有害文件。打开任何东西之前，先核对名称和大小。',
   enabledByDefault: false,
   method: 'html',
   canPage: false,

@@ -86,7 +86,7 @@ export function SessionTray({ id, onBack }: { id: string; onBack: () => void }) 
       <Text style={styles.name} numberOfLines={2}>
         {d.name}
       </Text>
-      <ProgressBar progress={downloadProgress(d)} indeterminate={isIndeterminate(d)} tone={d.state === 'finished' ? 'seed' : d.state === 'paused' ? 'paused' : 'download'} resetKey={d.id} accessibilityLabel="Download progress" />
+      <ProgressBar progress={downloadProgress(d)} indeterminate={isIndeterminate(d)} tone={d.state === 'finished' ? 'seed' : d.state === 'paused' ? 'paused' : 'download'} resetKey={d.id} accessibilityLabel="下载进度" />
       {d.state === 'downloading' ? <CompactLine down={d.downBps} etaSecs={d.eta >= 0 ? d.eta : undefined} /> : <Text style={styles.quiet}>{downloadStatus(d).lead}</Text>}
       <Button
         label={sessionCopy.back}

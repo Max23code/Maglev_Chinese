@@ -125,7 +125,7 @@ async function main() {
     const stop = run(home.slice(hs,he)+`\n${which};`, {
       useCallback: (fn) => fn, accountStops: {current:new Set()},
       setAccountStopBusy: (update) => { states.push(update(states.at(-1) ?? {})); },
-      messageBarCopy: {tryAgain:'Try again'}, PLAYLIST_COPY: {stopFailed:'Could not stop', accountStopFailed:'Could not stop using your account'}, showNotice: (notice) => notices.push(notice),
+      messageBarCopy: {tryAgain:'重试'}, PLAYLIST_COPY: {stopFailed:'Could not stop', accountStopFailed:'Could not stop using your account'}, showNotice: (notice) => notices.push(notice),
       maglevEngine: Object.fromEntries(['videoQueueStopAccount','videoQueueStop'].map((name) => [name, async (id)=>{calls.push(id); if(outcome==='reject')throw Error(); return {ok:outcome==='ok'}}])),
     });
     await stop('q');

@@ -198,7 +198,7 @@ function readLegacyRecents(strict: boolean): string[] {
     const raw = Storage.getItemSync(LEGACY_RECENTS_KEY);
     if (raw !== null) {
       const rows: unknown = JSON.parse(raw);
-      if (strict && (!Array.isArray(rows) || rows.some(v => typeof v !== 'string'))) throw Error('Invalid recents');
+      if (strict && (!Array.isArray(rows) || rows.some(v => typeof v !== 'string'))) throw Error('最近的记录无效');
       return strings(rows).slice(0, MAX_RECENTS);
     }
   } catch (error) {
@@ -268,7 +268,7 @@ export function getSearchPrefs(): SearchPrefs {
 export function searchPrefsForRestore(stored: unknown): SearchPrefs {
   const expected = normalizeSearchPrefs(stored, stored === undefined ? readLegacyRecents(true) : []);
   const current = load(true);
-  if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error('Search preferences changed');
+  if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error('搜索偏好设置已变化');
   return current;
 }
 

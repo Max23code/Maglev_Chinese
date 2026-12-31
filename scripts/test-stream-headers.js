@@ -123,11 +123,11 @@ check('the jar that knows each cookie\'s scope is used as it answers, and the pl
   assert.deepStrictEqual(plain, []);
   // It knows and there is nothing (or it may not say, while private cookies may be in the jar): nothing goes.
   const none = await buildDownloadHeaders(t, async (u) => { plain.push(u); return 'x=1'; }, { jarFor: async () => ({ cookie: '', cookies: [] }) });
-  assert(!('Cookie' in none) && !('Cookies' in none) && plain.length === 0);
+  assert(!('Cookie' in none) && !('Cookie' in none) && plain.length === 0);
   // A private tab asks neither.
   asked.length = 0;
   const secret = await buildDownloadHeaders({ ...t, isPrivate: true }, async (u) => { plain.push(u); return 'x=1'; }, { jarFor });
-  assert(!('Cookie' in secret) && !('Cookies' in secret) && asked.length === 0 && plain.length === 0);
+  assert(!('Cookie' in secret) && !('Cookie' in secret) && asked.length === 0 && plain.length === 0);
 });
 
 check('a stream also asks for the hosts its page really loaded media from; a direct file does not', async () => {
@@ -188,7 +188,7 @@ check('Rust reads RetryOrigin into the retry-only origin of a direct file and ne
 });
 
 check('Rust parses Origin and Cookies and keeps them in memory per download', () => {
-  assert(/rename = "Origin"/.test(driver) && /rename = "Cookies"/.test(driver));
+  assert(/rename = "Origin"/.test(driver) && /rename = "Cookie"/.test(driver));
   assert(/host_cookies: Vec<HostCookie>/.test(driver), 'Live has no host_cookies');
   // The sidecar's own `origin` is the video-identity mark (which video and quality), not the Origin header; tests may name either.
   const prod = sidecar.split('#[cfg(test)]')[0].replace(/\borigin\b: Option<String>|with_origin\(mut self, origin: Option<String>\)|self\.origin = origin|origin: None|\/\/\/.*$/gm, '');

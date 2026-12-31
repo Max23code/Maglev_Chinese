@@ -113,11 +113,11 @@ export function trackerEditStep(state: TrackerEditState, event: TrackerEditEvent
       if (event.type === 'SUBMIT') {
         const { valid, invalid } = state.parsed;
         if (valid.length === 0) {
-          const message = invalid.length ? `Not a tracker address: ${invalid[0]}` : 'Paste at least one tracker address.';
+          const message = invalid.length ? `不是追踪器地址：${invalid[0]}` : '请粘贴至少一个追踪器地址。';
           return { state: { ...state, error: message }, effects: [{ type: 'show', message }] };
         }
         if (invalid.length > 0) {
-          const message = `Not a tracker address: ${invalid[0]}`;
+          const message = `不是追踪器地址：${invalid[0]}`;
           return { state: { ...state, error: message }, effects: [{ type: 'show', message }] };
         }
         return {
@@ -134,7 +134,7 @@ export function trackerEditStep(state: TrackerEditState, event: TrackerEditEvent
       if (event.type === 'OK') {
         const n = event.addedCount ?? state.parsed.valid.length;
         const d = state.parsed.duplicates.length;
-        const skipped = d > 0 ? ` Skipped ${d} already in the list.` : '';
+        const skipped = d > 0 ? ` 已跳过 ${d} 个，列表中已有。` : '';
         return {
           state: TRACKER_EDIT_INITIAL,
           effects: [
@@ -165,7 +165,7 @@ export function trackerEditStep(state: TrackerEditState, event: TrackerEditEvent
       if (event.type === 'OK') {
         return {
           state: { ...state, kind: 'idle', url: undefined },
-          effects: [{ type: 'closeSheet' }, { type: 'notice', text: 'Tracker removed.', tone: 'info' }],
+          effects: [{ type: 'closeSheet' }, { type: 'notice', text: '追踪器已移除。', tone: 'info' }],
         };
       }
       if (event.type === 'ERR') {

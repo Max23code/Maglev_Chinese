@@ -11,12 +11,12 @@ import { useReduceMotion } from '../motion';
 export const REPO_URL = 'https://github.com/Kaos599/Maglev';
 
 const starTicketCopy = {
-  top: 'FREE · NO ADS · OPEN SOURCE',
-  title: 'Like Maglev? Give it a star',
-  body: 'It takes a second on GitHub and helps others find the app.',
+  top: '免费 · 无广告 · 开源',
+  title: '喜欢 Maglev？给它点个星',
+  body: '在 GitHub 上只需一秒，也能帮助其他人发现这个应用。',
   stub: 'STAR',
-  label: 'Like Maglev? Give it a star on GitHub',
-  hint: 'Opens Maglev on GitHub',
+  label: '喜欢 Maglev？去 GitHub 上点个星',
+  hint: '在 GitHub 上打开 Maglev',
 } as const;
 
 const BURST_STEPS = 4;

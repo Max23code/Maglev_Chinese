@@ -55,7 +55,7 @@ export function getLastBackupAt(): number {
 function readPref(key: PrefKey): unknown {
   const raw = Storage ? Storage.getItemSync(key) : kvGet(key);
   if (raw === null && Storage) return undefined;
-  if (typeof raw !== 'string') throw new Error('Preferences unavailable');
+  if (typeof raw !== 'string') throw new Error('偏好设置不可用');
   const value: unknown = JSON.parse(raw);
   switch (key) {
     case PREF_KEYS.feeds:
@@ -74,7 +74,7 @@ function readPref(key: PrefKey): unknown {
     default:
       if (isPlainObject(value)) return value;
   }
-  throw new Error('Unreadable preference');
+  throw new Error('无法读取偏好设置');
 }
 
 /** A tolerant loader may hide fields that rewriting its normalized result would erase. */
@@ -97,22 +97,22 @@ function checkedSettings() {
   if (text !== null) {
     if (!isPlainObject(raw) || ('settings' in raw && !isPlainObject(raw.settings)) ||
         ('version' in raw && (typeof raw.version !== 'number' || !Number.isInteger(raw.version) ||
-          raw.version < 1 || raw.version > SETTINGS_SCHEMA_VERSION))) throw new Error('Invalid local settings');
+          raw.version < 1 || raw.version > SETTINGS_SCHEMA_VERSION))) throw new Error('本地设置无效');
     const body = isPlainObject(raw.settings) ? raw.settings : raw;
     if (!isPlainObject(body.network) || !isPlainObject(body.storage) ||
-        !isPlainObject(body.network.proxy)) throw new Error('Incomplete local settings');
+        !isPlainObject(body.network.proxy)) throw new Error('本地设置不完整');
     const network = body.network;
     for (const key of ['wifiOnly', 'vpnOnly', 'seedOnMobileData']) {
-      if (key in network && typeof network[key] !== 'boolean') throw new Error('Invalid local network policy');
+      if (key in network && typeof network[key] !== 'boolean') throw new Error('本地网络策略无效');
     }
     if ('boost' in network && (!isPlainObject(network.boost) || typeof network.boost.enabled !== 'boolean')) {
-      throw new Error('Invalid mobile data policy');
+      throw new Error('移动数据策略无效');
     }
   }
   const port = Constants.expoConfig?.extra?.defaultListenPort;
   const listenPort = Number.isInteger(port) && port > 0 && port < 65536 ? port : undefined;
   const expected = raw === undefined ? defaultSettings(listenPort) : migrateSettings(raw, listenPort);
-  if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error('Settings changed or unavailable');
+  if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error('设置已更改或不可用');
   return { current, raw };
 }
 
@@ -134,9 +134,9 @@ function restoreSettings(snapshot: ReturnType<typeof checkedSettings>, incoming:
   }
   if (hasUnknownLocalFields(saved, current) ||
       (isPlainObject(raw) && isPlainObject(raw.settings) && Object.keys(raw).some((key) => key !== 'version' && key !== 'settings'))) {
-    throw new Error('Restore would erase saved settings');
+    throw new Error('恢复操作会清除已保存的设置');
   }
-  if (settingsStore.getSettings() !== current) throw new Error('Settings changed');
+  if (settingsStore.getSettings() !== current) throw new Error('设置已更改');
   commitPreference(SETTINGS_STORE_KEY, raw, { version: SETTINGS_SCHEMA_VERSION, settings: incoming });
   settingsStore.updateSettings(incoming);
 }
@@ -144,7 +144,7 @@ function restoreSettings(snapshot: ReturnType<typeof checkedSettings>, incoming:
 /** Debrid services with a key on this phone. Names only. Export requires a successful read. */
 async function connectedDebrid(): Promise<string[]> {
   const res = await maglevEngine.debridAccounts();
-  if (!res.ok) throw new Error('Accounts unavailable');
+  if (!res.ok) throw new Error('账号不可用');
   return res.accounts.filter((a) => a.connected).map((a) => a.service);
 }
 
@@ -180,7 +180,7 @@ async function restoreNormalHistory(rows: Parameters<typeof insertHistory>[1]): 
             },
           });
         });
-        if (result === undefined) throw new Error('History transaction did not run');
+        if (result === undefined) throw new Error('历史记录事务未执行');
         return result;
       },
     }, rows);
@@ -284,21 +284,21 @@ export async function exportBackup(opts: ExportOptions = {}): Promise<SaveOutcom
     const entries = dir.list();
     const ids = new Set(entries.map(entry => destinationId(entry.uri)));
     const names = new Set(entries.map(entry => entry.name.toLowerCase()));
-    if (names.has(fileName.toLowerCase())) throw new Error('Existing backup');
+    if (names.has(fileName.toLowerCase())) throw new Error('已有备份');
     if (dir.uri.startsWith('file:')) {
       const file = new File(dir, fileName);
-      if (ids.has(destinationId(file.uri))) throw new Error('Existing backup');
+      if (ids.has(destinationId(file.uri))) throw new Error('已有备份');
       file.create({ overwrite: false });
       owned = file;
     } else {
       // Never mark the returned handle as ours until all collision checks pass.
       const file = dir.createFile(fileName, 'application/json');
       if (!file.uri || !file.name || ids.has(destinationId(file.uri)) ||
-          names.has(file.name.toLowerCase()) || file.size !== 0) throw new Error('Unconfirmed destination');
+          names.has(file.name.toLowerCase()) || file.size !== 0) throw new Error('目标位置未确认');
       owned = file;
     }
     await owned.write(text);
-    if (await owned.text() !== text) throw new Error('Incomplete backup file');
+    if (await owned.text() !== text) throw new Error('备份文件不完整');
     const savedName = owned.name;
     owned = undefined;
     kvSet(LAST_BACKUP_KEY, String(Date.now()));
@@ -333,16 +333,16 @@ export async function pickBackup(): Promise<ReadOutcome> {
 type SavedSource = Feed & { needsLink?: boolean; categories?: unknown };
 
 function sources(value: unknown): SavedSource[] {
-  if (!Array.isArray(value)) throw new Error('Missing source list');
+  if (!Array.isArray(value)) throw new Error('缺少源列表');
   const ids = new Set<string>();
   const urls = new Set<string>();
   for (const row of value) {
     if (!isPlainObject(row) || typeof row.id !== 'string' || !row.id.trim() ||
         typeof row.name !== 'string' || typeof row.url !== 'string' || !/^https?:\/\//i.test(row.url)) {
-      throw new Error('Invalid source');
+      throw new Error('源无效');
     }
     const url = new URL(scrubUrl(row.url)).href;
-    if (ids.has(row.id) || urls.has(url)) throw new Error('Ambiguous sources');
+    if (ids.has(row.id) || urls.has(url)) throw new Error('源不明确');
     ids.add(row.id);
     urls.add(url);
   }
@@ -360,14 +360,14 @@ function indexSources<T extends Feed>(list: T[]) {
 function checkCategories(raw: unknown, normalized: readonly string[] | undefined): void {
   if (!Array.isArray(raw) || !normalized || raw.length !== normalized.length ||
       raw.some((category, index) => category !== normalized[index])) {
-    throw new Error('Invalid search categories');
+    throw new Error('搜索分类无效');
   }
 }
 
 /** Validate before the tolerant preference loader can write a normalized migration. */
 function checkSearchRestrictions(raw: Record<string, unknown>, normalized: ReturnType<typeof normalizeSearchPrefs>): void {
   if (raw.useFor === undefined) return;
-  if (!isPlainObject(raw.useFor)) throw new Error('Invalid search restrictions');
+  if (!isPlainObject(raw.useFor)) throw new Error('搜索限制无效');
   for (const [id, categories] of Object.entries(raw.useFor)) checkCategories(categories, normalized.useFor[id]);
 }
 
@@ -375,21 +375,21 @@ const PORTABLE_SEARCH = ['sort', 'limit', 'waitSeconds', 'hideDead', 'resultName
 
 /** Keep local policy and existing sources. Fill unset display choices and add unambiguous providers. */
 async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
-  if (!isPlainObject(value)) throw new Error('Invalid search preferences');
+  if (!isPlainObject(value)) throw new Error('搜索偏好设置无效');
   const saved = sources(value.torznab === undefined ? [] : value.torznab);
   if (value.enabled !== undefined && (!Array.isArray(value.enabled) || value.enabled.some((id) => typeof id !== 'string'))) {
-    throw new Error('Invalid search choices');
+    throw new Error('搜索选项无效');
   }
   // A saved explicit sort is a choice, even in a file without the migration flag.
   const incoming = normalizeSearchPrefs({ ...value, sortMigrated: true }, []);
-  if (incoming.torznab.length !== saved.length) throw new Error('Invalid search sources');
+  if (incoming.torznab.length !== saved.length) throw new Error('搜索源无效');
   saved.forEach((row, index) => {
-    if (row.needsLink || hasUrlSecret(row.url)) throw new Error('Incomplete search address');
+    if (row.needsLink || hasUrlSecret(row.url)) throw new Error('搜索地址不完整');
     if (requireAll || row.categories !== undefined) checkCategories(row.categories, incoming.torznab[index].categories);
   });
   const reserved = new Set(saved.map((s) => s.id));
   for (const id of [...(incoming.enabled ?? []), ...Object.keys(incoming.useFor ?? {})]) {
-    if (id.startsWith('torznab:') && !reserved.has(id.slice('torznab:'.length))) throw new Error('Missing search source');
+    if (id.startsWith('torznab:') && !reserved.has(id.slice('torznab:'.length))) throw new Error('缺少搜索源');
   }
   checkSearchRestrictions(value, incoming);
   const stored = Storage && readPref(PREF_KEYS.search);
@@ -397,24 +397,24 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
   if (normalized && isPlainObject(stored)) {
     for (const field of ['enabled', 'recents', 'needsCheck', 'defaultsAdded', 'defaultsRemoved'] as const) {
       if (field in stored && (!Array.isArray(stored[field]) || stored[field].some(v => typeof v !== 'string'))) {
-        throw new Error('Unreadable search list');
+        throw new Error('无法读取搜索列表');
       }
     }
     for (const field of ['adult', 'adultInAll', 'trustedUploadersOnly', 'warnUnsafe', 'watchRiskySources'] as const) {
-      if (field in stored && typeof stored[field] !== 'boolean') throw new Error('Unreadable search policy');
+      if (field in stored && typeof stored[field] !== 'boolean') throw new Error('无法读取搜索策略');
     }
     checkSearchRestrictions(stored, normalized);
     // The ordinary reader may migrate default lists. Compare choices against a
     // normalization without those one-time defaults before rewriting the key.
     const { sortMigrated, defaultsAdded: _added, defaultsRemoved: _removed, ...savedChoices } = stored;
-    if (sortMigrated !== undefined && typeof sortMigrated !== 'boolean') throw new Error('Unreadable local search sort');
+    if (sortMigrated !== undefined && typeof sortMigrated !== 'boolean') throw new Error('无法读取本地搜索排序');
     const comparable = normalizeSearchPrefs({
       ...stored,
       sortMigrated: true,
       defaultsAdded: normalized.defaultsAdded,
       defaultsRemoved: normalized.defaultsRemoved,
     }, []);
-    if (hasUnknownLocalFields(savedChoices, comparable)) throw new Error('Unreadable local search choices');
+    if (hasUnknownLocalFields(savedChoices, comparable)) throw new Error('无法读取本地搜索选项');
     if (stored.torznab !== undefined) {
       sources(stored.torznab).forEach((row, i) => checkCategories(row.categories, normalized.torznab[i]?.categories));
     }
@@ -424,9 +424,9 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
   const patch: Partial<typeof current> = {};
   for (const key of PORTABLE_SEARCH) {
     if (!(key in value)) continue;
-    if (incoming[key] !== value[key]) throw new Error('Unsupported search setting');
+    if (incoming[key] !== value[key]) throw new Error('不支持的搜索设置');
     if (current[key] === incoming[key]) continue;
-    if (current[key] !== defaults[key]) throw new Error('Conflicting search setting');
+    if (current[key] !== defaults[key]) throw new Error('搜索设置冲突');
     Object.assign(patch, { [key]: incoming[key] });
   }
   sources(current.torznab);
@@ -442,12 +442,12 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
     if (byId.has(source.id) && same?.id !== source.id) {
       // The standalone preference helper can still add unrelated sources. A restore
       // must report the entire conflicted category as incomplete.
-      if (requireAll || saved.length === 1) throw new Error('Conflicting search source');
+      if (requireAll || saved.length === 1) throw new Error('搜索源冲突');
       continue;
     }
-    if (!/^[A-Za-z0-9._-]+$/.test(source.id)) throw new Error('Invalid search source identity');
+    if (!/^[A-Za-z0-9._-]+$/.test(source.id)) throw new Error('搜索源标识无效');
     const original = `torznab:${source.id}`;
-    if (active.has(original) && source.categories?.includes('adult')) throw new Error('Adult source needs a local choice');
+    if (active.has(original) && source.categories?.includes('adult')) throw new Error('成人源需要本地选择');
     if (same) {
       // Previous files have no redaction flag. A shared endpoint alone is
       // insufficient. Accept only the same source or a replay of our remap.
@@ -459,7 +459,7 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
           JSON.stringify(same.categories) !== JSON.stringify(source.categories) ||
           (value.enabled !== undefined && !inactiveReplay && active.has(original) !== enabled.includes(provider)) ||
           (value.useFor !== undefined && JSON.stringify(incoming.useFor[original]) !== JSON.stringify(useFor[provider]))) {
-        throw new Error('Conflicting search source choices');
+        throw new Error('搜索源选项冲突');
       }
       continue;
     }
@@ -471,7 +471,7 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
       if (!used.has(id) && (id === source.id || !reserved.has(id)) &&
           !enabled.includes(provider) && !(provider in useFor) &&
           await SecureStore.getItemAsync(`torznab.${id}`) === null) break;
-      if (n > 100) throw new Error('No unused source identity');
+      if (n > 100) throw new Error('没有未使用的源标识');
       id = `${source.id}-import-${n}`;
     }
     used.add(id);
@@ -480,13 +480,13 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
     if (incoming.useFor?.[original]) useFor[`torznab:${id}`] = incoming.useFor[original];
   }
   // Every search update replaces the snapshot. No await between revalidation and publication.
-  if (searchPrefsForRestore(stored) !== current) throw new Error('Search sources changed during restore');
+  if (searchPrefsForRestore(stored) !== current) throw new Error('恢复期间搜索源发生了变化');
   if (merged.length === current.torznab.length && !Object.keys(patch).length) {
     // Exact source replays are safe. A file containing only skipped local choices
     // must not make the result screen say that Search was restored.
     const replay = PORTABLE_SEARCH.some((key) => key in value) && Object.entries(value).every(([key, choice]) =>
       JSON.stringify(choice) === JSON.stringify(current[key as keyof typeof current]));
-    if (!saved.length && !replay) throw new Error('No portable search changes');
+    if (!saved.length && !replay) throw new Error('没有可迁移的搜索更改');
     return;
   }
   const next = { ...current, ...patch, torznab: merged, enabled, useFor };
@@ -495,14 +495,14 @@ async function mergeSearch(value: unknown, requireAll: boolean): Promise<void> {
 }
 
 function feedRules(value: unknown): FeedRule[] {
-  if (!isPlainObject(value) || !Array.isArray(value.rules)) throw new Error('Invalid feed rules');
+  if (!isPlainObject(value) || !Array.isArray(value.rules)) throw new Error('订阅源规则无效');
   const ids = new Set<string>();
   return value.rules.map((r) => {
     if (!isPlainObject(r) || typeof r.id !== 'string' || !r.id.trim() || ids.has(r.id) ||
         !Array.isArray(r.feedIds) || !r.feedIds.every((id) => typeof id === 'string' && id.length > 0) ||
         typeof r.name !== 'string' || typeof r.include !== 'string' || typeof r.exclude !== 'string' ||
         (r.episodes !== 'all' && r.episodes !== 'new_only') || typeof r.startPaused !== 'boolean' || typeof r.enabled !== 'boolean') {
-      throw new Error('Invalid feed rule');
+      throw new Error('订阅源规则无效');
     }
     ids.add(r.id);
     return {
@@ -525,11 +525,11 @@ function mergeFeeds(value: unknown, automation?: unknown): { feeds: Feed[]; merg
   for (const feed of saved) {
     const url = scrubUrl(feed.url);
     const same = byUrl.get(new URL(url).href);
-    if (byId.has(feed.id) && same?.id !== feed.id) throw new Error('Conflicting feed address');
+    if (byId.has(feed.id) && same?.id !== feed.id) throw new Error('订阅源地址冲突');
     const incomplete = feed.needsLink || hasUrlSecret(feed.url);
     const referenced = importedRules.some(rule => !rule.feedIds.length || rule.feedIds.includes(feed.id));
     if (hasUrlSecret(same?.url) || (incomplete && (referenced || (same && same.id !== feed.id)))) {
-      throw new Error('Ambiguous private feed');
+      throw new Error('私有订阅源不明确');
     }
     mapped.set(feed.id, same?.id ?? feed.id);
     // A prior attempt may have committed the scrubbed address before native sync failed.
@@ -541,33 +541,33 @@ function mergeFeeds(value: unknown, automation?: unknown): { feeds: Feed[]; merg
   const persisted = Storage && readPref(PREF_KEYS.feedAutomation);
   const local = getFeedAutomation?.();
   if (Storage && persisted === undefined && (local.enabled || local.intervalMins !== 30 || local.rules.length)) {
-    throw new Error('Missing local automation settings');
+    throw new Error('缺少本地自动化设置');
   }
   if (persisted !== undefined) {
     const rules = feedRules(persisted);
     if (!isPlainObject(persisted) || persisted.enabled !== local.enabled || persisted.intervalMins !== local.intervalMins ||
-        JSON.stringify(rules) !== JSON.stringify(local.rules)) throw new Error('Feed rules changed');
+        JSON.stringify(rules) !== JSON.stringify(local.rules)) throw new Error('订阅源规则已更改');
   }
   // The worker fetches every configured feed before checking enabled rules.
-  if (added.length && local?.enabled) throw new Error('Pause feed automation before adding feeds');
+  if (added.length && local?.enabled) throw new Error('添加订阅源前请先暂停订阅源自动化');
   const rules = [...(local?.rules ?? [])];
   const newIds = new Set(added.map((f) => f.id));
   if (added.length && rules.some((r) => !r.feedIds.length || r.feedIds.some((id) => newIds.has(id)))) {
-    throw new Error('New feeds would change an existing rule');
+    throw new Error('新订阅源会更改已有规则');
   }
   const existing = new Map(rules.map((r) => [r.id, r]));
   for (const rule of importedRules) {
     const feedIds = rule.feedIds.length ? rule.feedIds.map((id) => {
       const target = mapped.get(id);
-      if (!target) throw new Error('Missing feed for rule');
+      if (!target) throw new Error('规则缺少对应的订阅源');
       return target;
     }) : [...mapped.values()];
-    if (!feedIds.length) throw new Error('Unscoped feed rule');
+    if (!feedIds.length) throw new Error('订阅源规则未限定范围');
     const imported = { ...rule, feedIds, enabled: false };
     const here = existing.get(rule.id);
     if (!here) rules.push(imported);
     else if (JSON.stringify({ ...here, enabled: false }) !== JSON.stringify(imported)) {
-      throw new Error('Conflicting feed rule');
+      throw new Error('订阅源规则冲突');
     }
   }
 
@@ -579,7 +579,7 @@ function mergeFeeds(value: unknown, automation?: unknown): { feeds: Feed[]; merg
     Storage.setItemSync(PREF_KEYS.feeds, (latest) => {
       if (JSON.stringify(latest === null ? undefined : JSON.parse(latest)) !== JSON.stringify(stored) ||
           JSON.stringify(readPref(PREF_KEYS.feedAutomation)) !== JSON.stringify(persisted)) {
-        throw new Error('Feed settings changed during restore');
+        throw new Error('恢复期间订阅源设置发生了变化');
       }
       if (changed) writeChecked(PREF_KEYS.feedAutomation, JSON.stringify({ ...local, rules }));
       return writeChecked(PREF_KEYS.feeds, JSON.stringify(feeds));
@@ -595,7 +595,7 @@ function mergeFeeds(value: unknown, automation?: unknown): { feeds: Feed[]; merg
 // Use inside the Expo KV updater transaction. A failed readback must roll back all keys.
 function writeChecked(key: string, encoded: string): string {
   Storage.setItemSync(key, encoded);
-  if (Storage.getItemSync(key) !== encoded) throw new Error('Preference write failed');
+  if (Storage.getItemSync(key) !== encoded) throw new Error('偏好设置写入失败');
   return encoded;
 }
 
@@ -604,31 +604,31 @@ function commitPreference(key: string, stored: unknown, next: unknown): void {
   const encoded = JSON.stringify(next);
   Storage.setItemSync(key, (latest) => {
     if (JSON.stringify(latest === null ? undefined : JSON.parse(latest)) !== JSON.stringify(stored)) {
-      throw new Error('Preferences changed during restore');
+      throw new Error('恢复期间偏好设置发生了变化');
     }
     // Verify before the updater transaction ends so a silently skipped write rolls back.
     return writeChecked(key, encoded);
   });
-  if (Storage.getItemSync(key) !== encoded) throw new Error('Preferences were not saved');
+  if (Storage.getItemSync(key) !== encoded) throw new Error('偏好设置未保存');
 }
 
 /** Mirror the schedule store's wire shape before publication. Never silently discard a rule. */
 function scheduleSnapshot(raw: unknown, current: ScheduleConfig): ScheduleConfig {
-  if (!isPlainObject(raw)) throw new Error('Invalid schedule');
+  if (!isPlainObject(raw)) throw new Error('定时计划无效');
   const { enabled = current.enabled, rules = current.rules } = raw;
-  if (typeof enabled !== 'boolean' || !Array.isArray(rules)) throw new Error('Invalid schedule');
+  if (typeof enabled !== 'boolean' || !Array.isArray(rules)) throw new Error('定时计划无效');
   const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
   const normalized = rules.map((rule): ScheduleRule => {
-    if (!isPlainObject(rule)) throw new Error('Invalid schedule rule');
+    if (!isPlainObject(rule)) throw new Error('定时规则无效');
     const { id, days, start, end, action, downBps = 0, upBps = 0 } = rule;
     if (typeof id !== 'string' || !id || typeof start !== 'string' || !clock.test(start) ||
         typeof end !== 'string' || !clock.test(end) || !Array.isArray(days) ||
         days.some((d) => !Number.isInteger(d) || d < 0 || d > 6) ||
-        (action !== 'limit' && action !== 'pause')) throw new Error('Invalid schedule rule');
+        (action !== 'limit' && action !== 'pause')) throw new Error('定时规则无效');
     const next: ScheduleRule = { id, days: [...new Set<number>(days)].sort(), start, end, action };
     if (action === 'pause') return next;
     if (typeof downBps !== 'number' || !Number.isSafeInteger(downBps) || downBps < 0 ||
-        typeof upBps !== 'number' || !Number.isSafeInteger(upBps) || upBps < 0) throw new Error('Invalid schedule speed');
+        typeof upBps !== 'number' || !Number.isSafeInteger(upBps) || upBps < 0) throw new Error('定时速度无效');
     return { ...next, downBps, upBps };
   });
   return { enabled, rules: normalized };
@@ -640,20 +640,20 @@ async function restoreSchedule(value: unknown): Promise<void> {
   const stored = readPref(key);
   const previous = scheduleSnapshot(stored ?? {}, { enabled: false, rules: [] });
   const next = updateSchedule((current) => {
-    if (JSON.stringify(current) !== JSON.stringify(previous)) throw new Error('Schedule changed');
+    if (JSON.stringify(current) !== JSON.stringify(previous)) throw new Error('定时计划已更改');
     const candidate = scheduleSnapshot(value, current);
     // Android silently skips dayless rules, even in an otherwise accepted schedule.
-    if (candidate.rules.some((rule) => !rule.days.length)) throw new Error('Schedule rule has no days');
+    if (candidate.rules.some((rule) => !rule.days.length)) throw new Error('定时规则没有日期');
     commitPreference(key, stored, candidate);
     return candidate;
   });
   // updateSchedule's own push is fire-and-forget. Only an acknowledged send of
   // the still-current schedule can count, even if a user edits it while waiting.
   const saved = JSON.stringify(next);
-  if (Storage.getItemSync(key) !== saved) throw new Error('Schedule changed');
+  if (Storage.getItemSync(key) !== saved) throw new Error('定时计划已更改');
   const response = await maglevEngine.setSchedule(next);
   if (response?.ok !== true || ('enabled' in response && response.enabled !== next.enabled) ||
-      Storage.getItemSync(key) !== saved) throw new Error('Schedule was not confirmed');
+      Storage.getItemSync(key) !== saved) throw new Error('定时计划未确认');
 }
 
 /** The store caps both lists. Count distinct destinations before either list can be written. */
@@ -661,23 +661,23 @@ function checkBookmarkCapacity(pages: unknown, folders: unknown): void {
   const localPages = readPref(PREF_KEYS.bookmarks) ?? [];
   const localFolders = readPref(PREF_KEYS.bookmarkFolders) ?? [];
   if (!Array.isArray(localPages) || !Array.isArray(localFolders) || !Array.isArray(pages) || !Array.isArray(folders)) {
-    throw new Error('Invalid bookmarks');
+    throw new Error('书签无效');
   }
   const names = new Set(localFolders.map((name) => cleanFolderName(name).toLowerCase()));
   for (const folder of folders) {
     const name = cleanFolderName(folder).toLowerCase();
-    if (!name || names.add(name).size > FOLDER_CAP) throw new Error('Bookmark folder cannot be restored');
+    if (!name || names.add(name).size > FOLDER_CAP) throw new Error('书签文件夹无法恢复');
   }
   const urls = new Set(localPages.map((page) => normalizeUrl(page.url)));
   for (const page of pages) {
     if (!isPlainObject(page) || typeof page.id !== 'string' || !page.id || typeof page.url !== 'string') {
-      throw new Error('Invalid bookmark');
+      throw new Error('书签无效');
     }
     const url = normalizeUrl(page.url);
     if (urls.has(url)) continue;
     const folder = cleanFolderName(page.folder).toLowerCase();
     if (!url || urls.add(url).size > BOOKMARK_CAP || (folder && !names.has(folder))) {
-      throw new Error('Bookmark cannot be restored');
+      throw new Error('书签无法恢复');
     }
   }
 }
@@ -696,25 +696,25 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       return merged.removed;
     }
     case PREF_KEYS.feedAutomation:
-      throw new Error('Feed rules require a saved feed list');
+      throw new Error('订阅源规则需要已保存的订阅源列表');
     case PREF_KEYS.schedule:
       return restoreSchedule(value);
     case PREF_KEYS.tabs: {
       if (!isPlainObject(value) || !['order', 'hidden', 'showNames'].some((field) => Object.hasOwn(value, field))) {
-        throw new Error('Invalid tabs');
+        throw new Error('标签页无效');
       }
       const stored = readPref(key);
       const current = normalizeTabPrefs(stored);
       const checkTabs = (input: Record<string, unknown>, normalized: typeof current) => {
-        if (Object.hasOwn(input, 'showNames') && typeof input.showNames !== 'boolean') throw new Error('Invalid tab names');
+        if (Object.hasOwn(input, 'showNames') && typeof input.showNames !== 'boolean') throw new Error('标签页名称无效');
         for (const field of ['order', 'hidden'] as const) {
           if (!Object.hasOwn(input, field)) continue;
           const ids = input[field];
-          if (!Array.isArray(ids) || ids.some((id) => !normalized[field].includes(id))) throw new Error('Unknown tab');
+          if (!Array.isArray(ids) || ids.some((id) => !normalized[field].includes(id))) throw new Error('未知标签页');
         }
       };
       if (isPlainObject(stored)) {
-        if (Object.keys(stored).some((field) => !Object.hasOwn(current, field))) throw new Error('Unknown local tab setting');
+        if (Object.keys(stored).some((field) => !Object.hasOwn(current, field))) throw new Error('未知的本地标签页设置');
         checkTabs(stored, current);
       }
       const tabs = normalizeTabPrefs({
@@ -728,15 +728,15 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       return;
     }
     case PREF_KEYS.browser: {
-      if (!isPlainObject(value)) throw new Error('Invalid browser preferences');
+      if (!isPlainObject(value)) throw new Error('浏览器偏好设置无效');
       const stored = readPref(key);
       const current = getBrowserPrefs();
       const comparable = isPlainObject(stored) ? canonicalBrowserBackupPrefs(stored) : stored;
       if (hasUnknownLocalFields(comparable, current)) {
-        throw new Error('Browser preferences contain unknown local choices');
+        throw new Error('浏览器偏好设置包含未知的本地选项');
       }
       if (JSON.stringify(normalizeBrowserPrefs(comparable)) !== JSON.stringify(current)) {
-        throw new Error('Browser preferences changed');
+        throw new Error('浏览器偏好设置已更改');
       }
       // Only apply portable presentation and media defaults. In particular, never
       // opt this phone into recording, clearing, suggesting or leaving private mode.
@@ -762,11 +762,11 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
         }
         Object.assign(patch, { [field]: incoming[field] });
       }
-      if (Object.keys(patch).length === 0) throw new Error('No usable browser choices');
+      if (Object.keys(patch).length === 0) throw new Error('没有可用的浏览器选项');
       const next = normalizeBrowserPrefs({ ...current, ...patch });
       commitPreference(key, stored, next);
       updateBrowserPrefs(next);
-      if (skipped) throw new Error('Some browser choices stay on this phone');
+      if (skipped) throw new Error('部分浏览器选项仅留在本机');
       return;
     }
     case PREF_KEYS.bookmarks:
@@ -782,50 +782,50 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       importFolders(value);
       return;
     case PREF_KEYS.update: {
-      if (!isPlainObject(value)) throw new Error('Invalid update preferences');
+      if (!isPlainObject(value)) throw new Error('更新偏好设置无效');
       const stored = readPref(key);
       const current = getUpdatePrefs();
-      if (hasUnknownLocalFields(stored, current)) throw new Error('Unknown local update setting');
-      if (JSON.stringify(normalizeUpdatePrefs(stored)) !== JSON.stringify(current)) throw new Error('Update settings changed');
+      if (hasUnknownLocalFields(stored, current)) throw new Error('未知的本地更新设置');
+      if (JSON.stringify(normalizeUpdatePrefs(stored)) !== JSON.stringify(current)) throw new Error('更新设置已更改');
       const next = { ...current };
       let applied = false;
       if ('updateMode' in value) {
         const mode = value.updateMode;
-        if (mode !== 'ask' && mode !== 'download' && mode !== 'auto') throw new Error('Invalid update mode');
+        if (mode !== 'ask' && mode !== 'download' && mode !== 'auto') throw new Error('更新模式无效');
         next.updateMode = mode;
         applied = true;
       }
       for (const field of ['updateAutoCheck', 'showHighlights', 'videoSitesAuto'] as const) {
         if (!(field in value)) continue;
-        if (typeof value[field] !== 'boolean') throw new Error('Invalid update switch');
+        if (typeof value[field] !== 'boolean') throw new Error('更新开关无效');
         next[field] = value[field];
         applied = true;
       }
-      if (!applied) throw new Error('No portable update options');
+      if (!applied) throw new Error('没有可迁移的更新选项');
       commitPreference(key, stored, next);
       updateUpdatePrefs(next);
       return;
     }
     case PREF_KEYS.lists: {
-      if (!isPlainObject(value) || typeof value.listsAutoCheck !== 'boolean') throw new Error('Invalid list preferences');
+      if (!isPlainObject(value) || typeof value.listsAutoCheck !== 'boolean') throw new Error('列表偏好设置无效');
       const stored = readPref(key);
       const current = getListPrefs();
-      if (hasUnknownLocalFields(stored, current)) throw new Error('Unknown local list setting');
-      if (JSON.stringify(normalizeListPrefs(stored)) !== JSON.stringify(current)) throw new Error('List settings changed');
+      if (hasUnknownLocalFields(stored, current)) throw new Error('未知的本地列表设置');
+      if (JSON.stringify(normalizeListPrefs(stored)) !== JSON.stringify(current)) throw new Error('列表设置已更改');
       commitPreference(key, stored, { ...current, listsAutoCheck: value.listsAutoCheck });
       setListsAutoCheck(value.listsAutoCheck);
       return;
     }
     case PREF_KEYS.linkDownloads: {
-      if (!isPlainObject(value) || !('downloadParts' in value || 'streamChunks' in value)) throw new Error('Invalid download choices');
+      if (!isPlainObject(value) || !('downloadParts' in value || 'streamChunks' in value)) throw new Error('下载选项无效');
       const stored = readPref(key);
       const data = { ...(isPlainObject(stored) ? stored : {}), ...value };
       const next = { downloadParts: normalizeDownloadParts(data.downloadParts), streamChunks: normalizeStreamChunks(data.streamChunks) };
       if (isPlainObject(stored) && Object.keys(stored).some((field) => !Object.hasOwn(next, field))) {
-        throw new Error('Unknown local download setting');
+        throw new Error('未知的本地下载设置');
       }
       for (const field of ['downloadParts', 'streamChunks'] as const) {
-        if (field in data && data[field] !== next[field]) throw new Error('Invalid download choice');
+        if (field in data && data[field] !== next[field]) throw new Error('下载选项无效');
       }
       commitPreference(key, stored, next);
       updateLinkDownloadPrefs(next);
@@ -837,11 +837,11 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
           normalizeStatsPrefs(value).mobileLimitMb !== value.mobileLimitMb ||
           (isPlainObject(stored) && ('keepStats' in stored && typeof stored.keepStats !== 'boolean' ||
             'mobileLimitMb' in stored && normalizeStatsPrefs(stored).mobileLimitMb !== stored.mobileLimitMb))) {
-        throw new Error('Invalid stats preferences');
+        throw new Error('统计偏好设置无效');
       }
       const current = normalizeStatsPrefs(stored);
       const cached = cachedStatsPrefs();
-      if (cached && JSON.stringify(current) !== JSON.stringify(cached)) throw new Error('Stats preferences changed');
+      if (cached && JSON.stringify(current) !== JSON.stringify(cached)) throw new Error('统计偏好设置已更改');
       const next = { ...current, mobileLimitMb: normalizeStatsPrefs(value).mobileLimitMb };
       commitPreference(key, stored, { ...(isPlainObject(stored) ? stored : {}), ...next });
       publishStatsPrefs(next);
@@ -853,27 +853,27 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       if (!isPlainObject(value) || typeof value.useForAuto !== 'boolean' ||
           (value.useForAuto && !current.useForAuto) ||
           (stored === undefined ? current.hasKey || current.useForAuto : JSON.stringify(stored) !== JSON.stringify(current))) {
-        throw new Error('Automatic subtitle lookup requires a local choice');
+        throw new Error('自动查找字幕需要本地选择');
       }
       commitPreference(key, stored, { ...current, useForAuto: value.useForAuto });
       openSubtitlesPrefs.setUseForAuto(value.useForAuto);
       return;
     }
     case PREF_KEYS.clipboard:
-      if (!isPlainObject(value) || typeof value.on !== 'boolean') throw new Error('Invalid clipboard preference');
+      if (!isPlainObject(value) || typeof value.on !== 'boolean') throw new Error('剪贴板偏好设置无效');
       commitPreference(key, readPref(key), value.on ? 1 : 0);
       setCatchCopiedLinks(value.on);
       return;
     case PREF_KEYS.transfersSort: {
       const sortKey = isPlainObject(value) ? SORT_KEYS.find(k => k === value.key) : undefined;
-      if (!sortKey || !isPlainObject(value) || (value.dir !== 'asc' && value.dir !== 'desc')) throw new Error('Invalid sort');
+      if (!sortKey || !isPlainObject(value) || (value.dir !== 'asc' && value.dir !== 'desc')) throw new Error('排序无效');
       commitPreference(key, readPref(key), { key: sortKey, dir: value.dir });
       saveTransferSort({ key: sortKey, dir: value.dir });
       return;
     }
     case PREF_KEYS.transfersNameLines:
     case PREF_KEYS.filesNameLines: {
-      if (!isPlainObject(value) || normalizeNameLines(value.lines) !== value.lines) throw new Error('Invalid line count');
+      if (!isPlainObject(value) || normalizeNameLines(value.lines) !== value.lines) throw new Error('行数无效');
       const lines = normalizeNameLines(value.lines);
       commitPreference(key, readPref(key), lines);
       if (key === PREF_KEYS.transfersNameLines) setTransferNameLines(lines);
@@ -884,32 +884,32 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       importWatches(value);
       return;
     case PREF_KEYS.assistant: {
-      if (!isPlainObject(value)) throw new Error('Invalid assistant preferences');
+      if (!isPlainObject(value)) throw new Error('助手偏好设置无效');
       const stored = readPref(key);
       const current = assistantPrefs.get();
       if (hasUnknownLocalFields(stored, { version: 1, ...current }) ||
           JSON.stringify(normalizeAssistantPrefs(stored)) !== JSON.stringify(current)) {
-        throw new Error('Assistant preferences changed');
+        throw new Error('助手偏好设置已更改');
       }
       const portable = ['presetId', 'baseUrl', 'model', 'modelName'] as const;
       const protectedFields = ['version', 'enabled', 'warningAcceptedAt', 'capabilitiesSeenAt', 'tokensUsed', 'keyRef', 'apiKey'];
       if (Object.keys(value).some((field) => !portable.some((key) => key === field) && !protectedFields.includes(field)) ||
           (Object.hasOwn(value, 'version') && value.version !== 1 && value.version !== 0)) {
-        throw new Error('Unknown assistant preferences');
+        throw new Error('未知的助手偏好设置');
       }
       const supplied = portable.filter((key) => Object.hasOwn(value, key));
       const preset = normalizeAssistantPrefs({ ...current, presetId: value.presetId ?? current.presetId }).presetId;
-      if (Object.hasOwn(value, 'presetId') && preset !== value.presetId) throw new Error('Invalid assistant provider');
+      if (Object.hasOwn(value, 'presetId') && preset !== value.presetId) throw new Error('助手提供方无效');
       if (!supplied.some((key) => key !== 'baseUrl' || preset === 'custom')) {
-        throw new Error('No portable assistant choices');
+        throw new Error('没有可迁移的助手选项');
       }
       const switching = current.presetId !== preset;
       if (switching && (!Object.hasOwn(value, 'model') || (preset === 'custom' && !Object.hasOwn(value, 'baseUrl')))) {
-        throw new Error('Incomplete assistant provider');
+        throw new Error('助手提供方不完整');
       }
       if (preset === 'custom' && Object.hasOwn(value, 'baseUrl') &&
           (typeof value.baseUrl !== 'string' || !checkBaseUrl(value.baseUrl).ok)) {
-        throw new Error('Invalid assistant address');
+        throw new Error('助手地址无效');
       }
       const baseline = switching ? selectPreset(current, preset) : current;
       const incoming = normalizeAssistantPrefs({
@@ -922,11 +922,11 @@ export async function applyPref(key: PrefKey, value: unknown): Promise<RemovedSe
       if (supplied.some((field) => field === 'baseUrl' && preset !== 'custom'
         ? typeof value.baseUrl !== 'string'
         : incoming[field] !== value[field])) {
-        throw new Error('Invalid assistant preference');
+        throw new Error('助手偏好设置无效');
       }
       const { change, keyRemoved } = restoreAssistantPrefs(current, incoming);
       // A backup cannot move or delete a key already paired with another address.
-      if (keyRemoved) throw new Error('This phone uses another assistant account');
+      if (keyRemoved) throw new Error('这台手机使用了另一个助手账号');
       const next = normalizeAssistantPrefs({
         ...current,
         ...change,
@@ -1052,13 +1052,13 @@ export async function applyBackup(backup: Backup, parts: ReadonlySet<RestorePart
     connectedDebrid,
     currentSettings: snapshot?.current ?? null,
     applySettings: (s) => {
-      if (!snapshot) throw new Error('Settings unavailable');
+      if (!snapshot) throw new Error('设置不可用');
       restoreSettings(snapshot, s);
     },
     applyPref: async (key, value) => {
       if (key === PREF_KEYS.search) return mergeSearch(value, true);
       if (key === PREF_KEYS.feeds) {
-        if (!Storage) throw new Error('Feed storage unavailable');
+        if (!Storage) throw new Error('订阅源存储不可用');
         const merged = mergeFeeds(value, backup.prefs[PREF_KEYS.feedAutomation]);
         missingFeedLink = merged.removed === 'feedKey';
         // Wait for confirmation even on retry when the durable lists already match.
@@ -1067,11 +1067,11 @@ export async function applyBackup(backup: Backup, parts: ReadonlySet<RestorePart
         return merged.removed;
       }
       if (key === PREF_KEYS.feedAutomation && backup.prefs[PREF_KEYS.feeds] !== undefined) {
-        if (!feedsSynced) throw new Error('Feed list was not restored');
+        if (!feedsSynced) throw new Error('订阅源列表未恢复');
         const local = getFeedAutomation();
         if (isPlainObject(value) && Array.isArray(value.rules) && !value.rules.length &&
             (value.enabled !== local.enabled || value.intervalMins !== local.intervalMins)) {
-          throw new Error('Automation choices stay on this phone');
+          throw new Error('自动化选项仅留在本机');
         }
         return;
       }

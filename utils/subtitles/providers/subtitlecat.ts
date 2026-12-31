@@ -114,7 +114,7 @@ export const subtitlecat: SubtitleProvider = {
           providerId: ID,
           id: d.path,
           language: d.language,
-          releaseName: d.original ? r.title : `${r.title} (machine translated)`,
+          releaseName: d.original ? r.title : `${r.title}（机器翻译）`,
           format: 'srt',
           matchedBy: 'title',
           downloads: r.downloads,

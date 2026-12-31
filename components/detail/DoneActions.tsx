@@ -47,7 +47,7 @@ export function DoneActions({ id, files, selecting, onNotice }: DoneActionsProps
       showNotice: (n) => onNotice({ tone: 'danger', text: n.message, actionLabel: n.actionLabel, onAction: n.onAction }),
       showFolder: () => maglevEngine.openFolder(id),
     });
-  const share = (index: number) => report(maglevEngine.shareFile(id, index), 'Sharing failed.');
+  const share = (index: number) => report(maglevEngine.shareFile(id, index), '分享失败。');
   const folder = () => report(maglevEngine.openFolder(id), OPEN_FOLDER_FAILED_TEXT);
 
   const onOpen = () => (askFirst ? setChooser('open') : target && void open(target.index));
@@ -65,11 +65,11 @@ export function DoneActions({ id, files, selecting, onNotice }: DoneActionsProps
     <View style={styles.wrap}>
       <Button label={openLabel(target?.path ?? '')} icon={isVideo ? 'play' : openLabel(target?.path ?? '') === 'Install' ? 'file-app' : 'file'} size="lg" fullWidth onPress={onOpen} />
       <ButtonPair keepOrder>
-        {!selecting && <Button label="Share" icon="share" variant="secondary" fullWidth onPress={onShare} />}
-        <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => void folder()} />
+        {!selecting && <Button label="分享" icon="share" variant="secondary" fullWidth onPress={onShare} />}
+        <Button label="打开文件夹" icon="folder" variant="secondary" fullWidth onPress={() => void folder()} />
       </ButtonPair>
-      <Sheet visible={chooser === 'open' || (chooser === 'share' && !selecting)} onClose={() => setChooser(null)} title={chooser === 'share' ? 'Share which file?' : 'Open which file?'}>
-        <Text style={styles.hint}>This torrent has several videos.</Text>
+      <Sheet visible={chooser === 'open' || (chooser === 'share' && !selecting)} onClose={() => setChooser(null)} title={chooser === 'share' ? '要分享哪个文件？' : '要打开哪个文件？'}>
+        <Text style={styles.hint}>此种子包含多个视频。</Text>
         {pick.videos.map((f) => (
           <ListRow key={f.index} title={fileName(f.path)} value={formatBytes(f.length)} icon="file-video" onPress={() => choose(f.index)} />
         ))}
@@ -94,5 +94,5 @@ export function OpenFolderButton({ id, onNotice }: { id: string; onNotice: DoneA
       onNotice({ tone: 'danger', text: OPEN_FOLDER_FAILED_TEXT });
     }
   };
-  return <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => void onPress()} />;
+  return <Button label="打开文件夹" icon="folder" variant="secondary" fullWidth onPress={() => void onPress()} />;
 }

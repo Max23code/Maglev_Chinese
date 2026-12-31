@@ -34,7 +34,7 @@ const assert = require('node:assert/strict');
     ['explicit stream language beats plain dub', [stream('en-hls', 'en', 10), audio('de-aac', 'de', -1)], { track: 'en' }, 'audio-en-hls', 'en-hls'],
     ['explicit description excludes normal sound', [audio('en-normal', 'en', 10), { ...audio('en-ad', 'en', -10), format_note: 'audio description' }, stream('en-stream', 'en', 10)], { track: 'en#ad' }, 'audio-en-ad', 'en-ad'],
     ['explicit stream description excludes normal sound', [audio('en-normal', 'en', 10), stream('en-ad-hls', 'en', -10, 'audio description')], { track: 'en#ad' }, 'audio-en-ad-hls', 'en-ad-hls'],
-    ['unknown plain sound cannot replace selected stream', [stream('en-hls', 'en', 10), { ...audio('unknown', null, null), ext: 'opus', acodec: 'opus' }], {}, 'audio-en-hls', 'en-hls'],
+    ['unknown plain sound cannot replace selected stream', [stream('en-hls', 'en', 10), { ...audio('未知', null, null), ext: 'opus', acodec: 'opus' }], {}, 'audio-en-hls', 'en-hls'],
     ['unknown stream cannot replace selected language', [stream('en-hls', 'en', 10), { ...stream('unknown-hls', null, null), abr: 500 }], {}, 'audio-en-hls', 'en-hls'],
     ['audio description cannot replace original stream', [stream('en-hls', 'en', 10), { ...audio('en-ad', 'en', -10, 'flac'), format_note: 'audio description' }], {}, 'audio-en-hls', 'en-hls'],
   ];
@@ -58,12 +58,12 @@ const assert = require('node:assert/strict');
   const cases2 = [
     ['default rejects labeled mismatch without rank', [picture('de-video', 'de', null), audio('en-audio', 'en', 10)], {}, ['audio-en-audio']],
     ['same rank cannot override different languages', [picture('de-video', 'de', 10), audio('en-audio', 'en', 10)], {}, ['audio-en-audio']],
-    ['known matching picture beats higher bitrate unknown', [{ ...picture('unknown', null, null), tbr: 2000 }, { ...picture('matched', 'en', 10), tbr: 1000 }, audio('en-audio', 'en', 10)], {}, ['matched', 'audio-en-audio']],
-    ['implicit default retains unknown picture', [picture('unknown', null, null), audio('en-audio', 'en', 10)], {}, ['unknown', 'audio-en-audio']],
-    ['explicit default rejects unknown picture', [picture('unknown', null, null), audio('en-audio', 'en', 10)], { track: 'en' }, ['audio-en-audio']],
+    ['known matching picture beats higher bitrate unknown', [{ ...picture('未知', null, null), tbr: 2000 }, { ...picture('matched', 'en', 10), tbr: 1000 }, audio('en-audio', 'en', 10)], {}, ['matched', 'audio-en-audio']],
+    ['implicit default retains unknown picture', [picture('未知', null, null), audio('en-audio', 'en', 10)], {}, ['未知', 'audio-en-audio']],
+    ['explicit default rejects unknown picture', [picture('未知', null, null), audio('en-audio', 'en', 10)], { track: 'en' }, ['audio-en-audio']],
     ['explicit default rejects wrong stream', [picture('de-stream', 'de', -1, true), audio('en-audio', 'en', 10)], { track: 'en' }, ['audio-en-audio']],
     ['default rejects labeled mismatch with original flac', [picture('de-video', 'de', null), audio('en-flac', 'en', 10, 'flac')], {}, ['audio-en-flac']],
-    ['unlabeled combined default remains playable', [picture('unknown', null, null)], {}, ['unknown', 'audio-extract-unknown']],
+    ['unlabeled combined default remains playable', [picture('未知', null, null)], {}, ['未知', 'audio-extract-unknown']],
   ];
   for (const [name, formats, pick, expected] of cases2) {
     try { assert.deepEqual(buildVideoSiteInfo({ formats }, pick).options.map(o => o.id), expected); console.log(`ok ${name}`); }
@@ -91,8 +91,8 @@ const assert = require('node:assert/strict');
   } catch (e) { failed++; console.error(`FAIL string-marked locked sound is excluded: ${e.message}`); }
   try {
     const unplayable = { ...picture('matched', 'en', 10), vcodec: 'vp09.00.41.08' };
-    const info = buildVideoSiteInfo({ formats: [picture('unknown', null, null), unplayable, audio('english', 'en', 10)] }, {}, { avc: 'hardware', vp9: 'none' });
-    assert.deepEqual(info.options.map(o => o.id), ['unknown', 'audio-english']);
+    const info = buildVideoSiteInfo({ formats: [picture('未知', null, null), unplayable, audio('english', 'en', 10)] }, {}, { avc: 'hardware', vp9: 'none' });
+    assert.deepEqual(info.options.map(o => o.id), ['未知', 'audio-english']);
     console.log('ok uniquely playable unknown default remains available');
   } catch (e) { failed++; console.error(`FAIL uniquely playable unknown default remains available: ${e.message}`); }
   try {

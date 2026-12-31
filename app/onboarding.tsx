@@ -22,7 +22,7 @@ const REMINDER_SAVE_MS = 3000;
 function inTime<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const limit = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('The reminder choice was not saved in time')), REMINDER_SAVE_MS);
+    timer = setTimeout(() => reject(new Error('提醒选择未能及时保存')), REMINDER_SAVE_MS);
   });
   return Promise.race([work, limit]).finally(() => clearTimeout(timer));
 }
@@ -186,7 +186,7 @@ export default function OnboardingScreen() {
   const folderLabel = folder
     ? folder.displayName
     : storageStatus?.fallback && !legacyAccessPending
-      ? 'App storage'
+      ? '应用存储'
       : DEFAULT_FOLDER_LABEL;
 
   // A failed opt-out leaves reminders enabled. Offer a retry and an explicit way to leave setup.
@@ -223,8 +223,8 @@ export default function OnboardingScreen() {
         extra={reminderError}
         actions={
           <ButtonPair>
-            <Button label="Get started" size="lg" fullWidth disabled={busy} onPress={next} />
-            <Button label="Skip setup" variant="secondary" size="lg" fullWidth loading={busy} onPress={finish} />
+            <Button label="开始使用" size="lg" fullWidth disabled={busy} onPress={next} />
+            <Button label="跳过设置" variant="secondary" size="lg" fullWidth loading={busy} onPress={finish} />
           </ButtonPair>
         }
       />
@@ -237,8 +237,8 @@ export default function OnboardingScreen() {
         body={copy.notifications.body}
         actions={
           <ButtonPair>
-            <Button label="Allow" size="lg" fullWidth loading={busy} onPress={allowNotifications} />
-            <Button label="Not now" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
+            <Button label="允许" size="lg" fullWidth loading={busy} onPress={allowNotifications} />
+            <Button label="以后再说" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
           </ButtonPair>
         }
       />
@@ -251,24 +251,24 @@ export default function OnboardingScreen() {
         body={copy.folder.body}
         extra={
           <View style={styles.folderWrap}>
-            <View style={styles.folderRow} accessible accessibilityLabel={`Current folder ${folderLabel}`}>
+            <View style={styles.folderRow} accessible accessibilityLabel={`当前文件夹 ${folderLabel}`}>
               <PixelIcon name="folder" size={20} color={colors.textMuted} />
               <Text style={styles.folderText} numberOfLines={1} ellipsizeMode="middle">
                 {folderLabel}
               </Text>
             </View>
             {folder?.mode === 'staging' ? (
-              <Text style={styles.caption}>Files are copied there when they finish.</Text>
+              <Text style={styles.caption}>完成后文件会复制到那里。</Text>
             ) : null}
             {folderNote ? <Banner tone="warning" title={folderNote} /> : null}
           </View>
         }
         actions={
           <>
-            <Button label="Choose another…" variant="secondary" fullWidth disabled={busy} onPress={chooseFolder} />
+            <Button label="选择其他…" variant="secondary" fullWidth disabled={busy} onPress={chooseFolder} />
             <ButtonPair>
-              <Button label="Use this folder" size="lg" fullWidth loading={busy} onPress={useFolder} />
-              <Button label="Skip" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
+              <Button label="使用此文件夹" size="lg" fullWidth loading={busy} onPress={useFolder} />
+              <Button label="跳过" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
             </ButtonPair>
           </>
         }
@@ -282,8 +282,8 @@ export default function OnboardingScreen() {
         body={copy.background.body}
         actions={
           <ButtonPair>
-            <Button label="Allow" size="lg" fullWidth loading={busy} onPress={allowBackground} />
-            <Button label="Skip" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
+            <Button label="允许" size="lg" fullWidth loading={busy} onPress={allowBackground} />
+            <Button label="跳过" variant="secondary" size="lg" fullWidth disabled={busy} onPress={next} />
           </ButtonPair>
         }
       />
@@ -297,8 +297,8 @@ export default function OnboardingScreen() {
         extra={
           <View style={styles.optionWrap}>
             <ListRow
-              title="Wi-Fi only"
-              subtitle="Downloads wait until you are on Wi-Fi"
+              title="仅 Wi-Fi"
+              subtitle="下载会等到连接 Wi-Fi 后再开始"
               selected={wifiOnly}
               onPress={() => {
                 if (!wifiOnly) haptic('select');
@@ -306,8 +306,8 @@ export default function OnboardingScreen() {
               }}
             />
             <ListRow
-              title="Wi-Fi and mobile data"
-              subtitle="Downloads also run on mobile data"
+              title="Wi-Fi 与移动数据"
+              subtitle="下载也可使用移动数据"
               selected={!wifiOnly}
               onPress={() => {
                 if (wifiOnly) haptic('select');
@@ -316,7 +316,7 @@ export default function OnboardingScreen() {
             />
           </View>
         }
-        actions={<Button label="Continue" size="lg" fullWidth onPress={Platform.OS === 'android' ? next : saveNetwork} />}
+        actions={<Button label="继续" size="lg" fullWidth onPress={Platform.OS === 'android' ? next : saveNetwork} />}
       />
     );
   } else if (step === 'news') {
@@ -340,10 +340,10 @@ export default function OnboardingScreen() {
         actions={newsError === remindersCopy.failed ? (
           <ButtonPair>
             <Button label="Retry" size="lg" fullWidth disabled={busy} onPress={() => saveReminders(remind)} />
-            <Button label="Continue without saving" variant="secondary" size="lg" fullWidth disabled={busy} onPress={saveNetwork} />
+            <Button label="不保存并继续" variant="secondary" size="lg" fullWidth disabled={busy} onPress={saveNetwork} />
           </ButtonPair>
         ) : (
-          <Button label="Continue" size="lg" fullWidth disabled={busy || loadingReminders}
+          <Button label="继续" size="lg" fullWidth disabled={busy || loadingReminders}
             onPress={() => newsError ? saveNetwork() : saveReminders(remind)} />
         )}
       />

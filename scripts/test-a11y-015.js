@@ -101,12 +101,12 @@ console.log('Search announcements');
 check('announces Removed', /`Removed \$\{text\}`/.test(search));
 check('announces Recent searches cleared', /Recent searches cleared/.test(search));
 check('announces Searching N sources', /Searching \$\{plural\(eligible\.length/.test(search));
-check('announces results and No results', /'No results'/.test(search) && /plural\(shown\.length, 'result', 'results'\)/.test(search));
+check('announces results and No results', /'无结果'/.test(search) && /plural\(shown\.length, 'result', 'results'\)/.test(search));
 check('announces Hidden for a day', /Hidden for a day/.test(search));
-check('recents card is labelled', /accessibilityLabel="Recent searches"/.test(search));
+check('recents card is labelled', /accessibilityLabel="最近搜索"/.test(search));
 check('fix line is one element', /accessible accessibilityLabel=\{fixLine\}/.test(search));
 check('no live region left in search', !/accessibilityLiveRegion/.test(search));
-check('category group is a radiogroup', /accessibilityRole="radiogroup" accessibilityLabel="Category"/.test(search));
+check('category group is a radiogroup', /accessibilityRole="radiogroup" accessibilityLabel="分类"/.test(search));
 check('category chips are radios', /role="radio" label=\{CATEGORY_LABEL/.test(search));
 check('recents and fix banner use Reveal', /<Reveal visible=\{showRecents\}>/.test(search) && /<Reveal visible animate=/.test(search));
 

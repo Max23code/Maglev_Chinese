@@ -566,7 +566,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   {
     const n = addErrorNotice({ code: 'NOT_INITIALIZED', message: "The download engine isn't running yet." });
     check('e: bare NOT_INITIALIZED gets the plain fallback body, no button without a handler',
-      n.notice.title === 'The downloader stopped' && n.notice.body === "It couldn't be started again." && !n.notice.actionLabel && !n.duplicate, n);
+      n.notice.title === '下载器已停止' && n.notice.body === "无法再次启动。" && !n.notice.actionLabel && !n.duplicate, n);
     check('e: DUPLICATE still maps', addErrorNotice({ code: 'DUPLICATE' }).duplicate === true);
   }
 
@@ -582,7 +582,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
       retried = b.restart().then(async (r) => (r.ok ? b.addTorrent('x') : r));
     });
     check('f: notice shows the real reason with a Start the downloader button',
-      notice.title === 'The downloader stopped' && notice.body === 'The folder is not available.' && notice.actionLabel === 'Start the downloader' && typeof notice.onAction === 'function', notice);
+      notice.title === '下载器已停止' && notice.body === 'The folder is not available.' && notice.actionLabel === '启动下载器' && typeof notice.onAction === 'function', notice);
     initResult = { ok: true }; // the user fixed the cause
     notice.onAction();
     const r = await retried;
@@ -597,9 +597,9 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
 
   // (g) unavailable-screen action mapping
   {
-    check('g: PERMISSION -> Pick folder again', engineFailureAction('PERMISSION').action === 'pickFolder' && engineFailureAction('PERMISSION').label === 'Pick folder again');
+    check('g: PERMISSION -> Pick folder again', engineFailureAction('PERMISSION').action === 'pickFolder' && engineFailureAction('PERMISSION').label === '重新选择文件夹');
     check('g: DISK_FULL and STORAGE_UNAVAILABLE -> Pick folder again', engineFailureAction('DISK_FULL').action === 'pickFolder' && engineFailureAction('STORAGE_UNAVAILABLE').action === 'pickFolder');
-    check('g: other and unknown codes -> Start the downloader', engineFailureAction('INTERNAL').label === 'Start the downloader' && engineFailureAction(undefined).action === 'startEngine' && engineFailureAction('ENGINE_UNAVAILABLE').action === 'startEngine');
+    check('g: other and unknown codes -> Start the downloader', engineFailureAction('INTERNAL').label === '启动下载器' && engineFailureAction(undefined).action === 'startEngine' && engineFailureAction('ENGINE_UNAVAILABLE').action === 'startEngine');
   }
 
   // (h) boot failure: status carries the code; restart() starts the engine
@@ -691,9 +691,9 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     /NewsNotifications\.post\(c, id, kind\) \{ notify ->\s*state\.canHandOff[^\n]*&& work\.handOff\(idle, notify\)/.test(news));
 
   const admissions = [
-    'Recheck', 'AddDebridTorrent', 'DebridJobAction', 'DebridCancelJob', 'DebridChooseFiles', 'DebridToTorrent',
+    '重新检查', 'AddDebridTorrent', 'DebridJobAction', 'DebridCancelJob', 'DebridChooseFiles', 'DebridToTorrent',
     'DebridRefreshLink', 'SetIncludedFiles', 'SetFilePriorities', 'ResumeDownload', 'ResumeRestoredDownload', 'SetHealth',
-    'ApplyConfig', 'SetTransfersAllowed', 'AddTorrent', 'Resume', 'ResolveMetadata', 'MoveStorage',
+    'ApplyConfig', 'SetTransfersAllowed', 'AddTorrent', '继续', 'ResolveMetadata', 'MoveStorage',
     'TakeOver', 'TakeOverDownload', 'ResolveFiles', 'RetryDownload', 'DownloadAgain', 'ResolveExistingDownload',
     'ResumeAnyway', 'ResumeDownloadAnyway', 'AddDownload', 'RefreshDownloadUrl',
     'Init', 'SetTargetFree', 'NetworkChanged',
@@ -780,7 +780,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
         if (name === 'ApplyConfig' && firstCallIn(guardedConfig, m)) continue;
         if (name === 'AddTorrent' && /admitting \{\s*val targets = if \(repair && expected != null\) transferTargets\(expected\)\s*else copyTargets\(opts\["output_folder"\] as\? String, tree\)\s*copying\.startRows\(targets\) \{ install\(\) \} \?: cleanupBusy\(\)/.test(localAdd) &&
             (localAdd.match(/\binstall\(\)/g) ?? []).length === 2 && firstCallIn(install, m)) continue;
-        if (name === 'Resume' && firstCallIn(stagedResume, m)) continue;
+        if (name === '继续' && firstCallIn(stagedResume, m)) continue;
         if (name === 'SetFilePriorities' && selectionGuarded &&
             /return changeSelection\(id, priorities\) \{ NativeCore\.nativeSetFilePriorities\(id, json\) \}/.test(priorities) && firstCallIn(priorities, m)) continue;
         if (name === 'SetIncludedFiles' && selectionGuarded &&
@@ -791,8 +791,8 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
         if (name === 'ResumeRestoredDownload' && firstCallIn(guardedRestored, m)) continue;
         if (name === 'ResumeDownload' && /return admitting \{\s*withDownloadStart\(id\) \{ clearedFirst\(key\) \{ call \{ NativeCore\.nativeResumeDownload\(id\) \} \} \}/.test(resumeDownload) && firstCallIn(resumeDownload, m)) continue;
         if (name === 'MoveStorage' && /val res = admitting \{\s*copying\.startRows\(transferTargets\(id\) \+ copyTargets\(dest\)\) \{ call \{ NativeCore\.nativeMoveStorage\(id, dest\) \} \}\s*\?: cleanupBusy\(\)/.test(move) && firstCallIn(move, m)) continue;
-        if (name === 'Recheck' && /= admitting \{\s*withTorrentStart\(id\) \{\s*stagedImportBusy\(id, userRecheck = true\) \?: call \{ NativeCore\.nativeRecheck\(id, true\) \}/.test(recheck) && firstCallIn(recheck, m)) continue;
-        if (name === 'Resume' && /return admitting \{\s*withTorrentStart\(id\) \{\s*freedAtStopRefusal\(id\) \?: clearedFirst\(key\) \{ call \{ NativeCore\.nativeResume\(id\) \} \}\s*\}\s*\}/.test(resumeTorrent) && firstCallIn(resumeTorrent, m)) continue;
+        if (name === '重新检查' && /= admitting \{\s*withTorrentStart\(id\) \{\s*stagedImportBusy\(id, userRecheck = true\) \?: call \{ NativeCore\.nativeRecheck\(id, true\) \}/.test(recheck) && firstCallIn(recheck, m)) continue;
+        if (name === '继续' && /return admitting \{\s*withTorrentStart\(id\) \{\s*freedAtStopRefusal\(id\) \?: clearedFirst\(key\) \{ call \{ NativeCore\.nativeResume\(id\) \} \}\s*\}\s*\}/.test(resumeTorrent) && firstCallIn(resumeTorrent, m)) continue;
         if (name === 'DownloadAgain' && firstCallIn(guardedAgain, m)) continue;
         if ((name === 'RetryDownload' || name === 'ResumeDownload') && firstCallIn(guardedRetry, m)) continue;
         if (name === 'RefreshDownloadUrl') {

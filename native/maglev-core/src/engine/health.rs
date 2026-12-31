@@ -348,7 +348,7 @@ impl MaglevEngine {
         if self.moves.lock().contains_key(&id) {
             return Err(EngineError::new(
                 ErrorCode::InvalidState,
-                "This torrent is moving. Wait for the move to finish.",
+                "该种子正在移动。请等待移动完成。",
             ));
         }
         let stats = h.stats();
@@ -383,7 +383,7 @@ impl MaglevEngine {
         if !tag.is_empty() && !is_health_tag(tag) {
             return Err(EngineError::new(
                 ErrorCode::InvalidArgument,
-                "That isn't a known health state",
+                "未知的健康状态",
             ));
         }
         // Recheck removes and replaces the handle under the tick lock. Look it up only

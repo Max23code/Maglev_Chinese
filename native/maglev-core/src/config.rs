@@ -321,7 +321,7 @@ impl NativeConfig {
     /// Parses a config JSON. Missing fields take their defaults.
     pub fn from_json(json: &str) -> Result<Self, EngineError> {
         let mut cfg: NativeConfig = serde_json::from_str(json).map_err(|_| {
-            EngineError::new(ErrorCode::Internal, "The settings couldn't be read")
+            EngineError::new(ErrorCode::Internal, "无法读取设置")
         })?;
         cfg.sanitize();
         cfg.validate()?;
@@ -357,7 +357,7 @@ impl NativeConfig {
             if !ok {
                 return Err(EngineError::new(
                     ErrorCode::Internal,
-                    "That proxy address isn't valid. Use socks5://host:port",
+                    "该代理地址无效。请使用 socks5://host:port",
                 ));
             }
         }

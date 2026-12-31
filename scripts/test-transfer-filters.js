@@ -60,7 +60,7 @@ async function main() {
     check(state + ' Clear finished keeps both retry records', m.finishedTransfers([pending, failed, base]).torrents.join() === 'saved');
     check(state + ' copy statuses stay out of Done', !m.matchesFilter(pending, 'done') && !m.matchesFilter(failed, 'done') &&
       m.matchesFilter(pending, 'downloading') && m.matchesFilter(failed, 'errors'));
-    check(state + ' card reports Finishing until published', m.torrentStatus(pending, '—').lead === 'Finishing');
+    check(state + ' card reports Finishing until published', m.torrentStatus(pending, '—').lead === '正在完成');
   }
 
   console.log('counts');
@@ -157,7 +157,7 @@ async function main() {
       check(phase + ' retains a group with ' + flag, !m.finishedTransfers([], [], [r]).debrid.length &&
         m.debridFilterOf(r) === (failed ? 'errors' : 'downloading') &&
         m.debridBar(r).tone === (failed ? 'error' : 'download') &&
-        (failed ? m.debridStatus(r).tone === 'danger' : m.debridStatus(r).lead === 'Finishing'));
+        (failed ? m.debridStatus(r).tone === 'danger' : m.debridStatus(r).lead === '正在完成'));
     }
     check(phase + ' clears after the last verified copy', m.finishedTransfers([], [], [row({})]).debrid[0] === 'group');
   }
@@ -173,7 +173,7 @@ async function main() {
   check('failed reads the error code', st(job('x', 'failed', { error: { code: 'DEBRID_PLAN', message: '' } })).lead === "Your TorBox plan doesn't allow this");
   check('a TorBox plan that apps cannot use has its own title, and the size cap its own', st(job('x', 'failed', { error: { code: 'DEBRID_PLAN_NO_APPS', message: '' } })).lead === "Your TorBox plan can't be used from apps" && st(job('x', 'failed', { error: { code: 'DEBRID_TOO_LARGE', message: '' } })).lead === 'Too big for your TorBox plan');
   check('a busy service says when it tries again', st(job('x', 'cloud', { error: { code: 'DEBRID_UNAVAILABLE', message: '' }, retryAtMs: 120_000 })).lead === "TorBox isn't answering. Trying again in 2 min.");
-  check('done says Downloaded', st(job('x', 'done')).lead === 'Downloaded');
+  check('done says Downloaded', st(job('x', 'done')).lead === '已下载');
   check('the line never pulses or trails dots', ['checking', 'adding', 'cloud', 'ready', 'removing'].every((p) => !/…|\.\.\./.test(st(job('x', p)).text)));
 
   const acts = (j, kids = []) => m.debridActions({ job: j, children: kids }).map((a) => a.kind).join();
@@ -195,9 +195,9 @@ async function main() {
   check('done offers open and share for one file, Open folder for several, then remove', acts(job('x', 'done'), [kid('1', 'x', { state: 'finished' })]) === 'open,share,remove' && acts(job('x', 'done'), [kid('1', 'x', { state: 'finished' }), kid('2', 'x', { state: 'finished' })]) === 'openFolder,remove');
   const btn = (j, kids = []) => m.debridRowButton({ job: j, children: kids })?.kind ?? null;
   check('a row button shows while working, when a choice is due, and when done; a stopped row has none', btn(job('x', 'downloading'), [kid('1', 'x')]) === 'pause' && btn(job('x', 'choose')) === 'chooseFiles' && btn(job('x', 'done'), [kid('1', 'x', { state: 'finished' })]) === 'open' && ['ask', 'limit', 'sign_in', 'failed', 'cloud', 'removing'].every((p) => btn(job('x', p)) === null));
-  check('a finished torrent of many files offers Open folder', m.debridActions({ job: job('x', 'done'), children: [kid('1', 'x', { state: 'finished' }), kid('2', 'x', { state: 'finished' })] })[0].label === 'Open folder');
+  check('a finished torrent of many files offers Open folder', m.debridActions({ job: job('x', 'done'), children: [kid('1', 'x', { state: 'finished' }), kid('2', 'x', { state: 'finished' })] })[0].label === '打开文件夹');
   check('every debrid status line starts with the cloud', ['checking', 'cloud', 'ask', 'done', 'failed'].every((p) => st(job('x', p)).cloud === true));
-  check('an offline job reads Waiting for a connection', st(job('x', 'downloading', { files: [file('a', 100)] }), [kid('1', 'x', { state: 'paused', pausedBy: 'offline' })]).lead === 'Waiting for a connection');
+  check('an offline job reads Waiting for a connection', st(job('x', 'downloading', { files: [file('a', 100)] }), [kid('1', 'x', { state: 'paused', pausedBy: 'offline' })]).lead === '等待连接');
   const kotlin = (file) => require('node:fs').readFileSync(
     require('node:path').join(__dirname, '../modules/maglev-engine/android/src/main/java/com/maglev/engine', file + '.kt'), 'utf8');
   const host = kotlin('EngineHost');
@@ -305,7 +305,7 @@ async function main() {
   check('archives are named when a job holds them', m.debridArchiveLine(job('x', 'done', { files: [file('a.rar', 1), file('b.rar', 1), file('c.rar', 1)] })) === 'Saved as they came: 3 .rar files.');
 
   const modulePart = readFileSync(join(__dirname, '../modules/maglev-engine/android/src/main/java/com/maglev/engine/debrid/DebridModulePart.kt'), 'utf8');
-  for (const [command, reserve] of [['Start', 'beginAttempt'], ['Poll', 'capturePoll'], ['Cancel', 'cancelSignIn']]) {
+  for (const [command, reserve] of [['开始', 'beginAttempt'], ['Poll', 'capturePoll'], ['取消', 'cancelSignIn']]) {
     const binding = modulePart.split('AsyncFunction("debridConnect' + command + '")')[1]?.split('AsyncFunction(')[0] ?? '';
     check('device ' + command + ' carries its pre-dispatch reservation to the worker',
       binding.includes('attemptId: String') &&

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Feeds tab badge: the shared "new items" store, the initial count from stored data, and the tab wiring.
+// Feeds tab badge: the shared "新条目" store, the initial count from stored data, and the tab wiring.
 // Needs Node 22.18+ (runs the TypeScript source directly via type stripping).
 process.removeAllListeners('warning');
 const fs = require('fs');

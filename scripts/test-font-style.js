@@ -134,11 +134,13 @@ async function main() {
 
   // ---- copy (same voice rules as scripts/test-copy-voice.js, which also lints these strings)
   const c = copy.fontStyleCopy;
-  check('copy: section label is Font', c.label === 'Font');
-  check('copy: options are Clean, Retro, Mono', JSON.stringify(c.options.map((o) => o.title)) === JSON.stringify(['Clean', 'Retro', 'Mono']));
+  check('copy: section label is 字体', c.label === '字体');
+  check('copy: options are 简洁, 复古, 等宽', JSON.stringify(c.options.map((o) => o.title)) === JSON.stringify(['简洁', '复古', '等宽']));
   check('copy: one option per style', c.options.map((o) => o.value).join() === FS.FONT_STYLES.join());
   const bad = [];
+  const hasCjk = (t) => /[\u4e00-\u9fff]/.test(t);
   for (const o of c.options) {
+    if (hasCjk(o.description)) continue;
     const n = o.description.trim().split(/\s+/).length;
     if (n > 16) bad.push(`${o.value}: ${n} words`);
     if (!/\.$/.test(o.description)) bad.push(`${o.value}: no period`);

@@ -132,12 +132,12 @@ const open: Handler = async (args, deps) => {
     return ok({ opened: 'link', route: patternOf(w) });
   }
   const route = str(args.route);
-  if (!route.startsWith('/') || route.startsWith('//')) return fail('bad_args', 'route must be a path such as /settings/network, or give link');
+  if (!route.startsWith('/') || route.startsWith('//')) return fail('bad_args', 'route 必须是路径，例如 /settings/network，或提供 link');
   const params: Record<string, string> = {};
   if (args.params && typeof args.params === 'object') {
     for (const [k, v] of Object.entries(args.params as Args)) {
       if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') params[k] = String(v);
-      else return fail('bad_args', 'params.' + k + ' must be a string, number or boolean');
+      else return fail('bad_args', 'params.' + k + ' 必须是字符串、数字或布尔值');
     }
   }
   const href = Object.keys(params).length ? { pathname: route, params } : route;
@@ -145,22 +145,22 @@ const open: Handler = async (args, deps) => {
   const want = plainPath(route, params);
   const w = await settleRoute(deps, want);
   const landed = { route: patternOf(w), path: w.pathname };
-  if (w.segments.some((s) => UNMATCHED.has(s))) return fail('unknown_route', route + ' is not a screen of the app', landed);
+  if (w.segments.some((s) => UNMATCHED.has(s))) return fail('unknown_route', route + ' 不是应用的页面', landed);
   // The router can accept an address and the app then send you elsewhere (the first run goes to onboarding).
-  if (w.pathname !== want) return fail('redirected', 'asked for ' + want + ' but the app is on ' + w.pathname + ' (' + patternOf(w) + ')', landed);
+  if (w.pathname !== want) return fail('redirected', '请求了 ' + want + '，但应用当前在 ' + w.pathname + ' (' + patternOf(w) + ')', landed);
   return ok(landed);
 };
 
 const addLink: Handler = async (args, deps) => {
   const url = str(args.url);
-  if (!/^https?:\/\//i.test(url)) return fail('bad_args', 'url must be an http or https link (use add_torrent for a magnet)');
+  if (!/^https?:\/\//i.test(url)) return fail('bad_args', 'url 必须是 http 或 https 链接（磁力链接请用 add_torrent）');
   const parts = args.parts === undefined ? null : Number(args.parts);
-  if (parts !== null && !(PART_CHOICES as readonly number[]).includes(parts)) return fail('bad_args', 'parts must be one of ' + PART_CHOICES.join(', '));
+  if (parts !== null && !(PART_CHOICES as readonly number[]).includes(parts)) return fail('bad_args', 'parts 必须是以下之一：' + PART_CHOICES.join(', '));
   const folder = args.folder === undefined ? null : str(args.folder);
-  if (folder !== null && !folder) return fail('bad_args', 'folder must be a path');
+  if (folder !== null && !folder) return fail('bad_args', 'folder 必须是路径');
   deps().router.navigate('/add-download' as never);
   const ctl = () => debugControls<AddDownloadControls>('add-download');
-  if (!(await waitFor(ctl, 10_000))) return fail('screen_not_shown', 'the Add a link screen did not open');
+  if (!(await waitFor(ctl, 10_000))) return fail('screen_not_shown', '「添加链接」页面未打开');
   ctl()?.submit(url);
   // The screen leaves its input phase on the next render; read it only after that.
   await sleep(400);
@@ -168,10 +168,10 @@ const addLink: Handler = async (args, deps) => {
     const c = ctl();
     return c && (c.phase === 'ready' || c.phase === 'error') ? c : null;
   }, 60_000);
-  if (!read) return fail('read_timeout', 'the link was not read in 60 s (screen phase: ' + (ctl()?.phase ?? 'closed') + ')');
-  if (read.phase === 'error') return fail('link_not_readable', read.failure ?? 'the screen shows an error');
+  if (!read) return fail('read_timeout', '60 秒内未读取到链接（页面阶段：' + (ctl()?.phase ?? 'closed') + ')');
+  if (read.phase === 'error') return fail('link_not_readable', read.failure ?? '页面显示错误');
   if (args.quality !== undefined) {
-    if (!read.isSite || read.options.length === 0) return fail('quality_not_offered', 'this link has no list of qualities (it is a plain file)');
+    if (!read.isSite || read.options.length === 0) return fail('quality_not_offered', '此链接没有可选清晰度（它是普通文件）');
     const q = String(args.quality).trim().toLowerCase();
     const height = parseInt(q, 10);
     const pick = q === 'audio' ? read.options.find((o) => o.audioOnly) : Number.isFinite(height) ? read.options.find((o) => !o.audioOnly && o.height === height) : undefined;
@@ -192,18 +192,18 @@ const addLink: Handler = async (args, deps) => {
     if (!c) return 'left';
     return c.failure && c.phase === 'ready' ? 'failed' : null;
   }, 30_000);
-  if (end === 'failed') return fail('add_failed', ctl()?.failure ?? 'the screen shows an error');
-  if (!end) return fail('add_timeout', 'still on the Add a link screen after 30 s (phase: ' + (ctl()?.phase ?? 'closed') + ')');
+  if (end === 'failed') return fail('add_failed', ctl()?.failure ?? '页面显示错误');
+  if (!end) return fail('add_timeout', '30 秒后仍在「添加链接」页面（阶段：' + (ctl()?.phase ?? 'closed') + ')');
   return ok({ state: 'added' });
 };
 
 const addLinks: Handler = async (args, deps) => {
   const urls = Array.isArray(args.urls) ? args.urls.filter((u): u is string => typeof u === 'string') : [];
-  if (!urls.length || urls.length > MAX_LINKS) return fail('bad_args', 'urls must be a list of 1 to ' + MAX_LINKS + ' links');
+  if (!urls.length || urls.length > MAX_LINKS) return fail('bad_args', 'urls 必须是 1 到 ' + MAX_LINKS + ' links');
   const quality = args.quality === undefined ? null : String(args.quality);
-  if (quality !== null && !(PLAYLIST_QUALITIES as readonly string[]).includes(quality)) return fail('bad_args', 'quality must be one of ' + PLAYLIST_QUALITIES.join(', '));
+  if (quality !== null && !(PLAYLIST_QUALITIES as readonly string[]).includes(quality)) return fail('bad_args', 'quality 必须是以下之一：' + PLAYLIST_QUALITIES.join(', '));
   const links = extractLinks(urls.join('\n'));
-  if (!links.length) return fail('no_links', 'no link was found in urls');
+  if (!links.length) return fail('no_links', 'urls 中未找到链接');
   // The paste screen's own hand-over: the list waits under a one-time id, never in the route.
   deps().router.navigate({ pathname: '/add-links', params: { batch: putLinkBatch(links) } } as never);
   await sleep(500);
@@ -212,9 +212,9 @@ const addLinks: Handler = async (args, deps) => {
     const c = ctl();
     return c && c.ready ? c : null;
   }, 15_000);
-  if (!shown) return fail('screen_not_shown', 'the review list did not open');
+  if (!shown) return fail('screen_not_shown', '审核列表未打开');
   if (args.review === true) return ok({ state: 'review', found: shown.count, ticked: shown.pickedCount });
-  if (shown.pickedCount === 0) return fail('nothing_ticked', 'the review list has no ticked link');
+  if (shown.pickedCount === 0) return fail('nothing_ticked', '审核列表中没有勾选的链接');
   if (quality !== null) shown.setQuality(quality as PlaylistQuality);
   if (typeof args.paused === 'boolean') shown.setPaused(args.paused);
   await sleep(400);
@@ -225,8 +225,8 @@ const addLinks: Handler = async (args, deps) => {
     if (!c) return 'left';
     return c.failure && !c.adding ? 'failed' : null;
   }, 30_000);
-  if (end === 'failed') return fail('add_failed', ctl()?.failure ?? 'the screen shows an error');
-  if (!end) return fail('add_timeout', 'still on the review list after 30 s');
+  if (end === 'failed') return fail('add_failed', ctl()?.failure ?? '页面显示错误');
+  if (!end) return fail('add_timeout', '30 秒后仍在审核列表');
   return ok({ state: 'added', links: ticked });
 };
 
@@ -237,7 +237,7 @@ const ADD_TORRENT_ROUTE = '/add-torrent';
 const addTorrent: Handler = async (args, deps) => {
   let source = str(args.source);
   if (source.startsWith('/')) source = 'file://' + source;
-  if (!/^(magnet:|https?:\/\/|file:\/\/|content:\/\/)/i.test(source)) return fail('bad_args', 'source must be a magnet, an http(s) .torrent link or a file path');
+  if (!/^(magnet:|https?:\/\/|file:\/\/|content:\/\/)/i.test(source)) return fail('bad_args', 'source 必须是磁力链接、http(s) .torrent 链接或文件路径');
   deps().router.navigate({ pathname: '/add-torrent', params: { source } } as never);
   if (args.start === false) {
     await sleep(500);
@@ -278,19 +278,19 @@ const addTorrent: Handler = async (args, deps) => {
     return null;
   }, 60_000);
   if (!reached) {
-    const offered = findDebugButton(ADD_ANYWAY, false) ? ' Add anyway is offered: send anyway:true.' : '';
-    return fail('no_start_button', 'no Start button after 60 s; buttons now: ' + listLabels(pressableButtonLabels()) + '.' + offered);
+    const offered = findDebugButton(ADD_ANYWAY, false) ? ' 提供「仍然添加」：发送 anyway:true。' : '';
+    return fail('no_start_button', '60 秒后没有「开始」按钮；当前按钮：' + listLabels(pressableButtonLabels()) + '.' + offered);
   }
   if (reached.by === 'app') {
     const w = deps().where();
     const landed = { route: patternOf(w), path: w.pathname };
     // The torrent's page, or the Transfers list the debrid path returns to, means it was added; anything else is not a result.
-    if (!w.segments.includes('torrent') && w.pathname !== '/') return fail('left_screen', 'the app left Add torrent for ' + patternOf(w) + ' without adding', landed);
+    if (!w.segments.includes('torrent') && w.pathname !== '/') return fail('left_screen', '应用离开了「添加种子」页面，耗时 ' + patternOf(w) + ' 而未添加', landed);
     return ok({ state: 'started', by: 'app', ...landed });
   }
   reached.start?.onPress();
   const gone = await waitFor(() => (findDebugButton(START_BUTTON, false) ? null : true), 20_000);
-  if (!gone) return fail('add_timeout', 'the Start button is still there after 20 s');
+  if (!gone) return fail('add_timeout', '20 秒后「开始」按钮仍在');
   return ok({ state: 'started', by: 'button' });
 };
 
@@ -306,44 +306,44 @@ const TAB_NAMES: Record<string, TabId> = { index: 'index', transfers: 'index', s
 function setTab(key: string, path: string[], value: unknown): Outcome {
   const id = path.length === 2 ? TAB_NAMES[path[1]] : undefined;
   if (!id) return fail('unknown_key', key + ' is not a tab; use tabs.<' + Object.keys(TAB_NAMES).join('|') + '>');
-  if (typeof value !== 'boolean') return fail('bad_value', key + ' takes a boolean (true shows the tab)');
-  if (LOCKED_TABS.includes(id)) return fail('unsupported', 'the ' + path[1] + ' tab cannot be hidden');
+  if (typeof value !== 'boolean') return fail('bad_value', key + ' 接受布尔值（true 显示该标签页）');
+  if (LOCKED_TABS.includes(id)) return fail('unsupported', 'the ' + path[1] + ' 标签页无法隐藏');
   setTabPrefs((prev) => ({ ...prev, hidden: value ? prev.hidden.filter((t) => t !== id) : prev.hidden.includes(id) ? prev.hidden : [...prev.hidden, id] }));
-  if (getTabPrefs().hidden.includes(id) === value) return fail('value_not_accepted', 'the tab prefs kept ' + id + ' as it was');
+  if (getTabPrefs().hidden.includes(id) === value) return fail('value_not_accepted', '标签页设置保持了 ' + id + ' 原样');
   return ok({ key, value });
 }
 
 /** browser.<pref> for one plain browser pref (a switch, a number, a choice). Lists of sites are not reachable. */
 function setBrowserPref(key: string, path: string[], value: unknown): Outcome {
   const prefs = getBrowserPrefs() as unknown as Args;
-  if (path.length !== 2 || !Object.prototype.hasOwnProperty.call(prefs, path[1])) return fail('unknown_key', key + ' is not a browser pref');
+  if (path.length !== 2 || !Object.prototype.hasOwnProperty.call(prefs, path[1])) return fail('unknown_key', key + ' 不是浏览器设置项');
   const cur = prefs[path[1]];
-  if (cur !== null && typeof cur === 'object') return fail('not_a_value', key + ' holds a list');
-  if (typeof value !== typeof cur || (typeof value === 'number' && !Number.isFinite(value))) return fail('bad_value', key + ' takes a ' + typeof cur);
+  if (cur !== null && typeof cur === 'object') return fail('not_a_value', key + ' 保存的是列表');
+  if (typeof value !== typeof cur || (typeof value === 'number' && !Number.isFinite(value))) return fail('bad_value', key + ' 接受 ' + typeof cur);
   updateBrowserPrefs({ [path[1]]: value } as never);
   const back = (getBrowserPrefs() as unknown as Args)[path[1]];
-  if (back !== value) return fail('value_not_accepted', 'the browser prefs would keep ' + (SECRET_KEY.test(key) ? '[hidden]' : JSON.stringify(back)) + ' instead');
+  if (back !== value) return fail('value_not_accepted', '浏览器设置将保持 ' + (SECRET_KEY.test(key) ? '[hidden]' : JSON.stringify(back)) + ' instead');
   return ok({ key, value: SECRET_KEY.test(key) ? '[hidden]' : value });
 }
 
 const setSetting: Handler = async (args) => {
   const key = str(args.key);
   const path = key.split('.');
-  if (!key || !path.every((p) => /^[A-Za-z][A-Za-z0-9]*$/.test(p))) return fail('bad_args', 'key must be a dotted path such as appearance.theme');
+  if (!key || !path.every((p) => /^[A-Za-z][A-Za-z0-9]*$/.test(p))) return fail('bad_args', 'key 必须是点分路径，例如 appearance.theme');
   // The browser prefs and the tab prefs have their own stores; the app's other settings are in the settings store.
   if (path[0] === 'tabs') return setTab(key, path, args.value);
   if (path[0] === 'browser') return setBrowserPref(key, path, args.value);
-  if (path[0] === 'downloadFolder') return fail('unsupported', 'the download folder is chosen with the folder picker');
+  if (path[0] === 'downloadFolder') return fail('unsupported', '下载文件夹需通过文件夹选择器选取');
   // Only a key the store itself defines, down to a single value.
   let def: unknown = DEFAULT_SETTINGS;
   for (const p of path) {
-    if (!def || typeof def !== 'object' || Array.isArray(def) || !Object.prototype.hasOwnProperty.call(def, p)) return fail('unknown_key', key + ' is not in the settings store');
+    if (!def || typeof def !== 'object' || Array.isArray(def) || !Object.prototype.hasOwnProperty.call(def, p)) return fail('unknown_key', key + ' 不在设置存储中');
     def = (def as Args)[p];
   }
-  if (def !== null && typeof def === 'object') return fail('not_a_value', key + ' holds more settings: ' + (Array.isArray(def) ? 'a list' : Object.keys(def).join(', ')));
+  if (def !== null && typeof def === 'object') return fail('not_a_value', key + ' 还有更多设置：' + (Array.isArray(def) ? '列表' : Object.keys(def).join(', ')));
   const want = def === null ? 'boolean' : typeof def;
   const value = args.value;
-  if (typeof value !== want || (typeof value === 'number' && !Number.isFinite(value))) return fail('bad_value', key + ' takes a ' + want);
+  if (typeof value !== want || (typeof value === 'number' && !Number.isFinite(value))) return fail('bad_value', key + ' 接受 ' + want);
   const next = JSON.parse(JSON.stringify(settingsStore.getSettings())) as Args;
   let at = next;
   for (const p of path.slice(0, -1)) at = at[p] as Args;
@@ -351,7 +351,7 @@ const setSetting: Handler = async (args) => {
   // The store's own reader turns a value it does not know back into the default; refuse instead of saving that.
   let back: unknown = migrateSettings(next);
   for (const p of path) back = (back as Args)[p];
-  if (back !== value) return fail('value_not_accepted', 'the store would keep ' + (SECRET_KEY.test(key) ? '[hidden]' : JSON.stringify(back)) + ' instead');
+  if (back !== value) return fail('value_not_accepted', '存储将保持 ' + (SECRET_KEY.test(key) ? '[hidden]' : JSON.stringify(back)) + ' instead');
   settingsStore.updateSettings({ [path[0]]: next[path[0]] } as never);
   return ok({ key, value: SECRET_KEY.test(key) ? '[hidden]' : value });
 };
@@ -361,8 +361,8 @@ const TRANSFER_OPS = ['pause', 'resume', 'remove', 'remove_keep_files', 'retry']
 const transfer: Handler = async (args, deps) => {
   const id = str(args.id);
   const op = str(args.op);
-  if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(id)) return fail('bad_args', 'id must be a transfer id from the dump');
-  if (!TRANSFER_OPS.includes(op)) return fail('bad_args', 'op must be one of ' + TRANSFER_OPS.join(', '));
+  if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(id)) return fail('bad_args', 'id 必须是转储中的传输 id');
+  if (!TRANSFER_OPS.includes(op)) return fail('bad_args', 'op 必须是以下之一：' + TRANSFER_OPS.join(', '));
   const e = deps().engine;
   // A link download's id starts dl_; a torrent's does not.
   const link = id.startsWith('dl_');
@@ -372,13 +372,13 @@ const transfer: Handler = async (args, deps) => {
   else if (op === 'retry') done = await (link ? e.retryDownload(id) : e.resumeTorrent(id));
   else {
     const transferInstance = str(args.transferInstance);
-    if (!transferInstance) return fail('bad_args', 'removal needs the transferInstance selected with the id');
+    if (!transferInstance) return fail('bad_args', '移除操作需要用 id 选定 transferInstance');
     const target = { kind: link ? 'download' as const : 'torrent' as const, id, name: id, transferInstance };
     done = op === 'remove'
       ? await e.removeTransfer(target, true) === 'removed'
       : e.removeTransfers([target]);
   }
-  return done ? ok({ id, op, kind: link ? 'download' : 'torrent' }) : fail('engine_refused', 'the engine did not do ' + op + ' (is the id in the dump?)');
+  return done ? ok({ id, op, kind: link ? 'download' : 'torrent' }) : fail('engine_refused', '引擎未执行 ' + op + '（该 id 在转储中吗？）');
 };
 
 const UNDO_WAIT_MS = 4000;
@@ -386,7 +386,7 @@ const UNDO_WAIT_MS = 4000;
 const undo: Handler = async () => {
   // The notice or bar mounts a moment after the action that offers it (add_links, remove), so wait for it.
   const button = await waitFor(() => findDebugButton('Undo', false), UNDO_WAIT_MS);
-  if (!button) return fail('no_undo', 'no notice or bar offered Undo in ' + UNDO_WAIT_MS / 1000 + ' s (buttons: ' + listLabels(pressableButtonLabels()) + ')');
+  if (!button) return fail('no_undo', '在以下位置没有提示或横条提供「撤销」：' + UNDO_WAIT_MS / 1000 + ' s (buttons: ' + listLabels(pressableButtonLabels()) + ')');
   button.onPress();
   await sleep(300);
   return ok({ pressed: 'Undo' });
@@ -394,11 +394,11 @@ const undo: Handler = async () => {
 
 const sheet: Handler = async (args) => {
   const label = str(args.button);
-  if (!label) return fail('bad_args', 'button is required');
+  if (!label) return fail('bad_args', '必须提供按钮');
   const open = overlayButtonLabels();
-  if (!open.length) return fail('no_sheet', 'no sheet or dialog with a button is open');
+  if (!open.length) return fail('no_sheet', '没有打开带按钮的面板或对话框');
   const m = matchPressable(label, true);
-  if (!m.hit) return fail(m.fits.length ? 'ambiguous_button' : 'no_such_button', (m.fits.length ? 'that fits several: ' + listLabels(m.fits) + '; buttons on the sheet: ' : 'buttons on the sheet: ') + listLabels(open));
+  if (!m.hit) return fail(m.fits.length ? 'ambiguous_button' : 'no_such_button', (m.fits.length ? '匹配到多个：' + listLabels(m.fits) + '；面板上的按钮：' : '面板上的按钮：') + listLabels(open));
   m.hit.onPress();
   await sleep(300);
   return ok({ pressed: safeLabel(m.hit.label) ?? undefined });
@@ -411,9 +411,9 @@ const sheet: Handler = async (args) => {
  */
 const press: Handler = async (args) => {
   const label = str(args.button);
-  if (!label) return fail('bad_args', 'button is required');
+  if (!label) return fail('bad_args', '必须提供按钮');
   const m = matchPressable(label, false);
-  if (!m.hit) return fail(m.fits.length ? 'ambiguous_button' : 'no_such_button', (m.fits.length ? 'that fits several: ' + listLabels(m.fits) + '; pressable now: ' : 'pressable now: ') + listLabels(pressableButtonLabels()));
+  if (!m.hit) return fail(m.fits.length ? 'ambiguous_button' : 'no_such_button', (m.fits.length ? '匹配到多个：' + listLabels(m.fits) + '；当前可按：' : '当前可按：') + listLabels(pressableButtonLabels()));
   const was = m.hit.checked === undefined ? undefined : m.hit.checked ? 'on' : 'off';
   m.hit.onPress();
   await sleep(300);
@@ -422,7 +422,7 @@ const press: Handler = async (args) => {
 
 const back: Handler = async (_args, deps) => {
   const r = deps().router;
-  if (!r.canGoBack()) return fail('cannot_go_back', 'there is no screen to go back to');
+  if (!r.canGoBack()) return fail('cannot_go_back', '没有可返回的页面');
   r.back();
   const w = await settleRoute(deps, null);
   return ok({ route: patternOf(w), path: w.pathname });
@@ -495,7 +495,7 @@ export async function runDebugAction(action: string, args: Args, deps: () => Deb
   const handler = (HANDLERS as Record<string, Handler | undefined>)[action];
   if (!handler) return fail('unknown_action', action);
   try {
-    return await Promise.race([handler(args, deps), sleep(ACTION_TIMEOUT_MS).then(() => fail('timeout', 'no answer in ' + ACTION_TIMEOUT_MS / 1000 + ' s'))]);
+    return await Promise.race([handler(args, deps), sleep(ACTION_TIMEOUT_MS).then(() => fail('timeout', '无响应，用时 ' + ACTION_TIMEOUT_MS / 1000 + ' s'))]);
   } catch (e) {
     return fail('threw', e instanceof Error ? e.name : 'error');
   }
@@ -529,7 +529,7 @@ export function startDebugActions(deps: () => DebugDeps): () => void {
       try {
         args = JSON.parse(e.args || '{}') as Args;
       } catch {
-        native?.debugActionDone?.(id, false, 'bad_args: not JSON', null);
+        native?.debugActionDone?.(id, false, 'bad_args: 不是 JSON', null);
         return;
       }
       const out = await runDebugAction(e.action ?? '', args, deps);

@@ -33,8 +33,8 @@ import {
 } from './format.ts';
 
 const MESSAGES = {
-  notBackup: "That isn't a Maglev backup.",
-  tooNew: 'This backup is from a newer Maglev. Update the app and try again.',
+  notBackup: "这不是 Maglev 备份。",
+  tooNew: '此备份来自更新版本的 Maglev。请更新应用后重试。',
 } as const;
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; reason: 'not_backup' | 'too_new'; message: string };
@@ -55,7 +55,7 @@ function folderOf(v: unknown): string | null {
 function indicesOf(v: unknown): number[] | null {
   if (v === undefined || v === null) return null;
   if (!Array.isArray(v) || v.some((i) => !Number.isSafeInteger(i) || i < 0 || i > 0xffffffff)) {
-    throw new Error('Invalid file selection');
+    throw new Error('文件选择无效');
   }
   return [...new Set(v as number[])].sort((a, b) => a - b);
 }
@@ -99,12 +99,12 @@ function normalizeVideo(raw: unknown): BackupVideo | undefined {
   if (!isPlainObject(raw) ||
       (raw.kind !== undefined && raw.kind !== 'video' && raw.kind !== 'photo' && raw.kind !== 'audio') ||
       (raw.page != null && (typeof raw.page !== 'string' || !isPortableDownloadUrl(raw.page.trim())))) {
-    throw new Error('Invalid video download');
+    throw new Error('视频下载无效');
   }
   const page = typeof raw.page === 'string' ? raw.page.trim() : null;
   const a = isPlainObject(raw.audio) ? raw.audio : null;
   const format = a && (a.format === 'm4a' || a.format === 'mp3' || a.format === 'opus') ? a.format : null;
-  if (raw.kind === 'audio' && format === null) throw new Error('Invalid audio format');
+  if (raw.kind === 'audio' && format === null) throw new Error('音频格式无效');
   const wantsAudio = raw.kind === 'audio' && format !== null;
   const rate = a ? num(a.mp3Bitrate) : 0;
   return {
@@ -237,7 +237,7 @@ function suppliedSortFolders(raw: Record<string, unknown>, normalized: Record<st
       if (!Object.hasOwn(raw.folders, id)) continue;
       const name = typeof raw.folders[id] === 'string' ? cleanSortFolderName(raw.folders[id]) : '';
       if (name) names[id] = name;
-      else if (strict) throw new Error('Invalid sort folder name');
+      else if (strict) throw new Error('排序文件夹名称无效');
     }
     if (Object.keys(names).length > 0) patch.folders = names;
   }
@@ -264,7 +264,7 @@ function settingsChanges(
       const retained = JSON.stringify(value) === JSON.stringify(original) ||
         (key === 'maxConnectionsPerTorrent' && schema < 4 && original === 40 && value === 60);
       if (retained && (!validate || validate(value))) patch[key] = value;
-      else if (strict) throw new Error('Unsupported saved setting');
+      else if (strict) throw new Error('不支持的已保存设置');
     }
   }
   return patch;
@@ -327,7 +327,7 @@ function migrateBackup(raw: unknown): ParseResult {
     if (hash && restricted.has(hash)) continue;
     try {
       const n = normalizeTorrent(t);
-      if (!n) throw new Error('Invalid torrent');
+      if (!n) throw new Error('种子无效');
       const group = torrentGroups.get(n.infoHash);
       if (group) group.push(n);
       else torrentGroups.set(n.infoHash, [n]);
@@ -352,7 +352,7 @@ function migrateBackup(raw: unknown): ParseResult {
   for (const d of Array.isArray(raw.downloads) ? raw.downloads : []) {
     try {
       const n = normalizeDownload(d);
-      if (!n) throw new Error('Invalid download');
+      if (!n) throw new Error('下载无效');
       // Older files can contain duplicates. Keep these rows so restore accounts for each skip.
       downloads.push(n);
     } catch {

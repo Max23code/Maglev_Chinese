@@ -38,7 +38,7 @@ async function main() {
 
   console.log('tree');
   const tree = buildTree(files);
-  check('the single root folder is skipped', tree.root === 'Show' && tree.hasFolders);
+  check('the single root folder is skipped', tree.root === '显示' && tree.hasFolders);
   check('top level lists folders then files, names in counting order', JSON.stringify(names(view(tree))) === JSON.stringify(['Extras/', 'Season 1/', 'Season 2/', 'Show.nfo']), names(view(tree)));
   const inS1 = view(tree, { dir: 'Season 1' });
   check('inside a folder: ".." first, then file names only, Episode 2 before Episode 10', JSON.stringify(names(inS1)) === JSON.stringify(['..', 'Episode 2.mkv', 'Episode 2.srt', 'Episode 10.mkv']), names(inS1));
@@ -138,12 +138,12 @@ async function main() {
   const bar = read('components/files/FilesBar.tsx');
   const checkbox = read('components/detail/Checkbox.tsx');
   const copy = read('constants/copy.ts');
-  for (const [name, src] of [['Add torrent', addTorrent], ['torrent page', torrent], ['debrid page', debrid]]) {
+  for (const [name, src] of [['添加种子', addTorrent], ['torrent page', torrent], ['debrid page', debrid]]) {
     check(`${name} reads folders through the shared hook and its rows`, /useFileBrowser\(/.test(src) && /FolderRow/.test(src) && /UpRow/.test(src) && /browser\.view\.rows|browser\.view\.visible/.test(src));
   }
   check('Add torrent: FlatList shows the browser rows and keeps taps while the keyboard is open', /data=\{browser\.view\.rows\}/.test(addTorrent) && /keyboardShouldPersistTaps="handled"/.test(addTorrent));
   check('Add torrent: search and filter reset when the torrent changes', (addTorrent.match(/resetBrowser\(\)/g) || []).length >= 3);
-  check('Add torrent: the empty state offers Clear filter', /empty\.addTorrent\.noMatchingFiles/.test(addTorrent) && /noMatchingFiles:\s*\{\s*title:\s*'No files match'/.test(copy));
+  check('Add torrent: the empty state offers Clear filter', /empty\.addTorrent\.noMatchingFiles/.test(addTorrent) && /noMatchingFiles:\s*\{\s*title:\s*'没有匹配的文件'/.test(copy));
   check('the old filter box and extension chips are gone from Add torrent', !/<Chip\b/.test(addTorrent) && !/leadingIcon="search"[\s\S]{0,200}placeholder=\{fileFilterCopy/.test(addTorrent));
   check('the bar has the box, search field, sort button and the Clear line', /<Checkbox/.test(bar) && /leadingIcon="search"/.test(bar) && /icon="sort"/.test(bar) && /dot=\{browser\.active\}/.test(bar) && /browser\.clearFilter/.test(bar));
   check('the checkbox has a mixed state a screen reader hears', /'mixed'/.test(checkbox) && /name="minus"/.test(checkbox));

@@ -111,7 +111,7 @@ pub fn check_supported(src: &Source) -> Result<(), EngineError> {
         if !HTTPS_SUPPORTED && u.to_ascii_lowercase().starts_with("https://") {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Secure (https) torrent links aren't supported yet. Download the .torrent file and open it instead.",
+                "暂不支持加密 (https) 种子链接。请下载 .torrent 文件后打开。",
             ));
         }
     }
@@ -171,7 +171,7 @@ fn parse_magnet(s: &str) -> Result<MagnetInfo, EngineError> {
             let lv = value.to_ascii_lowercase();
             if let Some(h) = lv.strip_prefix("urn:btih:") {
                 let hash = normalize_btih(h).ok_or_else(|| {
-                    invalid("This magnet link has an info hash that isn't valid")
+                    invalid("该磁力链接的信息哈希无效")
                 })?;
                 if info_hash.is_none() {
                     info_hash = Some(hash);

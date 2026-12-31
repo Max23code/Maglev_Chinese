@@ -419,7 +419,7 @@ async function provisionalRows(mk) {
           return lookup;
         },
       }),
-      fetchFileInfo: async () => { calls.push('file'); return {}; },
+      fetchFileInfo: async () => { calls.push('个文件'); return {}; },
     },
     './FoundDownload': { downloadHeaders: async () => { calls.push('headers'); return {}; } },
   };

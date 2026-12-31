@@ -22,7 +22,7 @@ function categoryFromLabel(label: string): Category {
  * (`anirena:<id>`) until `resolveMagnet` reads the detail page.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<rss[\s>]/i.test(body) && !/<channel[\s>]/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const item of extractBlocks(body, 'item')) {
     const raw = tagText(item, 'title');
@@ -50,7 +50,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
 /** The detail page shows the info hash in `<code data-label="Info Hash (SHA-1)">`. */
 export function parseMagnet(body: string, name = ''): { magnet: string; infoHash: string } {
   const hash = normalizeInfoHash(/data-label="Info Hash[^"]*"[^>]*>\s*([0-9a-fA-F]{40})\s*</.exec(body)?.[1]);
-  if (!hash) throw new ProviderError('parse', 'No info hash on the page');
+  if (!hash) throw new ProviderError('parse', '页面上没有 info hash');
   return { magnet: buildMagnet(hash, name, ['udp://tracker-udp.anirena.com:80/announce', 'https://tracker.anirena.com/announce']), infoHash: hash };
 }
 
@@ -72,7 +72,7 @@ export const anirena: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl) throw new ProviderError('parse', 'No detail page for this result');
+    if (!result.detailUrl) throw new ProviderError('parse', '此结果没有详情页');
     const text = await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' });
     return parseMagnet(text, result.name);
   },

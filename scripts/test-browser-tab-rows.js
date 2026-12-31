@@ -20,7 +20,7 @@ async function run() {
       'utils/prefs/browser': { getBrowserPrefs: () => prefs, subscribeBrowserPrefs: () => () => {}, useBrowserPrefs: () => [prefs] },
       'utils/history/index': {
         useHistoryVersion: () => 1, initHistory: async () => {},
-        listHistory: async () => [{ url: 'https://b.test', title: 'Book', host: 'b.test', lastVisited: Date.now() }],
+        listHistory: async () => [{ url: 'https://b.test', title: '书籍', host: 'b.test', lastVisited: Date.now() }],
       },
     },
     sheets: ['GroupSheet', 'GroupPicker', 'TabMenu', 'ClearHistorySheet', 'PixelIcon'],
@@ -32,18 +32,18 @@ async function run() {
   const state = {
     activeId: 'a',
     tabs: [
-      tab('a', 'https://A.test/a', 'Alpha'), { ...tab('b', 'https://b.test', 'Book'), group: 'g' },
+      tab('a', 'https://A.test/a', 'Alpha'), { ...tab('b', 'https://b.test', '书籍'), group: 'g' },
       { ...tab('p', 'https://a.test/private', 'Private'), private: true }, tab('new', '', ''),
-      tab('signin', 'https://signin.test', 'Sign in'), { ...tab('other', '', ''), group: 'g' },
+      tab('signin', 'https://signin.test', '登录'), { ...tab('other', '', ''), group: 'g' },
     ],
-    groups: [{ id: 'g', color: 'blue', name: 'Books', private: false }],
+    groups: [{ id: 'g', color: 'blue', name: '书籍', private: false }],
   };
   const closed = [], selected = [], edits = [], moves = [];
   const props = { state, entries: switcherEntries(state), activeId: 'a', canGroup: id => id !== 'signin',
     groups: { updateGroup: (...args) => edits.push(args), moveInGroup: (...args) => moves.push(args) }, onClose: id => closed.push(id), onSelect: id => selected.push(id) };
   await app.mount(h(TabSwitcher, props));
   assert.deepEqual(requests.at(-1), ['a.test', 'b.test'], 'only regular hosts reach the icon cache');
-  const images = () => app.all('Image').map(i => i.source.uri);
+  const images = () => app.all('图片').map(i => i.source.uri);
   assert.equal(images().filter(uri => uri === png).length, 1, 'strip the data URI query, keep the private tab generic');
   assert.equal(app.find('PixelIcon', i => i.name === 'eye-off'), undefined);
   assert(app.find('Text', t => t.children === 'A'), 'private tabs use a local site initial');
@@ -52,13 +52,13 @@ async function run() {
   assert(app.find('PressableScale', p => p.accessibilityLabel === 'Alpha, a.test').accessibilityState.selected);
   await app.run(() => app.find('IconButton', p => p.accessibilityLabel === 'Close Alpha').onPress());
   assert.deepEqual(closed, ['a']);
-  await app.run(() => app.find('PressableScale', p => p.accessibilityLabel?.includes('Books')).onPress());
+  await app.run(() => app.find('PressableScale', p => p.accessibilityLabel?.includes('书籍')).onPress());
   assert.equal(images().filter(uri => uri === saved).length, 2, 'group card and member use the saved version and tone');
   const tap = label => app.run(() => app.find('PressableScale', p => p.accessibilityLabel === label).onPress());
   // An icon hook can still hold the previous map on the render that switches icons off.
   const noTiles = () => {
     assert.deepEqual(images(), []);
-    assert.equal(app.find('View', v => v.accessibilityElementsHidden && v.style?.width === 32), undefined,
+    assert.equal(app.find('查看', v => v.accessibilityElementsHidden && v.style?.width === 32), undefined,
       'no letter or fallback tile should remain');
   };
   prefs.showSiteIcons = false;
@@ -66,7 +66,7 @@ async function run() {
   assert.deepEqual(requests.at(-1), [], 'no tab or group hosts while icons are off');
   noTiles();
   assert.equal(app.find('PixelIcon', i => i.name === 'eye-off'), undefined);
-  assert(app.find('View', v => v.style?.width === 12 && v.style?.borderRadius === 6), 'group color stays visible');
+  assert(app.find('查看', v => v.style?.width === 12 && v.style?.borderRadius === 6), 'group color stays visible');
   assert(app.find('PressableScale', p => p.accessibilityLabel === 'Alpha, a.test').accessibilityState.selected);
   assert(app.find('PressableScale', p => p.accessibilityLabel === 'Book, b.test').accessibilityActions.some(a => a.name === 'remove'));
   await tap('Book, b.test');
@@ -87,13 +87,13 @@ async function run() {
   assert.deepEqual(requests.at(-1), ['a.test', 'b.test']);
   assert.equal(images().filter(uri => uri === saved).length, 2, 'group and member icons return');
   await tap('Books. Rename group');
-  const field = () => app.find('TextField', p => p.accessibilityLabel === 'Group name');
-  assert.equal(field().value, 'Books');
+  const field = () => app.find('TextField', p => p.accessibilityLabel === '分组名称');
+  assert.equal(field().value, '书籍');
   await app.run(() => field().onChangeText('Read'));
   await app.run(() => field().onSubmitEditing());
   await tap('Color: blue. Change color');
   assert.equal(app.all('PressableScale').filter(p => p.accessibilityRole === 'radio').length, 10);
-  await tap('Orange');
+  await tap('橙色');
   assert.deepEqual(edits, [['g', { name: 'Read' }], ['g', {color: 'orange'}]]);
   prefs.privateBrowsing = true;
   await app.show(h(TabSwitcher, { ...props }));
@@ -104,21 +104,21 @@ async function run() {
   const { SiteIcon } = app.use('components/browser/SiteIcon');
   await app.show(h(SiteIcon, { host: 'www.alpha.test', uri: icons['a.test'], compact: true }));
   assert.equal(app.text, 'A');
-  assert.equal(app.find('View', v => v.accessibilityElementsHidden).style.width, 32);
-  await app.run(() => app.find('Image').onLoad());
+  assert.equal(app.find('查看', v => v.accessibilityElementsHidden).style.width, 32);
+  await app.run(() => app.find('图片').onLoad());
   assert.equal(app.text, '');
-  assert(app.find('View', v => v.style?.position === 'absolute'), 'a dark in-memory icon gets a light tile');
-  const previous = app.find('Image');
+  assert(app.find('查看', v => v.style?.position === 'absolute'), 'a dark in-memory icon gets a light tile');
+  const previous = app.find('图片');
   await app.show(h(SiteIcon, { host: 'www.beta.test', uri: saved }));
-  await app.run(() => app.find('Image').onLoad());
+  await app.run(() => app.find('图片').onLoad());
   await app.run(() => previous.onError());
   assert.equal(app.text, '', 'an old callback must not replace a newer image with its letter');
-  await app.run(() => app.find('Image').onError());
+  await app.run(() => app.find('图片').onError());
   assert.equal(app.text, 'B');
   await app.show(h(SiteIcon, { host: 'www.beta.test', uri: 'https://b.test/icon.png' }));
   assert.deepEqual(images(), [], 'no remote icon loads');
   assert.equal(app.text, 'B');
-  assert.equal(app.find('View', v => v.accessibilityElementsHidden).style.width, 44);
+  assert.equal(app.find('查看', v => v.accessibilityElementsHidden).style.width, 44);
 
   await app.show(h(app.use('app/browser-history').default));
   const list = app.find('SectionList');

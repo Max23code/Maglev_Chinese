@@ -309,12 +309,12 @@ async function main() {
   check('testProvider ok', tp.ok && tp.count === 2 && tp.ms >= 0, JSON.stringify(tp));
   installFetch({ 'api.knaben.org': () => jsonRes('<html></html>', 403, 'text/html') });
   const tp2 = await agg.testProvider('knaben');
-  check('testProvider reports a plain 403 as refused', !tp2.ok && tp2.message === 'This source refused the search', tp2.message);
+  check('testProvider reports a plain 403 as refused', !tp2.ok && tp2.message === '此源拒绝了搜索', tp2.message);
   health.resetHealth();
 
   // Torznab factory.
   health.resetHealth();
-  const tprov = agg.createTorznabProvider({ id: 'abc', name: 'My Jackett', url: 'http://192.168.1.5:9117/api/v2.0/indexers/all/results/torznab/', categories: ['movies', 'tv'] }, 'KEY');
+  const tprov = agg.createTorznabProvider({ id: 'abc', name: '我的 Jackett', url: 'http://192.168.1.5:9117/api/v2.0/indexers/all/results/torznab/', categories: ['movies', 'tv'] }, 'KEY');
   const tcalls = installFetch({ '192.168.1.5': () => jsonRes(fx('torznab.xml'), 200, 'application/xml') });
   const tzres = await agg.searchAll('ubuntu', 'movies', { enabled: ['torznab:abc'], extraProviders: [tprov], waitSeconds: 2 });
   check('torznab: id prefix, url, key, cat', tprov.id === 'torznab:abc' && tcalls[0].url.includes('/torznab/api?t=search') && tcalls[0].url.includes('apikey=KEY') && tcalls[0].url.includes('cat=2000'), tcalls[0].url);
@@ -326,7 +326,7 @@ async function main() {
   check('torznab: pasted keys and query terms stay out of saved addresses',
     tz.torznabAddress(copied) === copied.split('?')[0] + '?site=one%20two'
     && tz.torznabAddress('https://example.org/1/?APIKEY=old#q') === 'https://example.org/1');
-  const copiedProvider = agg.createTorznabProvider({ id: 'copied', name: 'Copied', url: copied, categories: [] }, 'new & key');
+  const copiedProvider = agg.createTorznabProvider({ id: 'copied', name: '已复制', url: copied, categories: [] }, 'new & key');
   const copiedRows = await copiedProvider.search('ubuntu linux', 'tv', 2, { baseUrl: copied, userBase: true, signal: new AbortController().signal, hideAdult: true, limit: 25 });
   const copiedUrl = new URL(tcalls[1].url);
   check('torznab: copied API URL keeps its path and source parameters', copiedUrl.pathname.endsWith('/torznab/api') && copiedUrl.searchParams.get('site') === 'one two' && !copiedUrl.hash && copiedRows.length === 2);
@@ -466,7 +466,7 @@ async function main() {
     return challengeRes();
   };
   let out = await agg.rerunProvider('cftest', 'ubuntu', 'all', { enabled: ['cftest'], extraProviders: [cfProvider()], waitSeconds: 2 });
-  check('state: provider with cloudflare field -> challenge', out.status.state === 'challenge' && out.status.message === 'Needs a quick check', out.status.state);
+  check('state: provider with cloudflare field -> challenge', out.status.state === 'challenge' && out.status.message === '需要快速检查', out.status.state);
   check('state: first request uses the generic UA and no cookies', seenUa[0][0].startsWith('Maglev/') && seenUa[0][1] === 'omit', JSON.stringify(seenUa[0]));
   out = await agg.rerunProvider('cftest', 'ubuntu', 'all', { enabled: ['cftest'], extraProviders: [cfProvider({ cloudflare: undefined })], waitSeconds: 2 });
   check('state: provider without cloudflare field stays blocked', out.status.state === 'blocked', out.status.state);
@@ -659,10 +659,10 @@ async function main() {
     const { addErrorNotice } = await import('../utils/addErrorNotice.ts');
     let went = 0;
     const page = { source: 'CF Test', open: () => went++ };
-    const pageCheck = addErrorNotice(new httpMod.ProviderError('challenge', 'Needs a quick check', 403), undefined, page).notice;
+    const pageCheck = addErrorNotice(new httpMod.ProviderError('challenge', '需要快速检查', 403), undefined, page).notice;
     pageCheck.onAction?.();
     check('add: a check on the page of a result offers that page in the browser', pageCheck.title === 'CF Test asks for a check. Open the result in the browser.' && !pageCheck.body && pageCheck.actionLabel === 'Open CF Test' && went === 1, JSON.stringify(pageCheck));
-    check('add: another failure offers no page', !addErrorNotice(new Error('No connection'), undefined, page).notice.actionLabel);
+    check('add: another failure offers no page', !addErrorNotice(new Error('无连接'), undefined, page).notice.actionLabel);
 
     // Plain refusals after the check leave the source as it is: resting it would hide why it doesn't answer.
     fresh();
@@ -765,7 +765,7 @@ async function main() {
   health.resetHealth();
   globalThis.fetch = async () => new Response(cfBody, { status: 403, headers: cfHeaders });
   const xOut = await agg.rerunProvider('x1337', 'ubuntu', 'all', { enabled: ['x1337'], waitSeconds: 2 });
-  check('1337x: recorded 403 -> state challenge with the check message', xOut.status.state === 'challenge' && xOut.status.message === 'Needs a quick check', xOut.status.state);
+  check('1337x: recorded 403 -> state challenge with the check message', xOut.status.state === 'challenge' && xOut.status.message === '需要快速检查', xOut.status.state);
 
   // Deferred magnet: resolveResult reads the detail page on add and fills in the real hash.
   const xSeen = [];
@@ -805,7 +805,7 @@ async function main() {
   check('answered: searching sources are not answered', ans.tallySources([stt('searching'), stt('done')]).answered === 1);
   const tf = ans.tallySources(['timeout', 'error', 'blocked', 'done'].map(stt));
   check('answered: timeout, error and blocked are failures, not answers', tf.answered === 1 && tf.failed === 3);
-  check('answered: note for one check', ans.unansweredNote(t7) === '1 needs a quick check');
+  check('answered: note for one check', ans.unansweredNote(t7) === '1 个需要快速检查');
   check(
     'answered: note for checks and failures',
     ans.unansweredNote({ total: 5, answered: 1, needsCheck: 2, failed: 1 }) === "2 need a quick check · 1 didn't respond",
@@ -831,9 +831,9 @@ async function main() {
     });
     const open = () => new AbortController().signal;
     for (const [name, limit, message, read] of [
-      ['search', 32, 'Unexpected response', () => httpText('https://example.test/a', { signal: open(), accept: '*/*' })],
-      ['torrent', 8, 'Torrent file is too large', () => fetchTorrentBytes('https://example.test/a.torrent', open(), 't')],
-      ['subtitle', 32, 'The file is too large', () => httpBytes('https://example.test/a.srt', { signal: open() })],
+      ['search', 32, '意外响应', () => httpText('https://example.test/a', { signal: open(), accept: '*/*' })],
+      ['torrent', 8, '种子文件过大', () => fetchTorrentBytes('https://example.test/a.torrent', open(), 't')],
+      ['subtitle', 32, '文件过大', () => httpBytes('https://example.test/a.srt', { signal: open() })],
     ]) {
       taken = 0;
       const error = await read().then(() => null, (e) => e);

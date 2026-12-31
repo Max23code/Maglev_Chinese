@@ -97,22 +97,22 @@ function Reminders() {
         >
           <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             <ListRow
-              title="Reminders"
+              title="提醒"
               subtitle={explanation}
               accessory={<Toggle decorative value={row.checked} disabled={disabled} onValueChange={toggle} accessibilityLabel={`Reminders. ${explanation}`} />}
             />
           </View>
         </Pressable>
       ) : (
-        <ListRow title="Reminders" subtitle={busy ? 'Checking reminders…' : row.body} />
+        <ListRow title="提醒" subtitle={busy ? '正在检查提醒…' : row.body} />
       )}
       {(!state && !busy) || error || blocked ? (
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
           {!state && !busy ? <Button label="Retry" variant="secondary" onPress={refresh} /> : null}
           {error ? <Text accessibilityLiveRegion="polite" style={{ ...type.body, color: colors.danger }}>{error}</Text> : null}
           {blocked ? (
-            <Button label="Open reminder settings" variant="secondary" fullWidth onPress={() => {
-              void maglevEngine.openNotificationSettings('news').catch(() => setError('Couldn’t open Android settings. Try again.'));
+            <Button label="打开提醒设置" variant="secondary" fullWidth onPress={() => {
+              void maglevEngine.openNotificationSettings('news').catch(() => setError('无法打开 Android 设置，请重试。'));
             }} />
           ) : null}
         </View>
@@ -131,7 +131,7 @@ export default function NotificationSettings() {
   const setNotices = (p: Partial<typeof notices>) => updateSettings((prev) => ({ notifications: { ...prev.notifications, ...p } }));
 
   return (
-    <SettingsPage title="Notifications">
+    <SettingsPage title="通知">
       <Stack.Screen options={{ headerShown: false }} />
       {Platform.OS === 'android' ? (
         <>
@@ -168,21 +168,21 @@ export default function NotificationSettings() {
       {Platform.OS === 'android' ? (
         <Card>
           <ListRow
-            title="Finished-download alerts"
-            subtitle="Choose sound and banners in Android settings."
+            title="下载完成提醒"
+            subtitle="在 Android 设置中选择声音和横幅。"
             onPress={() => void maglevEngine.openNotificationSettings('completed')}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="打开 Android 设置"
           />
         </Card>
       ) : null}
       {showLiveUpdates ? (
         <Card>
           <ListRow
-            title="Live progress in status bar"
-            subtitle="Shows download progress at the top of your screen."
-            value={liveUpdatesOn ? 'On' : 'Off'}
+            title="状态栏实时进度"
+            subtitle="在屏幕顶部显示下载进度。"
+            value={liveUpdatesOn ? 'On' : '关闭'}
             onPress={() => void openLiveUpdateSettings()}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="打开 Android 设置"
           />
         </Card>
       ) : null}

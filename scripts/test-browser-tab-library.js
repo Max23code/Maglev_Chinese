@@ -119,7 +119,7 @@ test('Forgetting a closed group invalidates the old Undo. Undo forget restores o
 test('Both bulk actions archive only whole groups. Undo restores order and active tab in one write.', async () => {
   for (const action of ['closeAll', 'closeAllGroups']) {
     const { store, group, m, loose } = await setup();
-    const a = group('First'), b = group('Second');
+    const a = group('优先'), b = group('Second');
     const old = store.getState();
     const before = m.saves.length;
     const undo = store[action]();
@@ -198,7 +198,7 @@ test('Selection moves into existing and new groups or out, in one write, without
   const a = group(), b = group('B');
   const selected = [loose, ...members(store, a)];
   const before = store.getState();
-  for (const target of [b, { name: 'New' }, null]) {
+  for (const target of [b, { name: '新' }, null]) {
     const n = m.saves.length;
     const { undo, groupId } = store.moveSelected(selected, target);
     assert.equal(m.saves.length, n + 1);

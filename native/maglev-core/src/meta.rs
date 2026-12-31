@@ -122,7 +122,7 @@ pub struct TorrentMeta {
     /// answer or a finished recheck.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub missing: Vec<u32>,
-    /// The folder a "Pick a folder" answer left the torrent's old files in. Shown on the torrent page
+    /// The folder a "选择文件夹" answer left the torrent's old files in. Shown on the torrent page
     /// while that folder exists.
     pub old_folder: Option<String>,
     /// Why a `files_foreign` hold waits: `longer` when a file of the same name in the folder is bigger than the

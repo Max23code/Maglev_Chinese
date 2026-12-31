@@ -181,7 +181,7 @@ export function InputSheet({
   validate,
   onClose,
   onSubmit,
-  submitLabel = 'Save',
+  submitLabel = '保存',
 }: InputSheetProps) {
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
@@ -232,7 +232,7 @@ export function InputSheet({
       <View style={s.sheetActions}>
         <ButtonPair>
           <Button label={submitLabel} fullWidth onPress={submit} disabled={!!error} />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+          <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
         </ButtonPair>
       </View>
     </Sheet>

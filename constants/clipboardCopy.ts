@@ -1,12 +1,12 @@
 /** Copy and pure helpers for the "Download the copied link?" prompt on Transfers. */
 export const clipboardCopy = {
-  title: 'Download the copied link?',
-  download: 'Download',
-  downloadSpoken: 'Download the copied link',
-  notNow: 'Not now',
-  torrentFallback: 'Torrent from your clipboard',
-  settingTitle: 'Ask about copied links',
-  settingSubtitle: 'Maglev reads the clipboard when you open it. Android 12+ shows a notice.',
+  title: '下载复制的链接？',
+  download: '下载',
+  downloadSpoken: '下载复制的链接',
+  notNow: '以后再说',
+  torrentFallback: '剪贴板中的种子',
+  settingTitle: '询问复制的链接',
+  settingSubtitle: '打开 Maglev 时会读取剪贴板。Android 12 及以上会显示提示。',
 } as const;
 
 const MAGNET = /^magnet:/i;

@@ -181,7 +181,7 @@ export function GroupStrip({
           const title = titleOf(t);
           const label = host && host !== title ? `${title}, ${host}` : title;
           const canClose = showIcons && active && !!onClose;
-          const name = showIcons ? `${label}, ${index + 1} of ${tabs.length}` : label;
+          const name = showIcons ? `${label}，第 ${index + 1} / ${tabs.length}` : label;
           return (
             <PressableScale
               key={t.id}

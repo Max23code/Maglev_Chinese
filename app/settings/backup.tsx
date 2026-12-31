@@ -25,7 +25,7 @@ type Step =
 
 const PART_ORDER = BACKUP_PARTS;
 const standardParts = () => PART_ORDER.filter((part) => part !== 'history');
-const historyNote = 'Normal browsing history includes sites and page paths, visit times and counts, but no page titles. Anyone with the file can read them.';
+const historyNote = '普通浏览历史包含站点和页面路径、访问时间与次数，但不含页面标题。拿到该文件的人都能读到这些内容。';
 
 export default function BackupSettings() {
   const { colors } = useTheme();
@@ -93,13 +93,13 @@ export default function BackupSettings() {
           body: omitted ? `${fileName}\n${copy.exportOmittedDownloads(omitted)}` : fileName,
         });
       } else {
-        const body = res.partialFile ? `A partial file${res.partialFileName ? ` (${res.partialFileName})` : ''} may remain in the chosen folder. It may contain readable data; remove it if you do not want to keep it.`
+        const body = res.partialFile ? `所选文件夹中可能残留一个未完成文件${res.partialFileName ? ` (${res.partialFileName})` : ''}。它可能包含可读数据；若不想保留请删除。`
           : res.reason === 'empty' ? copy.exportEmpty : res.reason === 'transfers' ? copy.exportTransfersFailed
-          : res.folder ? "Couldn't write to that folder. Pick another folder or try again." : "Couldn't prepare the selected data. Try again.";
+          : res.folder ? "无法写入该文件夹。请选择其他文件夹或重试。" : "无法准备所选数据，请重试。";
         setMessage({ tone: 'danger', text: copy.exportFailed, body });
       }
     } catch {
-      setMessage({ tone: 'danger', text: copy.exportFailed, body: 'Try again and check the selected data and folder.' });
+      setMessage({ tone: 'danger', text: copy.exportFailed, body: '请重试，并检查所选数据和文件夹。' });
     } finally {
       exportGeneration.current++;
       working.current = false;
@@ -152,7 +152,7 @@ export default function BackupSettings() {
       setStep({ kind: 'done', result, startResult: null, parts, failedParts, generation });
     } catch {
       setStep({ kind: 'idle' });
-      setMessage({ tone: 'danger', text: copy.restoreFailed, body: 'Some selected data may already have been restored. Check it before trying again.' });
+      setMessage({ tone: 'danger', text: copy.restoreFailed, body: '部分所选数据可能已经恢复，请先检查再重试。' });
     } finally {
       working.current = false;
     }
@@ -235,7 +235,7 @@ export default function BackupSettings() {
         ? { ...current, startResult } : current);
     } catch {
       if (focused.current && st.generation === restoreGeneration.current) {
-        setMessage({ tone: 'danger', text: "Couldn't start all downloads", body: 'Some may already have started. Check them before trying again.' });
+        setMessage({ tone: 'danger', text: "无法启动全部下载", body: '部分下载可能已经开始，请先检查再重试。' });
       }
     } finally {
       startInFlight.current = false;
@@ -335,7 +335,7 @@ export default function BackupSettings() {
               disabled={step.parts.length === 0 && !step.stats}
               onPress={() => onRestore(step)}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => { if (working.current || step.generation !== restoreGeneration.current) return; restoreGeneration.current++; forgetHistory(); setStep({ kind: 'idle' }); }} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => { if (working.current || step.generation !== restoreGeneration.current) return; restoreGeneration.current++; forgetHistory(); setStep({ kind: 'idle' }); }} />
           </ButtonPair>
         </>
       ) : null}
@@ -355,13 +355,13 @@ function Done({ st, starting, onStart, onClose }: { st: Extract<Step, { kind: 'd
   const lines: string[] = [];
   const incomplete = r.historyFailed || r.historySkipped > 0 || r.statsFailed || r.torrentsFailed > 0 ||
     r.downloadsFailed > 0 || r.downloadsExpired > 0 || st.failedParts.length > 0;
-  if (r.historyFailed) lines.push("Browsing history couldn't be fully restored. Some pages may already have been added.");
+  if (r.historyFailed) lines.push("浏览历史未能完全恢复，部分页面可能已经添加。");
   else if (st.parts.includes('history')) {
-    lines.push(`Browsing history: ${r.historyAdded} added.`);
-    if (r.historySkipped) lines.push(`${r.historySkipped} skipped because the visit dates were invalid or more than 90 days ago.`);
+    lines.push(`浏览历史：已添加 ${r.historyAdded} 条。`);
+    if (r.historySkipped) lines.push(`已跳过 ${r.historySkipped} 条，因为访问日期无效或已超过 90 天。`);
   }
-  if (r.statsFailed) lines.push("Stats couldn't be fully restored. Some data may already have been restored.");
-  for (const part of st.failedParts) lines.push(`${copy.parts[part]} couldn't be fully restored.`);
+  if (r.statsFailed) lines.push("统计未能完全恢复，部分数据可能已经恢复。");
+  for (const part of st.failedParts) lines.push(`${copy.parts[part]} 未能完全恢复。`);
   if (r.torrentsAdded + r.torrentsSkipped + r.torrentsFailed > 0) {
     lines.push(`Torrents: ${copy.added(r.torrentsAdded)}${r.torrentsSkipped ? `, ${copy.skipped(r.torrentsSkipped)}` : ''}${r.torrentsFailed ? `, ${copy.failed(r.torrentsFailed)}` : ''}.`);
   }
@@ -383,7 +383,7 @@ function Done({ st, starting, onStart, onClose }: { st: Extract<Step, { kind: 'd
   const linkFailures = retry?.addedDownloads.length ?? 0;
   return (
     <>
-      <Banner tone={incomplete ? 'warning' : 'success'} title={incomplete ? 'Restore incomplete' : copy.doneTitle} />
+      <Banner tone={incomplete ? 'warning' : 'success'} title={incomplete ? '恢复未完成' : copy.doneTitle} />
       {lines.map((l) => (
         <Text key={l} style={s.lead}>
           {l}
@@ -394,15 +394,15 @@ function Done({ st, starting, onStart, onClose }: { st: Extract<Step, { kind: 'd
       {st.startResult !== null ? <Caption>{copy.started(st.startResult.started)}</Caption> : null}
       {st.startResult && (st.startResult.torrentsNotStarted + st.startResult.torrentsMissing) > 0
         ? <Caption>{copy.restoredTorrentsNotStarted(st.startResult.torrentsNotStarted + st.startResult.torrentsMissing)}</Caption> : null}
-      {held > 0 ? <Caption>{`Waiting for space at Start all: ${held}.`}</Caption> : null}
-      {linkFailures > 0 ? <Caption>{`Downloads that couldn’t start: ${linkFailures}.`}</Caption> : null}
-      {st.startResult?.individualResume ? <Caption>Check restored downloads in Transfers. Resume them individually if needed.</Caption> : null}
-      {!!st.startResult?.downloadsMissing ? <Caption>{`Downloads no longer available: ${st.startResult.downloadsMissing}.`}</Caption> : null}
-      {!!st.startResult?.queuesMissing ? <Caption>{`Queues no longer available: ${st.startResult.queuesMissing}.`}</Caption> : null}
-      {retry && retry.addedQueueIds.length > 0 ? <Caption>{`Queues that couldn’t start: ${retry.addedQueueIds.length}.`}</Caption> : null}
+      {held > 0 ? <Caption>{`全部开始时等待空间：${held}。`}</Caption> : null}
+      {linkFailures > 0 ? <Caption>{`无法开始的下载：${linkFailures}。`}</Caption> : null}
+      {st.startResult?.individualResume ? <Caption>请在传输中检查已恢复的下载，必要时逐个继续。</Caption> : null}
+      {!!st.startResult?.downloadsMissing ? <Caption>{`已不可用的下载：${st.startResult.downloadsMissing}。`}</Caption> : null}
+      {!!st.startResult?.queuesMissing ? <Caption>{`已不可用的队列：${st.startResult.queuesMissing}。`}</Caption> : null}
+      {retry && retry.addedQueueIds.length > 0 ? <Caption>{`无法启动的队列：${retry.addedQueueIds.length}。`}</Caption> : null}
       {st.startResult === null && !addedAny && r.torrentsAdded > 0 ? <Caption>{copy.restoredTorrentsNotStarted(r.torrentsAdded)}</Caption> : null}
       <ButtonPair>
-        {addedAny ? <Button label={st.startResult ? 'Try again' : copy.startAll} fullWidth disabled={starting} onPress={onStart} /> : null}
+        {addedAny ? <Button label={st.startResult ? '重试' : copy.startAll} fullWidth disabled={starting} onPress={onStart} /> : null}
         <Button label={copy.done} variant="secondary" fullWidth onPress={onClose} />
       </ButtonPair>
     </>

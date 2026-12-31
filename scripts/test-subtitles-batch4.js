@@ -119,7 +119,7 @@ async function main() {
       () => ss.supersubtitles.download(c[0], ctx('https://feliratok.eu')),
     );
     check('download(): asks for the file by id with a Referer', dl.calls.length === 1 && dl.calls[0].url === `https://feliratok.eu/index.php?action=letolt&felirat=${c[0].id}` && /feliratok\.eu/.test(dl.calls[0].init.headers.Referer) && dl.result.kind === 'text');
-    const lim = await withFetch(() => ['slow down', { status: 429 }], () => rejects(ss.supersubtitles.download(c[0], ctx('https://feliratok.eu'))));
+    const lim = await withFetch(() => ['减速', { status: 429 }], () => rejects(ss.supersubtitles.download(c[0], ctx('https://feliratok.eu'))));
     check('429 is an http error with status 429 (the limit message)', lim.result && lim.result.kind === 'http' && lim.result.status === 429);
     const cf = await withFetch(() => ['<!doctype html><title>Just a moment...</title><script src="/cdn-cgi/challenge-platform/x"></script>', { status: 403, headers: { server: 'cloudflare', 'content-type': 'text/html' } }], () => rejects(ss.supersubtitles.search(q({}), ctx('https://feliratok.eu'))));
     check('a Cloudflare check is a challenge', cf.result && cf.result.kind === 'challenge');
@@ -204,7 +204,7 @@ async function main() {
     check('SUB (MicroDVD) rows are dropped', bg.some((r) => r.format === 'SUB') && c.every((x) => bg.find((r) => r.path === x.id).format !== 'SUB') && c.length === bg.filter((r) => r.format !== 'SUB' && r.title === 'Fight Club' && r.year === 1999).length, String(c.length));
     check('a file name close to the release is a release match, srt is known', c[0].id === '/subtitles/Fight_Club-55064/' && c[0].matchedBy === 'release' && c[0].format === 'srt', JSON.stringify(c[0]));
     const en = su.parseRows(su.decodePage(raw('subsunacs/movie_search_en.html')));
-    check('English page: the "English" label sets the language', en.length === 1 && en[0].language === 'en' && en[0].title === 'Zombie Fight Club');
+    check('English page: the "英语" label sets the language', en.length === 1 && en[0].language === 'en' && en[0].title === 'Zombie Fight Club');
     check('the other title is not "Fight Club"', su.toCandidates(en, q({ languages: ['en'] })).length === 0 && su.toCandidates(en, q({ title: 'Zombie Fight Club', year: 2014, languages: ['en'] })).length === 1);
     const tv = su.parseRows(su.decodePage(raw('subsunacs/series_search_bg.html')));
     check('series rows carry season and episode from "Show - 05x01"', tv.length === 2 && tv.every((r) => r.title === 'Breaking Bad' && r.season === 5 && r.episode === 1));

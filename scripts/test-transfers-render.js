@@ -100,7 +100,7 @@ async function main() {
   // Before: every tick was a new list (10 state updates) and the card's text changed every tick (10 card renders).
   const tickRows = (sec) => [
     { id: 'm', name: 'Magnet', state: 'INITIALIZING', resolvingSecs: 30 + sec, peersTotal: 0, downloadSpeedBytes: 0, error: null },
-    { id: 'p', name: 'Paused', state: 'PAUSED', pausedBy: 'user', downloadSpeedBytes: 0, error: null },
+    { id: 'p', name: '已暂停', state: 'PAUSED', pausedBy: 'user', downloadSpeedBytes: 0, error: null },
   ];
   let list = tickRows(0);
   let stateUpdates = 0;
@@ -139,7 +139,7 @@ async function main() {
   const t = (included, downloaded, finished = false) => ({ includedBytes: included, downloadedBytes: downloaded, finished });
   const short = lowSpaceWarning(1.1 * GB, [t(3.1 * GB, 0)], []);
   check('lowSpace: need over free shows the banner', !!short);
-  check('lowSpace: title', short && short.title === 'Not enough space for your downloads');
+  check('lowSpace: title', short && short.title === '下载空间不足');
   check('lowSpace: body names how much more and how much is free', short && short.body === 'Unfinished downloads need 2.0 GB more than the 1.1 GB free.', short && short.body);
   check('lowSpace: exactly the reserve left is fine', lowSpaceWarning(1 * GB + ADMISSION_RESERVE_BYTES, [t(1 * GB, 0)], []) === null);
   const under = lowSpaceWarning(1 * GB + ADMISSION_RESERVE_BYTES - 1, [t(1 * GB, 0)], []);

@@ -97,15 +97,15 @@ const section = read('components/tabs/TabsSection.tsx');
 check('layout reads the tab prefs', /useTabPrefs\(\)/.test(layout) && /visibleTabs\(/.test(layout));
 check('layout renders Tabs.Screen from the saved order', /prefs\.order\.map|order\.map/.test(layout));
 check('layout still asks the assistant setting', /useAssistantPrefs\(\)/.test(layout) && /assistant\.enabled/.test(layout));
-check('layout declares the browser tab with its animated globe', /tab\('browse', 'Browser', 'tab-browse'/.test(layout));
+check('layout declares the browser tab with its animated globe', /tab\('browse', '浏览器', 'tab-browse'/.test(layout));
 check('layout falls back to Transfers when the open tab is hidden', /go\('index'\)/.test(layout));
 check('layout draws non-glyph icons with PixelIcon', /PixelIcon/.test(layout) && /TAB_GLYPHS/.test(layout));
-check('browser menu has Close browser (stacked only), with the close icon', /pageMenuCopy\.closeBrowser/.test(read('app/browser.tsx')) && /inTab \? null/.test(read('app/browser.tsx')) && /closeBrowser: 'Close browser'/.test(read('constants/copy.ts')));
+check('browser menu has Close browser (stacked only), with the close icon', /pageMenuCopy\.closeBrowser/.test(read('app/browser.tsx')) && /inTab \? null/.test(read('app/browser.tsx')) && /closeBrowser: '关闭浏览器'/.test(read('constants/copy.ts')));
 check('browse tab route reuses the browser screen', /from '\.\.\/browser'/.test(read('app/(tabs)/browse.tsx')));
 check('interface screen shows the Tabs section', /TabsSection/.test(iface));
 // 0.15: arrow buttons became hold-and-drag; Move up / Move down stay as accessibility actions on the grip.
 check('section reorders by drag and keeps Move up / Move down for TalkBack', /GestureDetector/.test(section) && /Move up/.test(section) && /Move down/.test(section) && /accessibilityActions/.test(section));
-check('section captions locked tabs "Always shown"', /alwaysShown/.test(section) && /Always shown/.test(read('constants/copy.ts')));
+check('section captions locked tabs "始终显示"', /alwaysShown/.test(section) && /Always shown/.test(read('constants/copy.ts')));
 check('section hides the Assistant row when the assistant is off', /assistant\.enabled/.test(section));
 check('section uses a 44px target', /touch\./.test(section) || /44/.test(section));
 // The bar's height: one source, read live by the bar, its tabs and the notice that floats above it.
@@ -117,11 +117,11 @@ check('each tab gets the saved choice for its name', /showName=\{prefs\.showName
 check('the notice sits above the bar at its real height', /useTabBarHeight\(\)/.test(notice) && /screen === '\(tabs\)' \? barHeight/.test(notice) && !/\b(56|64|48)\b/.test(notice));
 check('names off removes only the visible label; the spoken name stays', /\{showName \? \(\s*<View style=\{styles\.labelWrap\}/.test(layout) && /tabBarAccessibilityLabel: title/.test(layout) && /aria-label=\{a11yLabel\}/.test(layout));
 check('button passes the title and update state into its spoken label', /tabSpokenName\(title, rest\['aria-label'\], badgeText \? badge : undefined, dot\)/.test(layout));
-for (const provided of [undefined, '', '  ', 'Updates']) {
+for (const provided of [undefined, '', '  ', '更新']) {
   const name = provided?.trim() || 'Feeds';
   check('tab always has a name ' + JSON.stringify(provided), t.tabSpokenName?.('Feeds', provided) === name);
   check('tab count keeps its name ' + JSON.stringify(provided), t.tabSpokenName?.('Feeds', provided, 103, true) === name + ', 103 new');
-  check('tab dot keeps its name ' + JSON.stringify(provided), t.tabSpokenName?.('Feeds', provided, undefined, true) === name + ', new reply');
+  check('tab dot keeps its name ' + JSON.stringify(provided), t.tabSpokenName?.('Feeds', provided, undefined, true) === name + '，有新回复');
 }
 check('holding a tab without a visible name shows it', /if \(!showName && Platform\.OS === 'android'\) ToastAndroid\.show\(title/.test(layout));
 check('section has the Show tab names switch', /title=\{tabsCopy\.showNames\.title\}/.test(section) && /value=\{prefs\.showNames\}/.test(section));

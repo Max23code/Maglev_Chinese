@@ -22,16 +22,16 @@ async function main() {
   const none = {};
 
   const rows = [
-    ['MEMBER_ACCESS_DENIED', none, { message: "Couldn't open that file.", primary: 'retry' }],
-    ['DISK_FULL', none, { message: 'Storage full.', primary: 'freeSpace', secondary: 'move' }],
-    ['PERMISSION', none, { message: "Maglev can't write to this folder.", primary: 'pickFolder' }],
-    ['FILES_MISSING', none, { message: 'Some files are missing.', primary: 'filesMissing' }],
-    ['storage_unavailable', { pausedBy: 'storage_unavailable' }, { message: "The SD card isn't there.", primary: 'none', secondary: 'move' }],
-    ['storage_full', { pausedBy: 'storage_full' }, { message: 'Storage full.', primary: 'freeSpace', secondary: 'move' }],
-    ['NETWORK', none, { message: "Can't reach anyone right now.", primary: 'retry' }],
-    ['TRACKER', none, { message: "Can't reach anyone right now.", primary: 'retry' }],
-    ['INTERNAL', none, { message: 'Something went wrong.', primary: 'retry', secondary: 'recheck' }],
-    ['SOMETHING_NEW', none, { message: 'Something went wrong.', primary: 'retry', secondary: 'recheck' }],
+    ['MEMBER_ACCESS_DENIED', none, { message: "无法打开该文件。", primary: 'retry' }],
+    ['DISK_FULL', none, { message: '存储空间已满。', primary: 'freeSpace', secondary: 'move' }],
+    ['PERMISSION', none, { message: "Maglev 无法写入此文件夹。", primary: 'pickFolder' }],
+    ['FILES_MISSING', none, { message: '部分文件缺失。', primary: 'filesMissing' }],
+    ['storage_unavailable', { pausedBy: 'storage_unavailable' }, { message: "SD 卡不在。", primary: 'none', secondary: 'move' }],
+    ['storage_full', { pausedBy: 'storage_full' }, { message: '存储空间已满。', primary: 'freeSpace', secondary: 'move' }],
+    ['NETWORK', none, { message: "目前无法连接到任何节点。", primary: 'retry' }],
+    ['TRACKER', none, { message: "目前无法连接到任何节点。", primary: 'retry' }],
+    ['INTERNAL', none, { message: '出了点问题。', primary: 'retry', secondary: 'recheck' }],
+    ['SOMETHING_NEW', none, { message: '出了点问题。', primary: 'retry', secondary: 'recheck' }],
   ];
 
   for (const [code, ctx, expected] of rows) {
@@ -43,22 +43,22 @@ async function main() {
 
   // Debrid: every code in the design's error table has a message and a way out, and an unknown code reads as DEBRID_UNKNOWN.
   const debrid = [
-    ['DEBRID_SIGN_IN', { message: 'TorBox signed you out', primary: 'signIn', secondary: 'maglev' }],
-    ['DEBRID_CONFIRM', { message: 'TorBox wants to confirm this sign-in', primary: 'retry', secondary: 'maglev' }],
-    ['DEBRID_ACCOUNT_CLOSED', { message: 'TorBox has closed this account', primary: 'disconnect', secondary: 'maglev' }],
-    ['DEBRID_PLAN', { message: "Your TorBox plan doesn't allow this", primary: 'maglev', secondary: 'remove' }],
-    ['DEBRID_PLAN_NO_APPS', { message: "Your TorBox plan can't be used from apps", primary: 'maglev', secondary: 'remove' }],
-    ['DEBRID_TOO_LARGE', { message: 'Too big for your TorBox plan', primary: 'maglev', secondary: 'remove' }],
-    ['DEBRID_LIMIT', { message: 'Your TorBox account is full', primary: 'retry', secondary: 'maglev' }],
-    ['DEBRID_QUOTA', { message: "You've used today's TorBox download allowance", primary: 'retry', secondary: 'maglev' }],
-    ['DEBRID_UNAVAILABLE', { message: "TorBox isn't answering", primary: 'maglev' }],
-    ['DEBRID_FAILED', { message: "TorBox couldn't fetch this torrent", primary: 'maglev', secondary: 'remove' }],
-    ['DEBRID_REFUSED', { message: 'TorBox refused this torrent', primary: 'maglev', secondary: 'remove' }],
-    ['DEBRID_NETWORK_REFUSED', { message: "TorBox doesn't allow this network", primary: 'retry', secondary: 'maglev' }],
-    ['DEBRID_GONE', { message: 'This torrent is no longer on TorBox', primary: 'resend', secondary: 'maglev' }],
-    ['DEBRID_OTHER_ACCOUNT', { message: 'This was sent with another TorBox account', primary: 'resend', secondary: 'remove' }],
-    ['DEBRID_ACCOUNT_UNKNOWN', { message: "Maglev can't tell which TorBox account this was sent with", primary: 'resend', secondary: 'remove' }],
-    ['DEBRID_UNKNOWN', { message: 'TorBox had a problem', primary: 'retry', secondary: 'maglev' }],
+    ['DEBRID_SIGN_IN', { message: 'TorBox 已让你退出登录', primary: 'signIn', secondary: 'maglev' }],
+    ['DEBRID_CONFIRM', { message: 'TorBox 希望确认此次登录', primary: 'retry', secondary: 'maglev' }],
+    ['DEBRID_ACCOUNT_CLOSED', { message: 'TorBox 已关闭此账号', primary: 'disconnect', secondary: 'maglev' }],
+    ['DEBRID_PLAN', { message: '你的 TorBox 套餐不支持此操作', primary: 'maglev', secondary: 'remove' }],
+    ['DEBRID_PLAN_NO_APPS', { message: '你的 TorBox 套餐无法在应用中使用', primary: 'maglev', secondary: 'remove' }],
+    ['DEBRID_TOO_LARGE', { message: '超出你的 TorBox 套餐上限', primary: 'maglev', secondary: 'remove' }],
+    ['DEBRID_LIMIT', { message: '你的 TorBox 账号已满', primary: 'retry', secondary: 'maglev' }],
+    ['DEBRID_QUOTA', { message: '今天的 TorBox 下载额度已用完', primary: 'retry', secondary: 'maglev' }],
+    ['DEBRID_UNAVAILABLE', { message: 'TorBox 无响应', primary: 'maglev' }],
+    ['DEBRID_FAILED', { message: 'TorBox 无法获取此种子', primary: 'maglev', secondary: 'remove' }],
+    ['DEBRID_REFUSED', { message: 'TorBox 拒绝了这个种子', primary: 'maglev', secondary: 'remove' }],
+    ['DEBRID_NETWORK_REFUSED', { message: 'TorBox 不允许此网络', primary: 'retry', secondary: 'maglev' }],
+    ['DEBRID_GONE', { message: '此种子已不在 TorBox 上', primary: 'resend', secondary: 'maglev' }],
+    ['DEBRID_OTHER_ACCOUNT', { message: '此项是用另一个 TorBox 账号发送的', primary: 'resend', secondary: 'remove' }],
+    ['DEBRID_ACCOUNT_UNKNOWN', { message: 'Maglev 无法判断此项是用哪个 TorBox 账号发送的', primary: 'resend', secondary: 'remove' }],
+    ['DEBRID_UNKNOWN', { message: 'TorBox 出了问题', primary: 'retry', secondary: 'maglev' }],
   ];
   for (const [code, expected] of debrid) {
     const got = debridActionsFor(code, 'torbox');

@@ -54,26 +54,26 @@ export function DeleteSheet({ visible, count, bytes, onClose, onConfirm, about, 
   const size = bytes > 0 ? formatBytes(bytes) : null;
   const confirming = step === 'confirm' && !noFiles && !keepOnly;
 
-  const title = confirming ? `Delete ${noun} and files?` : `Remove ${noun}?`;
-  const first = about ?? (noFiles ? 'Nothing was downloaded, so there are no files to delete.' : 'Downloaded files can stay on your device or be deleted too.');
+  const title = confirming ? `删除${noun}和文件？` : `Remove ${noun}?`;
+  const first = about ?? (noFiles ? '未下载任何内容，因此没有文件可删除。' : '下载的文件可以保留在设备上，也可以一并删除。');
   const subtitle = confirming
     ? `${size ? `This permanently deletes up to ${size} from your device.` : 'This permanently deletes the downloaded files.'} ${storageCopy.someMayStay}`
     : note ? `${first} ${note}` : first;
 
   // Three different labels for the red button, so the second step never reads like the first.
   const main = keepOnly || noFiles
-    ? { label: keepOnly ? 'Keep files' : 'Remove', act: () => onConfirm(false) }
+    ? { label: keepOnly ? '保留文件' : 'Remove', act: () => onConfirm(false) }
     : confirming
-      ? { label: size ? `Delete ${size}` : 'Delete for good', act: () => onConfirm(true) }
-      : { label: 'Delete files', act: () => { haptic('warn'); setStep('confirm'); } };
+      ? { label: size ? `Delete ${size}` : '永久删除', act: () => onConfirm(true) }
+      : { label: '删除文件', act: () => { haptic('warn'); setStep('confirm'); } };
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title} subtitle={keepOnly ? undefined : subtitle}>
       {error ? <Banner tone="danger" title={banners.detail.deleteFailed.title} body={error} /> : null}
       <View style={styles.stack}>
-        {storageGone && !noFiles && !keepOnly ? <Text style={styles.hint}>The SD card isn't there.</Text> : null}
+        {storageGone && !noFiles && !keepOnly ? <Text style={styles.hint}>SD 卡不在。</Text> : null}
         {noFiles || keepOnly || confirming ? null : (
-          <Button label="Keep files" variant="secondary" fullWidth loading={busy} onPress={whileOpen(() => onConfirm(false))} />
+          <Button label="保留文件" variant="secondary" fullWidth loading={busy} onPress={whileOpen(() => onConfirm(false))} />
         )}
         <ButtonPair>
           <Button
@@ -85,7 +85,7 @@ export function DeleteSheet({ visible, count, bytes, onClose, onConfirm, about, 
             disabled={busy || (storageGone && !noFiles && !keepOnly)}
             onPress={whileOpen(main.act)}
           />
-          <Button label="Cancel" variant="secondary" fullWidth disabled={busy} onPress={whileOpen(onClose)} />
+          <Button label="取消" variant="secondary" fullWidth disabled={busy} onPress={whileOpen(onClose)} />
         </ButtonPair>
       </View>
     </Sheet>

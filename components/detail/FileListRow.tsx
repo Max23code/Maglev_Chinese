@@ -46,8 +46,8 @@ function FileListRowBase({ file, label = file.path, selecting, selected, hasActi
   const pct = Math.floor(frac * 100);
   const size = formatBytes(file.length);
   const iconColor = skipped ? colors.textFaint : done ? colors.success : paused ? colors.paused : colors.download;
-  const tapHint = done && !skipped && !missing ? 'Show file options' : 'Change priority';
-  const priorityWord = file.priority === 'first' ? 'download first' : skipped ? 'skipped' : 'normal priority';
+  const tapHint = done && !skipped && !missing ? '显示文件选项' : '更改优先级';
+  const priorityWord = file.priority === 'first' ? '优先下载' : skipped ? 'skipped' : '普通优先级';
 
   return (
     <PressableScale
@@ -55,8 +55,8 @@ function FileListRowBase({ file, label = file.path, selecting, selected, hasActi
       onLongPress={() => onLongPress(file)}
       accessibilityRole={selecting ? 'checkbox' : 'button'}
       accessibilityLabel={`${label}, ${formatBytes(file.length)}, ${skipped ? 'skipped' : missing ? 'missing' : `${pct} percent`}, ${priorityWord}`}
-      accessibilityHint={selecting ? undefined : `${tapHint}. Use the Select file action to start selecting.`}
-      accessibilityActions={selecting ? undefined : [{ name: 'selectFile', label: 'Select file' }]}
+      accessibilityHint={selecting ? undefined : `${tapHint}。使用「选择文件」操作开始选择。`}
+      accessibilityActions={selecting ? undefined : [{ name: 'selectFile', label: '选择文件' }]}
       onAccessibilityAction={selecting ? undefined : (event) => {
         if (event.nativeEvent.actionName === 'selectFile') onLongPress(file);
       }}
@@ -80,7 +80,7 @@ function FileListRowBase({ file, label = file.path, selecting, selected, hasActi
             {file.priority === 'first' ? (
               <View style={styles.chipFirst}>
                 <PixelIcon name="priority-first" size={16} color={colors.firstFg} />
-                <Text style={styles.chipFirstText}>First</Text>
+                <Text style={styles.chipFirstText}>优先</Text>
               </View>
             ) : null}
             <Text style={styles.meta} numberOfLines={largeText ? undefined : 1}>
@@ -90,13 +90,13 @@ function FileListRowBase({ file, label = file.path, selecting, selected, hasActi
                 `Missing · ${size}`
               ) : done ? (
                 <>
-                  <Text style={styles.metaDone}>Done</Text>
+                  <Text style={styles.metaDone}>完成</Text>
                   {` · ${size}`}
                 </>
               ) : paused ? (
                 <>
                   {`${pct}% · `}
-                  <Text style={styles.metaPaused}>Paused</Text>
+                  <Text style={styles.metaPaused}>已暂停</Text>
                   {` · ${size}`}
                 </>
               ) : (
@@ -109,7 +109,7 @@ function FileListRowBase({ file, label = file.path, selecting, selected, hasActi
           <PressableScale
             onPress={() => onOpenActions(file)}
             accessibilityRole="button"
-            accessibilityLabel={`File options for ${label}`}
+            accessibilityLabel={`${label} 的文件选项`}
             style={styles.kebab}
           >
             <PixelIcon name="more" size={20} color={colors.textMuted} />

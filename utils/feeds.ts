@@ -155,14 +155,14 @@ export function relativeTime(ts: number | null, now: number = Date.now()): strin
   const s = Math.max(0, Math.round((now - ts) / 1000));
   if (s < 60) return 'just now';
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return `${m} 分钟前`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} h ago`;
+  if (h < 24) return `${h} 小时前`;
   const d = Math.floor(h / 24);
-  if (d < 30) return `${d} d ago`;
+  if (d < 30) return `${d} 天前`;
   const mo = Math.floor(d / 30);
-  if (mo < 12) return `${mo} mo ago`;
-  return `${Math.floor(mo / 12)} y ago`;
+  if (mo < 12) return `${mo} 个月前`;
+  return `${Math.floor(mo / 12)} 年前`;
 }
 
 function decode(s: string): string {
@@ -227,7 +227,7 @@ export interface ParsedFeed {
 
 /** Lightweight RSS 2.0 / Atom parser. Throws when the text is not a feed. */
 export function parseFeed(xml: string): ParsedFeed {
-  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('This address is not an RSS or Atom feed.');
+  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('此地址不是 RSS 或 Atom 订阅源。');
   const blocks = xml.split(/<item[\s>]|<entry[\s>]/i).slice(1);
   const head = xml.split(/<item[\s>]|<entry[\s>]/i)[0];
   const feedTitle = tagText(head, 'title') ?? '';
@@ -269,15 +269,15 @@ export async function fetchFeed(url: string, opts: { allowOwnStart?: boolean } =
   try {
     // No cookies, as the background feed check sends none: a feed that needs them would fail there anyway.
     const res = await guardedFetch(url, { signal: controller.signal, credentials: 'omit', allowOwnStart: opts.allowOwnStart === true });
-    if (!res.ok) throw new Error(`The feed server answered ${res.status}.`);
+    if (!res.ok) throw new Error(`订阅源服务器返回了 ${res.status}。`);
     const bytes = await readCapped(res, MAX_FEED_BYTES);
-    if (!bytes) throw new Error('The feed is too large to read.');
+    if (!bytes) throw new Error('订阅源过大，无法读取。');
     return parseFeed(new TextDecoder().decode(bytes));
   } catch (e) {
-    if (controller.signal.aborted) throw new Error('The feed took too long to respond.');
+    if (controller.signal.aborted) throw new Error('订阅源响应超时。');
     if (e instanceof LinkRefused) throw new Error(e.message);
     if (e instanceof Error && /answered|not an RSS|too large/.test(e.message)) throw e;
-    throw new Error('Could not reach the feed. Check your connection.');
+    throw new Error('无法访问订阅源。请检查网络连接。');
   } finally {
     clearTimeout(timer);
   }

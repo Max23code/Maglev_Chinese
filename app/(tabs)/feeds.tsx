@@ -104,7 +104,7 @@ export default function FeedsScreen() {
     } catch (e) {
       setStates((p) => ({
         ...p,
-        [feed.id]: { status: 'error', items: p[feed.id]?.items ?? [], error: e instanceof Error ? e.message : 'Could not load this feed.' },
+        [feed.id]: { status: 'error', items: p[feed.id]?.items ?? [], error: e instanceof Error ? e.message : '无法加载此订阅源。' },
       }));
     }
   }, [updateSeen]);
@@ -159,7 +159,7 @@ export default function FeedsScreen() {
     async (rawUrl: string): Promise<string | null> => {
       const url = normalizeFeedUrl(rawUrl);
       if (!url) return 'Enter a web address that starts with http:// or https://.';
-      if (feeds.some((f) => f.url === url)) return 'You already follow this feed.';
+      if (feeds.some((f) => f.url === url)) return '你已经订阅了这个订阅源。';
       try {
         const parsed = await fetchFeed(url, { allowOwnStart: true });
         const feed: Feed = {
@@ -180,7 +180,7 @@ export default function FeedsScreen() {
         setSheetOpen(false);
         return null;
       } catch (e) {
-        return e instanceof Error ? e.message : 'Could not load this feed.';
+        return e instanceof Error ? e.message : '无法加载此订阅源。';
       }
     },
     [feeds, updateSeen],
@@ -266,7 +266,7 @@ export default function FeedsScreen() {
         await startTorrent(item.source);
         setSessionAdded((p) => new Set(p).add(key));
         markSeen([item]);
-        showNotice({ message: [notices.browser.addedToTransfers, note].filter(Boolean).join(' '), added: true, brief: !note, actionLabel: 'View', onAction: () => router.push('/' as never) });
+        showNotice({ message: [notices.browser.addedToTransfers, note].filter(Boolean).join(' '), added: true, brief: !note, actionLabel: '查看', onAction: () => router.push('/' as never) });
       } catch (e) {
         let tapped = false;
         const { duplicate, notice: n } = addErrorNotice(e, () => {
@@ -309,11 +309,11 @@ export default function FeedsScreen() {
   const sheet = (
     <>
       <NewFeedSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} onSubmit={addFeed} />
-      <Sheet visible={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name ?? 'feed'}?`} subtitle="Torrents you already added stay in your list.">
+      <Sheet visible={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name ?? 'feed'}?`} subtitle="已添加的种子仍保留在列表中。">
         <View style={styles.stack}>
           <ButtonPair>
-            <Button label="Remove feed" variant="dangerFilled" fullWidth onPress={() => removing && removeFeed(removing)} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setRemoving(null)} />
+            <Button label="移除订阅源" variant="dangerFilled" fullWidth onPress={() => removing && removeFeed(removing)} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => setRemoving(null)} />
           </ButtonPair>
         </View>
       </Sheet>
@@ -336,8 +336,8 @@ export default function FeedsScreen() {
           icon="feeds"
           title={empty.feeds.none.title}
           body={empty.feeds.none.body}
-          primary={{ label: 'New feed', icon: 'plus', onPress: () => setSheetOpen(true) }}
-          secondary={{ label: 'Auto-download rules', onPress: () => router.push('/settings/feeds' as never) }}
+          primary={{ label: '新建订阅源', icon: 'plus', onPress: () => setSheetOpen(true) }}
+          secondary={{ label: '自动下载规则', onPress: () => router.push('/settings/feeds' as never) }}
         />
         {sheet}
       </Screen>
@@ -369,20 +369,20 @@ export default function FeedsScreen() {
         <Text style={styles.subText} accessibilityLiveRegion="polite">
           {`${feeds.length} ${feeds.length === 1 ? 'feed' : 'feeds'} · ${newCount} new`}
         </Text>
-        <Button label="New feed" icon="plus" onPress={() => setSheetOpen(true)} />
+        <Button label="新建订阅源" icon="plus" onPress={() => setSheetOpen(true)} />
       </View>
       <View style={styles.autoRow}>
         {newCount > 0 ? (
           <Button
-            label="Mark all seen"
+            label="全部标为已读"
             variant="ghost"
             onPress={() => markSeen(feeds.flatMap((f) => (states[f.id]?.items ?? []).map((i) => ({ feedId: f.id, id: i.id }))))}
           />
         ) : null}
-        <Button label="Auto-download rules" icon="rule" variant="ghost" onPress={() => router.push('/settings/feeds' as never)} />
+        <Button label="自动下载规则" icon="rule" variant="ghost" onPress={() => router.push('/settings/feeds' as never)} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Feed">
-        <Chip label="All" role="radio" selected={selected === ALL} onPress={() => setSelected(ALL)} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="订阅源">
+        <Chip label="全部" role="radio" selected={selected === ALL} onPress={() => setSelected(ALL)} />
         {feeds.map((f) => (
           <Chip key={f.id} label={f.name} role="radio" selected={selected === f.id} onPress={() => setSelected(f.id)} />
         ))}
@@ -392,7 +392,7 @@ export default function FeedsScreen() {
           <Text style={styles.feedHost} numberOfLines={1}>
             {hostOf(selectedFeed.url)}
           </Text>
-          <Button label="Remove feed" variant="danger" onPress={() => setRemoving(selectedFeed)} />
+          <Button label="移除订阅源" variant="danger" onPress={() => setRemoving(selectedFeed)} />
         </View>
       ) : null}
       <RefreshTrain onRefresh={onRefresh}>

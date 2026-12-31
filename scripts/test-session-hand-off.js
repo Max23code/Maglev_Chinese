@@ -174,7 +174,7 @@ async function main() {
   await r.load('page-1');
   check('and not at every change of its title', r.asked.length === 2);
 
-  console.log('Try the download again');
+  console.log('再次尝试下载');
   r = rig(H);
   await r.load('page-1');
   await r.answer(REFUSED);
@@ -359,15 +359,15 @@ async function main() {
   const kinds = (x) => copy.downloadActions(x).map((a) => a.kind);
   const word = (x) => [copy.downloadStatus(x).lead, copy.linkProblem(x).title, copy.linkProblem(x).body, copy.downloadActions(x)[0].label];
   const GOES_ON = 'The download then goes on by itself.';
-  check('a check', eq(word(d()), ['Waiting for you', "This site wants to check that you're a person", `Open the page and do the check. ${GOES_ON}`, 'Open page']), JSON.stringify(word(d())));
-  check('a sign-in', eq(word(err('AUTH_REQUIRED')), ['Needs sign-in', 'You need to be signed in', `Sign in on the site. ${GOES_ON}`, 'Sign in']), JSON.stringify(word(err('AUTH_REQUIRED'))));
-  check('a refusal', eq(word(err('LINK_REFUSED')), ['Site refused', 'Site refused', 'The site refused this link.', 'Open page']), JSON.stringify(word(err('LINK_REFUSED'))));
-  check('a page in place of the file', eq(word(err('PAGE_INSTEAD')), ['Site refused', 'Site refused', 'The site sent a web page instead of the file.', 'Open page']), JSON.stringify(word(err('PAGE_INSTEAD'))));
+  check('a check', eq(word(d()), ['等待你处理', "此站点要确认你是真人", `Open the page and do the check. ${GOES_ON}`, '打开页面']), JSON.stringify(word(d())));
+  check('a sign-in', eq(word(err('AUTH_REQUIRED')), ['需要登录', '你需要先登录', `Sign in on the site. ${GOES_ON}`, '登录']), JSON.stringify(word(err('AUTH_REQUIRED'))));
+  check('a refusal', eq(word(err('LINK_REFUSED')), ['站点拒绝', '站点拒绝', '网站拒绝了此链接。', '打开页面']), JSON.stringify(word(err('LINK_REFUSED'))));
+  check('a page in place of the file', eq(word(err('PAGE_INSTEAD')), ['站点拒绝', '站点拒绝', '站点发送的是网页，不是文件。', '打开页面']), JSON.stringify(word(err('PAGE_INSTEAD'))));
   check('Paste new link stays, after it', eq(kinds(d()), ['openSite', 'newLink']), kinds(d()).join());
   check('the page block says it, so no second line does', copy.downloadCaption(d()) === null && copy.downloadCaption(err('AUTH_REQUIRED')) === null && copy.downloadCaption(err('LINK_REFUSED')) === null);
 
   console.log('words once the tries are used up');
-  const NO = 'The site still says no. Paste a new link, or find the file on its page again.';
+  const NO = '站点仍然拒绝。请粘贴新链接，或在它的页面上重新查找文件。';
   for (const code of ['SITE_CHECK', 'AUTH_REQUIRED', 'LINK_REFUSED', 'PAGE_INSTEAD']) {
     const x = err(code, { sessionWait: 'over' });
     check(`${code}: still no, and only a new link`, copy.linkProblem(x).body === NO && eq(kinds(x), ['newLink']) && copy.downloadCaption(x) === null && /Paste new link$/.test(copy.downloadStatus(x).lead), JSON.stringify([word(x), kinds(x)]));
@@ -376,15 +376,15 @@ async function main() {
   console.log('no session to try: as before');
   for (const w of [null, undefined]) {
     const x = (code) => err(code, { sessionWait: w });
-    check(`refused (${w})`, eq(word(x('LINK_REFUSED')), ['Site refused · Paste new link', 'Site refused', 'The site refused this link. Open its page again, then retry.', 'Paste new link']));
-    check(`sign-in (${w})`, copy.downloadStatus(x('AUTH_REQUIRED')).lead === 'Needs sign-in · Paste new link' && copy.linkProblem(x('AUTH_REQUIRED')).title === 'Needs sign-in');
-    check(`a check and a page never offer Open page (${w})`, eq(kinds(x('SITE_CHECK')), ['newLink']) && eq(kinds(x('PAGE_INSTEAD')), ['newLink']) && copy.downloadStatus(x('SITE_CHECK')).lead === 'Site refused · Paste new link' && copy.downloadStatus(x('PAGE_INSTEAD')).lead === 'Site refused · Paste new link');
+    check(`refused (${w})`, eq(word(x('LINK_REFUSED')), ['站点拒绝 · 粘贴新链接', '站点拒绝', '网站拒绝了该链接。请重新打开其页面，然后重试。', '粘贴新链接']));
+    check(`sign-in (${w})`, copy.downloadStatus(x('AUTH_REQUIRED')).lead === '需要登录 · 粘贴新链接' && copy.linkProblem(x('AUTH_REQUIRED')).title === '需要登录');
+    check(`a check and a page never offer Open page (${w})`, eq(kinds(x('SITE_CHECK')), ['newLink']) && eq(kinds(x('PAGE_INSTEAD')), ['newLink']) && copy.downloadStatus(x('SITE_CHECK')).lead === '站点拒绝 · 粘贴新链接' && copy.downloadStatus(x('PAGE_INSTEAD')).lead === '站点拒绝 · 粘贴新链接');
     check(`and never show the engine's words (${w})`, !/raw/.test(JSON.stringify([word(x('SITE_CHECK')), word(x('PAGE_INSTEAD'))])));
   }
   check('a debrid file never offers it', !kinds(d({ debridJobId: 'j' })).includes('openSite') && H.sessionOpen(d({ debridJobId: 'j' })) === false);
 
   console.log('before Start');
-  const DO = "This site wants to check that you're a person. Do the check on the page, then tap the file again.";
+  const DO = "此站点要确认你是真人。请在页面上完成验证，然后再次点按文件。";
   check('the browser sheets', copy.probeErrorView('SITE_CHECK', 'raw', 403, 'file').body === DO && copy.probeErrorView('SITE_CHECK', 'raw', 403, 'sheet').body === DO);
   const add = copy.probeErrorView('SITE_CHECK', 'raw', 403, 'add', 'https://x.test/a.zip');
   check('Add a link offers Open page', add.primary === 'openPage' && /check that you're a person/.test(add.body) && !/raw/.test(add.body));
@@ -449,7 +449,7 @@ async function main() {
   check('with the session the tab has now: the cookies of the page it shows too', /also: \[page\?\.url\]/.test(hook));
   const strip = read('components/browser/SessionBar.tsx');
   check('with private browsing on, the strip says the tab is a normal one whatever it was opened for', /privateOn && page\.phase === 'waiting' \?[^:]*signInCopy\.tabNotPrivate/.test(strip));
-  check('the strip has the button while the download waits and after the last no, and only then', sessionCopy.tryAgain === 'Try the download again' && /const waits = page\.phase === 'waiting' \|\| page\.phase === 'over';/.test(strip) && /\{waits \? \(\s*<Button\s+label=\{sessionCopy\.tryAgain\}\s+icon="retry"\s+variant="secondary"\s+fullWidth\s+\/\/[^\n]*\n\s+disabled=\{page\.tap === 'asking'\}/.test(strip));
+  check('the strip has the button while the download waits and after the last no, and only then', sessionCopy.tryAgain === '再次尝试下载' && /const waits = page\.phase === 'waiting' \|\| page\.phase === 'over';/.test(strip) && /\{waits \? \(\s*<Button\s+label=\{sessionCopy\.tryAgain\}\s+icon="retry"\s+variant="secondary"\s+fullWidth\s+\/\/[^\n]*\n\s+disabled=\{page\.tap === 'asking'\}/.test(strip));
   check('its words are true in every case: no line beside the button, and a page opened to find the file never says to sign in', !('stuck' in sessionCopy) && /p\.why === 'find'\) return sessionCopy\.stripOver/.test(strip));
   check('too soon: it says how long, in words', sessionCopy.stripWait(1) === "The site can't answer yet. Try again in 1 second." && sessionCopy.stripWait(24).endsWith('in 24 seconds.') && sessionCopy.stripWait(91).endsWith('in 2 minutes.') && sessionCopy.stripWait(600).endsWith('in 10 minutes.') && /sessionCopy\.stripWait\(/.test(strip));
   check('and after the last no what still helps there', /'over'\) return sessionCopy\.stripOver/.test(strip) && /Tap the file/.test(sessionCopy.stripOver) && !/open the page/i.test(sessionCopy.stripOver));
@@ -474,7 +474,7 @@ async function main() {
     check(`${f} marks a private tab's download`, /privateTab: true/.test(src));
     // Tapped before the answer, they would start a second download of what the first one just got.
     const greyed = (re) => re.test(src);
-    check(`${f}: Start and Add to queue are grey while the link is on its way`, greyed(/label=\{queueCopy\.addToQueue\}[\s\S]{0,200}?\sdisabled=\{[^}]*\|\| relinking\b/) && greyed(/label="Start"[\s\S]{0,120}?\sdisabled=\{[^}]*\|\| relinking\b/));
+    check(`${f}: Start and Add to queue are grey while the link is on its way`, greyed(/label=\{queueCopy\.addToQueue\}[\s\S]{0,200}?\sdisabled=\{[^}]*\|\| relinking\b/) && greyed(/label="开始"[\s\S]{0,120}?\sdisabled=\{[^}]*\|\| relinking\b/));
     check(`${f} gives a waiting download the found link`, /relinkOutcome\(/.test(src) && /RELINK\.useForThis/.test(src));
   }
   check('another stream that takes over the open sheet starts with its buttons usable', /const mine = \+\+token\.current;[\s\S]{0,200}?setRelinking\(false\);/.test(read('components/browser/StreamSheet.tsx')));

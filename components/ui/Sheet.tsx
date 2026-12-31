@@ -499,7 +499,7 @@ function SheetContent({
               style={StyleSheet.absoluteFill}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel="关闭"
             />
           </Animated.View>
           <Animated.View

@@ -54,9 +54,9 @@ export const REMOVE_FILES_INITIAL: RemoveFilesState = { kind: 'idle', target: nu
 
 const IDLE: RemoveFilesState = REMOVE_FILES_INITIAL;
 
-export const NOTHING_TO_REMOVE = "Nothing to remove. Those files aren't on your phone.";
+export const NOTHING_TO_REMOVE = "没有可移除的内容。这些文件不在你的手机上。";
 
-export const STALE_FILE_SELECTION = 'These files changed. Choose them again.';
+export const STALE_FILE_SELECTION = '这些文件已变化，请重新选择。';
 
 export interface RemovableFile extends FileRemovalEntry {
   progressBytes: number;
@@ -110,15 +110,15 @@ export function captureFileSelection(
 export function removeErrorCopy(code: string, message: string): string {
   switch (code) {
     case 'INVALID_STATE':
-      return 'Wait until the move or check finishes.';
+      return '请等待移动或检查完成。';
     case 'IO_ERROR':
-      return "Couldn't delete the files. Check the folder still exists.";
+      return "无法删除这些文件。请检查文件夹是否仍存在。";
     case 'STALE_TRANSFER':
       return STALE_FILE_SELECTION;
     case 'NOT_FOUND':
-      return 'This torrent is gone.';
+      return '此种子已不存在。';
     default:
-      return message || "Couldn't remove those files.";
+      return message || "无法移除这些文件。";
   }
 }
 

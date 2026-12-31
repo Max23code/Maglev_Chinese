@@ -22,9 +22,9 @@ export interface ModelEntry {
 }
 
 /** The router that picks any free model. Always the first option. */
-export const AUTO_MODEL: ModelEntry & { name: 'Auto (any free model)' } = {
+export const AUTO_MODEL: ModelEntry & { name: '自动（任意免费模型）' } = {
   id: 'openrouter/free',
-  name: 'Auto (any free model)',
+  name: '自动（任意免费模型）',
   contextLength: null,
 };
 
@@ -94,7 +94,7 @@ export function paidToolModels(all: Parsed[]): ModelEntry[] {
 export function contextLabel(tokens: number | null | undefined): string {
   if (!tokens || tokens <= 0) return '';
   const short = tokens >= 1_000_000 ? `${Math.round((tokens / 1_000_000) * 10) / 10}M` : `${Math.round(tokens / 1000)}K`;
-  return tokens >= 200_000 ? `Long memory · ${short}` : short;
+  return tokens >= 200_000 ? `长记忆 · ${short}` : short;
 }
 
 /** "Google: Gemma 4 31B (free)" -> "Gemma 4 31B". */
@@ -171,7 +171,7 @@ export async function loadModels(deps: {
     const all = parseModels(JSON.parse(await res.text()));
     const free = freeToolModels(all);
     const paid = paidToolModels(all);
-    if (free.length === 0 && paid.length === 0) throw new Error('no models');
+    if (free.length === 0 && paid.length === 0) throw new Error('没有模型');
     try {
       deps.kv.setItem(MODELS_CACHE_KEY, JSON.stringify({ at: now, free, paid } satisfies Cached));
     } catch {

@@ -49,7 +49,7 @@ function AddFileRowBase({ file, label = file.path, checked, first, onToggle, onL
         onLongPress={onLongPress ? () => onLongPress(file.index) : undefined}
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${formatBytes(file.length)}`}
-        accessibilityHint={onLongPress ? 'Press and hold to change priority' : undefined}
+        accessibilityHint={onLongPress ? '长按可更改优先级' : undefined}
       >
         <PixelIcon name={fileGlyph(file.path)} size={20} color={checked ? colors.textMuted : colors.textFaint} />
         <View style={styles.body}>
@@ -62,7 +62,7 @@ function AddFileRowBase({ file, label = file.path, checked, first, onToggle, onL
         {first && checked ? (
           <View style={styles.chip}>
             <PixelIcon name="priority-first" size={16} color={colors.firstFg} />
-            <Text style={styles.chipText}>First</Text>
+            <Text style={styles.chipText}>优先</Text>
           </View>
         ) : null}
       </PressableScale>

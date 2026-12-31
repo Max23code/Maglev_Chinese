@@ -126,7 +126,7 @@ export function planStep(state: PlanState, event: PlanEvent): PlanStep {
         if (event.ok) {
           return { state: { kind: 'running', total, index: i, phase: 'executing' }, effects: [{ type: 'execute', step: i }] };
         }
-        return halt(total, i, event.reason ?? 'This step is no longer valid.');
+        return halt(total, i, event.reason ?? '这一步已失效。');
       }
       if (event.type === 'STEP_STATE' && phase === 'rechecking') {
         if (event.alreadyDone) return advance(total, i);

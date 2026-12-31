@@ -6,13 +6,13 @@ import { Caption, Card, parseIntIn } from './SettingsParts';
 import { SliderSetting } from './SliderSetting';
 
 const retryCopy = {
-  title: 'Retry failed downloads',
-  keepTitle: 'Retry with no limit',
-  keepSubtitle: 'Off: stops after 3 tries.',
-  caption: 'Only for downloads that failed on a bad connection or a busy server.',
-  custom: 'Custom',
-  typeSubtitle: 'Minutes to wait before trying again: 1 to 1440 (one day). 0 is Off.',
-  typeError: 'Pick 1 to 1440 minutes, or 0 for Off.',
+  title: '重试失败的下载',
+  keepTitle: '无限次重试',
+  keepSubtitle: '关闭：尝试 3 次后停止。',
+  caption: '仅适用于因连接不佳或服务器繁忙而失败的下载。',
+  custom: '自定义',
+  typeSubtitle: '重试前等待的分钟数：1 到 1440（一天）。0 为关闭。',
+  typeError: '请选择 1 到 1440 分钟，或 0 表示关闭。',
 } as const;
 
 /** The slider's stops: 0 is Off, the rest are minutes to wait. A typed wait that is not a stop keeps its exact value. */
@@ -20,7 +20,7 @@ const STOPS: readonly number[] = [0, ...AUTO_RETRY_DELAYS];
 
 /** "Off", "5 min", "1 h", "90 min": whole hours read as hours, everything else as minutes. */
 export const retryWaitText = (min: number): string => {
-  if (min === 0) return 'Off';
+  if (min === 0) return '关闭';
   if (min % 60 === 0) return `${min / 60} h`;
   return `${min} min`;
 };

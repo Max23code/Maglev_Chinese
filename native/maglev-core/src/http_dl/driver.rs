@@ -171,10 +171,10 @@ fn parse_options(json: &str) -> Result<DownloadOptions, EngineError> {
         return Ok(DownloadOptions::default());
     }
     let mut o: DownloadOptions = serde_json::from_str(t)
-        .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"))?;
+        .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "这些下载选项无效"))?;
     if let Some(s) = o.segments {
         if !(1..=segments::MAX_PARTS).contains(&s) {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Use 1 to 32 connections"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "连接数请使用 1 到 32"));
         }
     }
     // A stream count outside the range is not an error: the setting only ever offers 3 to 12, so anything else is a
@@ -183,7 +183,7 @@ fn parse_options(json: &str) -> Result<DownloadOptions, EngineError> {
     if o.expected_hash.is_some() {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "Checking a checksum isn't available yet",
+            "暂不支持校验校验和",
         ));
     }
     match o.audio_format.as_deref() {
@@ -197,14 +197,14 @@ fn parse_options(json: &str) -> Result<DownloadOptions, EngineError> {
         }
         Some("mp3") => {
             if !crate::mp3::kbps_allowed(o.mp3_bitrate.unwrap_or(0)) {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "这些下载选项无效"));
             }
             // The conversion reads the one downloaded file, exactly like extracting audio does.
             o.extract_audio = true;
         }
         // Opus has no bit rate to choose: the packets are kept as they are.
         Some("opus") => o.extract_audio = true,
-        Some(_) => return Err(EngineError::new(ErrorCode::InvalidArgument, "Those download options aren't valid")),
+        Some(_) => return Err(EngineError::new(ErrorCode::InvalidArgument, "这些下载选项无效")),
     }
     Ok(o)
 }
@@ -415,10 +415,10 @@ fn parse_http_url(raw: &str) -> Result<(reqwest::Url, Option<(String, String)>),
     if effects.contains(&Effect::RejectInvalidSource) {
         return Err(EngineError::new(
             ErrorCode::InvalidSource,
-            "That isn't a link. Use a link that starts with http or https.",
+            "这不是链接。请使用以 http 或 https 开头的链接。",
         ));
     }
-    let u = parsed.map_err(|_| EngineError::new(ErrorCode::InvalidSource, "That link doesn't look right."))?;
+    let u = parsed.map_err(|_| EngineError::new(ErrorCode::InvalidSource, "该链接看起来不正确。"))?;
     Ok(split_credentials(u))
 }
 
@@ -649,7 +649,7 @@ fn error_message(e: DlError, status: Option<u16>) -> String {
         DlError::Network => "Couldn't reach the server. Check your connection, then retry.".to_string(),
         DlError::FileChanged => FILE_CHANGED_MSG.to_string(),
         DlError::ChangedWhileDownloading => "The file changed on the server while downloading.".to_string(),
-        DlError::NotAFile => "This link opens a web page, not a file.".to_string(),
+        DlError::NotAFile => "该链接打开的是网页，不是文件。".to_string(),
         DlError::ChecksumMismatch => "File doesn't match the checksum.".to_string(),
         DlError::Permission => "Maglev can't write to that folder.".to_string(),
         DlError::LocalRedirect => LOCAL_REDIRECT_COPY.to_string(),
@@ -1145,12 +1145,12 @@ fn refusal(e: &(dyn std::error::Error + 'static), typed_host: &str) -> Option<Re
 async fn resolve_ips(host: &str) -> Result<Vec<String>, EngineError> {
     let found = tokio::net::lookup_host((host, 0u16))
         .await
-        .map_err(|_| EngineError::new(ErrorCode::Network, "Couldn't find that address. Check your connection."))?;
+        .map_err(|_| EngineError::new(ErrorCode::Network, "找不到该地址。请检查网络连接。"))?;
     let mut ips: Vec<String> = found.map(|a| a.ip().to_string()).collect();
     ips.sort();
     ips.dedup();
     if ips.is_empty() {
-        return Err(EngineError::new(ErrorCode::Network, "Couldn't find that address. Check your connection."));
+        return Err(EngineError::new(ErrorCode::Network, "找不到该地址。请检查网络连接。"));
     }
     Ok(ips)
 }
@@ -2283,10 +2283,10 @@ fn probe_error(f: ProbeFail) -> EngineError {
     match f {
         ProbeFail::Net => EngineError::new(
             ErrorCode::Network,
-            "Couldn't reach that link. Check your connection and the address.",
+            "无法访问该链接。请检查网络和地址。",
         ),
         ProbeFail::Auth(s) => {
-            let mut e = EngineError::new(ErrorCode::AuthRequired, "This link needs a sign in, or it has expired.");
+            let mut e = EngineError::new(ErrorCode::AuthRequired, "该链接需要登录，或已过期。");
             e.http_status = Some(s);
             e
         }
@@ -2298,7 +2298,7 @@ fn probe_error(f: ProbeFail) -> EngineError {
         ProbeFail::Status(s, _) => EngineError::http_status(
             s,
             if s == 404 || s == 410 {
-                "The file isn't there (404).".to_string()
+                "文件不存在 (404)。".to_string()
             } else if s == 429 || s == 503 {
                 BUSY_PROBE_COPY.to_string()
             } else {
@@ -2310,11 +2310,11 @@ fn probe_error(f: ProbeFail) -> EngineError {
             e.http_status = Some(s);
             e
         }
-        ProbeFail::Html => EngineError::new(ErrorCode::NotAFile, "This link opens a web page, not a file."),
-        ProbeFail::Playlist => EngineError::new(ErrorCode::IsStream, "This link is a video stream, not a file."),
+        ProbeFail::Html => EngineError::new(ErrorCode::NotAFile, "该链接打开的是网页，不是文件。"),
+        ProbeFail::Playlist => EngineError::new(ErrorCode::IsStream, "该链接是视频流，不是文件。"),
         ProbeFail::LocalRedirect => EngineError::new(ErrorCode::LocalRedirect, LOCAL_REDIRECT_COPY),
         ProbeFail::LanAddress => EngineError::new(ErrorCode::LanAddress, LAN_ADDRESS_COPY),
-        ProbeFail::Enospc => EngineError::new(ErrorCode::DiskFull, "Not enough free storage space"),
+        ProbeFail::Enospc => EngineError::new(ErrorCode::DiskFull, "可用存储空间不足"),
         ProbeFail::Stream(e) => EngineError::new(e.code(), e.message()),
         ProbeFail::Share(p, msg) => EngineError::new(p.error_code(), msg),
     }

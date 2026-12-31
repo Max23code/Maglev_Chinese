@@ -92,12 +92,12 @@ const HANDLE_FIELD_KIND: Readonly<Record<string, HandleKind>> = {
 const RESULT_ID: JsonSchema = {
   type: 'string',
   pattern: '^r[0-9]+$',
-  description: 'Result id from search_torrents or browse_torrents, such as r1.',
+  description: '来自 search_torrents 或 browse_torrents 的结果 id，例如 r1。',
 };
 const TRANSFER_ID: JsonSchema = {
   type: 'string',
   pattern: '^t[0-9]+$',
-  description: 'Download id from list_transfers, such as t1.',
+  description: '来自 list_transfers 的下载 id，例如 t1。',
 };
 const FILE_INDEX: JsonSchema = { type: 'integer', minimum: 0 };
 const FILE_INDEX_LIST = (maxItems: number, description?: string): JsonSchema => ({
@@ -107,35 +107,35 @@ const FILE_INDEX_LIST = (maxItems: number, description?: string): JsonSchema => 
   uniqueItems: true,
   description,
 });
-const REASON: JsonSchema = { type: 'string', maxLength: 200, description: 'One plain sentence for the user.' };
+const REASON: JsonSchema = { type: 'string', maxLength: 200, description: '给用户的一句简单话。' };
 
 // ---- Read tools ----
 
 const SEARCH_TORRENTS: JsonSchema = {
   type: 'object',
   properties: {
-    query: { type: 'string', minLength: 2, maxLength: QUERY_MAX, description: 'Just the title. Add a year, season or episode only if the user gave one.' },
+    query: { type: 'string', minLength: 2, maxLength: QUERY_MAX, description: '只填标题。仅当用户给出了年份、季或集时才添加。' },
     category: {
       type: 'string',
       enum: ['all', 'movies', 'tv', 'anime', 'music', 'apps', 'games', 'books', 'other'],
       default: 'all',
     },
     profile: { type: 'string', enum: ['phone', 'tv', 'archive'], default: 'phone' },
-    sort: { type: 'string', enum: ['best', 'seeders', 'newest'], default: 'best', description: 'newest for latest releases, seeders for most popular.' },
+    sort: { type: 'string', enum: ['best', 'seeders', 'newest'], default: 'best', description: 'newest 表示最新发布，seeders 表示最热门。' },
     max_size_gb: { type: 'number', minimum: 0.1, maximum: 200 },
     min_resolution: { type: 'integer', enum: [480, 720, 1080, 2160] },
     max_resolution: { type: 'integer', enum: [480, 720, 1080, 2160] },
     min_seeders: { type: 'integer', minimum: 0, maximum: 1000, default: 1 },
     include_cam: { type: 'boolean', default: false },
-    runtime_min: { type: 'integer', minimum: 1, maximum: 600, description: 'Runtime in minutes, if the user said it.' },
+    runtime_min: { type: 'integer', minimum: 1, maximum: 600, description: '用户说了才填，以分钟计的时长。' },
     limit: { type: 'integer', minimum: 1, maximum: 8, default: 6 },
     audio_language: {
       type: 'string', maxLength: 30,
-      description: 'Only if the user named one: the audio language, such as hindi, or "dual audio". Copies with it rank first.',
+      description: '仅当用户指定时才填：音频语言，例如 hindi 或 "dual audio"。带有它的资源排在前列。',
     },
     subtitles: {
       type: 'string', maxLength: 30,
-      description: 'Only if the user asked for subtitles: "any", or a language such as english. Copies with them rank first.',
+      description: '仅当用户要求字幕时才填："any" 或某个语言，例如 english。带有它的资源排在前列。',
     },
   },
   required: ['query'],
@@ -147,7 +147,7 @@ const BROWSE_TORRENTS: JsonSchema = {
   type: 'object',
   properties: {
     kind: { type: 'string', enum: ['movies', 'tv', 'anime', 'books', 'games', 'music', 'apps'] },
-    order: { type: 'string', enum: ['new', 'popular'], default: 'new', description: 'new for latest releases, popular for most shared.' },
+    order: { type: 'string', enum: ['new', 'popular'], default: 'new', description: 'new 表示最新发布，popular 表示分享最多。' },
     period: { type: 'string', enum: ['day', 'week', 'month', 'year'], default: 'week' },
     limit: { type: 'integer', minimum: 1, maximum: 10, default: 6 },
   },
@@ -209,9 +209,9 @@ const PROPOSE_ADD: JsonSchema = {
   type: 'object',
   properties: {
     result_id: RESULT_ID,
-    file_indices: FILE_INDEX_LIST(500, 'Files to take. Omit to take every file.'),
-    first_indices: FILE_INDEX_LIST(50, 'Files to fetch first. Must be a subset of file_indices.'),
-    sequential: { type: 'boolean', default: false, description: 'Download in order so it can be watched while downloading.' },
+    file_indices: FILE_INDEX_LIST(500, '要获取的文件。省略则获取全部文件。'),
+    first_indices: FILE_INDEX_LIST(50, '优先获取的文件。必须是 file_indices 的子集。'),
+    sequential: { type: 'boolean', default: false, description: '按顺序下载，以便边下边看。' },
     reason: REASON,
   },
   required: ['result_id'],
@@ -222,9 +222,9 @@ const PROPOSE_SELECT_FILES: JsonSchema = {
   type: 'object',
   properties: {
     transfer_id: TRANSFER_ID,
-    include: FILE_INDEX_LIST(500, 'Files to keep downloading.'),
-    skip: FILE_INDEX_LIST(500, 'Files to stop downloading. They are not deleted.'),
-    first: FILE_INDEX_LIST(500, 'Files to fetch first.'),
+    include: FILE_INDEX_LIST(500, '继续下载的文件。'),
+    skip: FILE_INDEX_LIST(500, '停止下载的文件。它们不会被删除。'),
+    first: FILE_INDEX_LIST(500, '优先获取的文件。'),
     reason: REASON,
   },
   required: ['transfer_id', 'reason'],
@@ -247,7 +247,7 @@ const PROPOSE_REMOVE_FILES: JsonSchema = {
   properties: {
     transfer_id: TRANSFER_ID,
     file_indices: {
-      ...FILE_INDEX_LIST(200, 'Files to delete from the phone. Only files the user named.'),
+      ...FILE_INDEX_LIST(200, '要从手机删除的文件。仅限用户提到的文件。'),
       minItems: 1,
     },
     reason: REASON,
@@ -260,7 +260,7 @@ const PROPOSE_DELETE: JsonSchema = {
   type: 'object',
   properties: {
     transfer_id: TRANSFER_ID,
-    delete_files: { type: 'boolean', default: false, description: 'Also delete the files from the phone.' },
+    delete_files: { type: 'boolean', default: false, description: '同时从手机删除这些文件。' },
     reason: REASON,
   },
   required: ['transfer_id', 'reason'],
@@ -301,9 +301,9 @@ const PROPOSE_PLAN: JsonSchema = {
         required: ['tool', 'args'],
         additionalProperties: false,
       },
-      description: 'Up to 6 steps, run in order after one Confirm.',
+      description: '最多 6 个步骤，一次确认后按顺序运行。',
     },
-    reason: { type: 'string', maxLength: 200, description: 'One plain sentence for the user.' },
+    reason: { type: 'string', maxLength: 200, description: '给用户的一句简单话。' },
   },
   required: ['steps', 'reason'],
   additionalProperties: false,
@@ -312,8 +312,8 @@ const PROPOSE_PLAN: JsonSchema = {
 const LIST_TRANSFERS_V2: JsonSchema = {
   type: 'object',
   properties: {
-    filter: { type: 'string', enum: ['all', 'active', 'paused', 'error', 'finished'], default: 'all', description: 'Which downloads to list.' },
-    transfer_id: { ...TRANSFER_ID, description: 'One download, such as t1. Gives its files, status and the fix for a problem.' },
+    filter: { type: 'string', enum: ['all', 'active', 'paused', 'error', 'finished'], default: 'all', description: '要列出哪些下载。' },
+    transfer_id: { ...TRANSFER_ID, description: '单个下载，例如 t1。返回它的文件、状态以及问题的修复方法。' },
   },
   required: [],
   additionalProperties: false,
@@ -326,10 +326,10 @@ const PROPOSE_CHANGE: JsonSchema = {
     action: {
       type: 'string',
       enum: ['pause', 'resume', 'select_files', 'remove_files', 'delete'],
-      description: 'select_files keeps only file_indices. remove_files deletes file_indices from the phone. delete removes the download.',
+      description: 'select_files 只保留 file_indices。remove_files 从手机删除 file_indices。delete 移除该下载。',
     },
-    file_indices: { ...FILE_INDEX_LIST(500, 'File numbers from list_transfers. Only for select_files and remove_files.'), minItems: 1 },
-    delete_files: { type: 'boolean', default: false, description: 'delete only: also delete the files from the phone.' },
+    file_indices: { ...FILE_INDEX_LIST(500, '来自 list_transfers 的文件编号。仅用于 select_files 和 remove_files。'), minItems: 1 },
+    delete_files: { type: 'boolean', default: false, description: '仅用于 delete：同时从手机删除文件。' },
     reason: REASON,
   },
   required: ['transfer_id', 'action'],
@@ -339,7 +339,7 @@ const PROPOSE_CHANGE: JsonSchema = {
 const WATCH_TITLE: JsonSchema = {
   type: 'object',
   properties: {
-    query: { type: 'string', minLength: 2, maxLength: QUERY_MAX, description: 'Just the title.' },
+    query: { type: 'string', minLength: 2, maxLength: QUERY_MAX, description: '只填标题。' },
     category: {
       type: 'string',
       enum: ['all', 'movies', 'tv', 'anime', 'music', 'apps', 'games', 'books', 'other'],
@@ -356,14 +356,14 @@ const WATCH_TITLE: JsonSchema = {
 const ASK_USER: JsonSchema = {
   type: 'object',
   properties: {
-    question: { type: 'string', minLength: 3, maxLength: 160, description: 'One short question.' },
+    question: { type: 'string', minLength: 3, maxLength: 160, description: '一个简短的问题。' },
     options: {
       type: 'array',
       items: { type: 'string', minLength: 1, maxLength: 40 },
       minItems: 2,
       maxItems: 5,
       uniqueItems: true,
-      description: '2 to 5 short answers the user can tap.',
+      description: '2 到 5 个用户可点击的简短答案。',
     },
   },
   required: ['question', 'options'],
@@ -374,13 +374,13 @@ const OPEN_SCREEN: JsonSchema = {
   type: 'object',
   properties: {
     screen: { type: 'string', enum: ['transfers', 'transfer', 'search', 'add_download', 'settings'] },
-    filter: { type: 'string', enum: ['all', 'downloading', 'paused', 'done', 'errors'], description: 'transfers only.' },
-    transfer_id: { ...TRANSFER_ID, description: 'transfer only: the download to open, such as t1.' },
-    query: { type: 'string', minLength: 1, maxLength: QUERY_MAX, description: 'search only: what to search for.' },
+    filter: { type: 'string', enum: ['all', 'downloading', 'paused', 'done', 'errors'], description: '仅用于 transfers。' },
+    transfer_id: { ...TRANSFER_ID, description: '仅用于 transfer：要打开的下载，例如 t1。' },
+    query: { type: 'string', minLength: 1, maxLength: QUERY_MAX, description: '仅用于 search：要搜索什么。' },
     section: {
       type: 'string',
       enum: ['storage', 'network', 'assistant', 'search_providers', 'schedule', 'speed', 'downloads', 'notifications'],
-      description: 'settings only: which part of Settings.',
+      description: '仅用于 settings：设置中的哪一部分。',
     },
   },
   required: ['screen'],
@@ -407,41 +407,41 @@ const PARAMETERS: Record<ToolName, JsonSchema> = {
 // Short, plain English. Nothing here may mention adult content.
 const DESCRIPTIONS: Record<ToolName, string> = {
   search_torrents:
-    'Search the enabled sources for torrents. Returns the best matches with size, sharing, upload age when known, and a space check. Just the title. Add a year, season or episode only if the user gave one.',
+    '在已启用的源中搜索种子。返回最佳匹配，含体积、分享情况、已知的上传时间以及空间检查。只填标题。仅当用户给出了年份、季或集时才添加。',
   browse_torrents:
-    'List what is new or popular in a kind of thing, with no title. Use it for latest, new, recent, popular, trending, top requests. If any other words are left, they are a title: use search_torrents.',
+    '列出某类内容中最新的或热门的项目，不带标题。用于“最新、新的、最近、热门、趋势、最多请求”这类请求。如果还有别的词剩下，那就是标题：改用 search_torrents。',
   get_result_details:
-    'Look inside one search result: its files, file safety check and space check. Slow. Call it before proposing a result.',
+    '查看某个搜索结果的内部：它的文件、文件安全检查以及空间检查。较慢。提议结果前先调用它。',
   parse_release_name:
-    'Explain release names part by part: source, resolution, codec, HDR, audio and flags. Use for names the user pastes or asks about.',
+    '逐项解释发布名称：来源、分辨率、编码、HDR、音频和标记。用于用户粘贴或询问的名称。',
   get_free_space:
-    'Free space on the download folder, space promised to unfinished downloads, and what is left.',
+    '下载文件夹的可用空间、已预留给未完成下载的空间，以及剩余空间。',
   list_transfers:
-    "The user's downloads with status, plain problem text, a fix, and free space. Pass transfer_id for one download's files and details.",
+    "用户的下载，含状态、通俗的问题说明、修复方法和可用空间。传入 transfer_id 可查看单个下载的文件和详情。",
   get_transfer_details:
-    'One download in detail: progress, connections and, optionally, its files with sizes.',
+    '单个下载的详情：进度、连接数，以及可选的带大小的文件列表。',
   explain_error:
-    'Why a download is stuck, paused or failed, in plain words, with the fix the app offers. Use before guessing.',
+    '用通俗的话说明下载为什么卡住、暂停或失败，并附上应用提供的修复方法。猜测之前先用它。',
   propose_change:
-    'Propose a change to one download: pause, resume, select_files, remove_files or delete. Nothing changes until the user taps Confirm.',
+    '提议对某个下载做更改：pause、resume、select_files、remove_files 或 delete。用户点“确认”前不会有任何改变。',
   watch_title:
-    'Propose watching for a title. Maglev checks in the background and notifies when a new match appears. Nothing starts until the user taps Confirm.',
+    '提议监控某个标题。Maglev 会在后台检查，出现新匹配时通知你。用户点“确认”前不会开始。',
   ask_user:
-    'Ask the user to pick one option. Shows tappable answers. Use it instead of asking a question in text. Then stop and wait.',
+    '请用户选一个选项。显示可点击的答案。用它代替在文本里提问。然后停下等待。',
   open_screen:
-    'Offer a button that opens a screen in the app: transfers, one download, search, add a download, or a Settings section. Nothing opens until the user taps.',
+    '提供一个打开应用内界面的按钮：传输列表、某个下载、搜索、添加下载或某个设置分区。用户点击前不会打开。',
   propose_add:
-    'Propose adding a search result. Nothing is added until the user taps Confirm. Call get_result_details first.',
+    '提议添加某个搜索结果。用户点“确认”前不会添加。先调用 get_result_details。',
   propose_select_files:
-    'Propose which files of a download to keep. Skipped files are not downloaded. Nothing changes until the user taps Confirm.',
+    '提议某个下载要保留哪些文件。跳过的文件不会下载。用户点“确认”前不会有任何改变。',
   propose_pause_resume:
-    'Propose pausing or resuming one download. Nothing changes until the user taps Confirm.',
+    '提议暂停或继续某个下载。用户点“确认”前不会有任何改变。',
   propose_remove_files:
-    'Propose deleting some files of a download from the phone. This cannot be undone. Only use files the user named.',
+    '提议从手机删除某个下载的部分文件。此操作无法撤销。只使用用户提到的文件。',
   propose_delete:
-    'Propose removing a whole download. Files stay on the phone unless delete_files is true. Nothing changes until the user taps Confirm.',
+    '提议移除整个下载。除非 delete_files 为 true，否则文件会保留在手机上。用户点“确认”前不会有任何改变。',
   propose_plan:
-    'Propose up to 6 independent steps you want confirmed together: add, select files, pause or resume. A step cannot refer to a download created by an earlier step.',
+    '提议最多 6 个要一起确认的独立步骤：添加、选择文件、暂停或继续。步骤不能引用前面步骤创建的下载。',
 };
 
 /** OpenAI-compatible function definitions for every read and proposal tool. */
@@ -480,14 +480,14 @@ export interface ToolInfo {
 }
 
 function argType(schema: JsonSchema): string {
-  if (schema.type === 'array') return `list of ${schema.items ? argType(schema.items) : 'values'}`;
+  if (schema.type === 'array') return `${schema.items ? argType(schema.items) : 'values'} 的列表`;
   return schema.type ?? 'value';
 }
 
 function argLimits(schema: JsonSchema): string | undefined {
   if (schema.minimum !== undefined || schema.maximum !== undefined) return `${schema.minimum ?? ''} to ${schema.maximum ?? ''}`.trim();
-  if (schema.maxItems !== undefined) return `up to ${schema.maxItems} items`;
-  if (schema.maxLength !== undefined) return `up to ${schema.maxLength} characters`;
+  if (schema.maxItems !== undefined) return `最多 ${schema.maxItems} 项`;
+  if (schema.maxLength !== undefined) return `最多 ${schema.maxLength} 个字符`;
   return undefined;
 }
 
@@ -551,17 +551,17 @@ export function toolsOverview(): string {
 export function validateArgs(name: string, rawArgs: unknown, registry: HandleRegistry, internal = false): ValidateResult {
   const known = internal ? isToolName(name) : isExposedToolName(name);
   if (!known) {
-    return { ok: false, error: { code: 'unknown_tool', message: 'There is no tool with that name.' } };
+    return { ok: false, error: { code: 'unknown_tool', message: '没有该名称的工具。' } };
   }
   let input: unknown = rawArgs;
   if (typeof input === 'string') {
     try {
       input = JSON.parse(input);
     } catch {
-      return bad('Arguments are not valid JSON.');
+      return bad('参数不是合法的 JSON。');
     }
   }
-  if (!isPlainObject(input)) return bad('Arguments must be a JSON object.');
+  if (!isPlainObject(input)) return bad('参数必须是 JSON 对象。');
   return validateToolArgs(name as ToolName, input, registry);
 }
 
@@ -597,7 +597,7 @@ function withNotes(r: ValidateResult, notes: string[] | undefined): ValidateResu
 
 function ignoredNote(keys: string[]): string {
   const shown = [...new Set(keys)].slice(0, 3).join(', ');
-  return `Ignored unknown field${new Set(keys).size === 1 ? '' : 's'} ${shown}.`;
+  return `已忽略未知字段${new Set(keys).size === 1 ? '' : 's'} ${shown}。`;
 }
 
 // ---- Lenient input: small free models send slightly wrong shapes. Fix what is unambiguous, reject the rest. ----
@@ -660,7 +660,7 @@ function applyAliases(name: string, input: Record<string, unknown>): Record<stri
 
 /** Values that mean "no subtitles wanted" or "any subtitles". */
 const SUBS_OFF = new Set(['false', 'no', 'none', 'off', 'n', '0', '']);
-const SUBS_ANY = new Set(['true', 'yes', 'y', 'any', 'on', '1', 'subs', 'sub', 'subtitles', 'subtitle', 'subbed', 'with subtitles']);
+const SUBS_ANY = new Set(['true', 'yes', 'y', 'any', 'on', '1', 'subs', 'sub', 'subtitles', 'subtitle', 'subbed', '带字幕']);
 
 /**
  * search_torrents: audio_language and subtitles arrive as booleans, lists or loose text. A list keeps its first
@@ -757,7 +757,7 @@ function validatePlan(input: Record<string, unknown>, registry: HandleRegistry):
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     if (!(PLAN_STEP_TOOL_NAMES as readonly string[]).includes(step.tool)) {
-      return bad(`Step ${i + 1}: a plan can only add, select files or pause/resume.`);
+      return bad(`步骤 ${i + 1}：计划只能添加、选择文件或暂停/继续。`);
     }
     const result = validateToolArgs(step.tool as ToolName, step.args, registry);
     if (!result.ok) return bad(`Step ${i + 1}: ${result.error.message}`);
@@ -774,7 +774,7 @@ function crossFieldError(name: ToolName, args: Record<string, unknown>): string 
       const min = args.min_resolution as number | undefined;
       const max = args.max_resolution as number | undefined;
       if (min !== undefined && max !== undefined && min > max) {
-        return 'min_resolution is larger than max_resolution.';
+        return 'min_resolution 大于 max_resolution。';
       }
       return null;
     }
@@ -782,7 +782,7 @@ function crossFieldError(name: ToolName, args: Record<string, unknown>): string 
       const first = args.first_indices as number[] | undefined;
       const all = args.file_indices as number[] | undefined;
       if (first && all && !first.every((i) => all.includes(i))) {
-        return 'first_indices must be a subset of file_indices.';
+        return 'first_indices 必须是 file_indices 的子集。';
       }
       return null;
     }
@@ -790,28 +790,28 @@ function crossFieldError(name: ToolName, args: Record<string, unknown>): string 
       const action = args.action as string;
       const files = args.file_indices as number[] | undefined;
       if ((action === 'select_files' || action === 'remove_files') && (!files || files.length === 0)) {
-        return `${action} needs file_indices: the file numbers from list_transfers with transfer_id.`;
+        return `${action} 需要 file_indices：带 transfer_id 从 list_transfers 获取的文件编号。`;
       }
       if (action !== 'select_files' && action !== 'remove_files' && files !== undefined) {
-        return 'file_indices only goes with select_files or remove_files.';
+        return 'file_indices 只能与 select_files 或 remove_files 一起使用。';
       }
-      if (action !== 'delete' && args.delete_files !== undefined) return 'delete_files only goes with delete.';
+      if (action !== 'delete' && args.delete_files !== undefined) return 'delete_files 只能与 delete 一起使用。';
       return null;
     }
     case 'open_screen': {
       const screen = args.screen as string;
-      if (screen === 'transfer' && args.transfer_id === undefined) return 'screen transfer needs transfer_id, such as t1.';
-      if (screen !== 'transfer' && args.transfer_id !== undefined) return 'transfer_id only goes with screen transfer.';
-      if (screen !== 'transfers' && args.filter !== undefined) return 'filter only goes with screen transfers.';
-      if (screen !== 'search' && args.query !== undefined) return 'query only goes with screen search.';
-      if (screen !== 'settings' && args.section !== undefined) return 'section only goes with screen settings.';
+      if (screen === 'transfer' && args.transfer_id === undefined) return 'screen 为 transfer 时需要 transfer_id，例如 t1。';
+      if (screen !== 'transfer' && args.transfer_id !== undefined) return 'transfer_id 只能与 screen transfer 一起使用。';
+      if (screen !== 'transfers' && args.filter !== undefined) return 'filter 只能与 screen transfers 一起使用。';
+      if (screen !== 'search' && args.query !== undefined) return 'query 只能与 screen search 一起使用。';
+      if (screen !== 'settings' && args.section !== undefined) return 'section 只能与 screen settings 一起使用。';
       return null;
     }
     case 'propose_select_files': {
       const include = (args.include as number[] | undefined) ?? [];
       const skip = (args.skip as number[] | undefined) ?? [];
-      if (include.length === 0 && skip.length === 0) return 'Give at least one file to include or skip.';
-      if (include.some((i) => skip.includes(i))) return 'A file cannot be both included and skipped.';
+      if (include.length === 0 && skip.length === 0) return '至少给出一个要包含或跳过的文件。';
+      if (include.some((i) => skip.includes(i))) return '同一个文件不能既包含又跳过。';
       return null;
     }
     default:
@@ -820,8 +820,8 @@ function crossFieldError(name: ToolName, args: Record<string, unknown>): string 
 }
 
 function unknownHandleMessage(field: string, kind: HandleKind): string {
-  if (kind === 'result') return `${field} is not a search result from this chat. Search again.`;
-  return `${field} is not a download in this chat. Check list_transfers.`;
+  if (kind === 'result') return `${field} 不是本次对话中的搜索结果。请重新搜索。`;
+  return `${field} 不是本次对话中的下载。请检查 list_transfers。`;
 }
 
 /**
@@ -830,19 +830,19 @@ function unknownHandleMessage(field: string, kind: HandleKind): string {
  */
 function checkNode(schema: JsonSchema, value: unknown, name: string): string | null {
   if (schema.enum && !schema.enum.some((e) => e === value)) {
-    return `${name} must be one of: ${schema.enum.map((e) => String(e)).join(', ')}.`;
+    return `${name} 必须是以下之一：${schema.enum.map((e) => String(e)).join(', ')}。`;
   }
   switch (schema.type) {
     case undefined:
       return null;
     case 'object': {
-      if (!isPlainObject(value)) return `${name} must be an object.`;
+      if (!isPlainObject(value)) return `${name} 必须是对象。`;
       const props = schema.properties ?? {};
       for (const key of Object.keys(value)) {
-        if (!hasOwn(props, key)) return `Unknown field "${sanitizeText(key, 40)}".`;
+        if (!hasOwn(props, key)) return `未知字段 "${sanitizeText(key, 40)}"。`;
       }
       for (const req of schema.required ?? []) {
-        if (!hasOwn(value, req)) return `Missing field "${req}".`;
+        if (!hasOwn(value, req)) return `缺少字段 "${req}"。`;
       }
       for (const key of Object.keys(props)) {
         if (!hasOwn(value, key)) continue;
@@ -852,15 +852,15 @@ function checkNode(schema: JsonSchema, value: unknown, name: string): string | n
       return null;
     }
     case 'array': {
-      if (!Array.isArray(value)) return `${name} must be a list.`;
+      if (!Array.isArray(value)) return `${name} 必须是列表。`;
       if (schema.minItems !== undefined && value.length < schema.minItems) {
-        return `${name} needs at least ${schema.minItems} item(s).`;
+        return `${name} 至少需要 ${schema.minItems} 项。`;
       }
       if (schema.maxItems !== undefined && value.length > schema.maxItems) {
-        return `${name} allows at most ${schema.maxItems} item(s).`;
+        return `${name} 最多允许 ${schema.maxItems} 项。`;
       }
       if (schema.uniqueItems && new Set(value).size !== value.length) {
-        return `${name} lists the same value twice.`;
+        return `${name} 列出了同一个值两次。`;
       }
       if (schema.items) {
         for (const item of value) {
@@ -871,36 +871,36 @@ function checkNode(schema: JsonSchema, value: unknown, name: string): string | n
       return null;
     }
     case 'string': {
-      if (typeof value !== 'string') return `${name} must be text.`;
+      if (typeof value !== 'string') return `${name} 必须是文本。`;
       const length = Array.from(value).length;
-      if (schema.minLength !== undefined && length < schema.minLength) return `${name} is too short.`;
+      if (schema.minLength !== undefined && length < schema.minLength) return `${name} 太短了。`;
       if (schema.maxLength !== undefined && length > schema.maxLength) {
-        return `${name} is too long (max ${schema.maxLength} characters).`;
+        return `${name} 太长了（最多 ${schema.maxLength} 个字符）。`;
       }
       if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) {
         if (hasOwn(HANDLE_FIELD_KIND, name)) {
-          return `${name} must be an id from this chat, such as ${name === 'result_id' ? 'r1' : 't1'}.`;
+          return `${name} 必须是本次对话中的 id，例如 ${name === 'result_id' ? 'r1' : 't1'}。`;
         }
-        return `${name} has the wrong format.`;
+        return `${name} 格式不正确。`;
       }
       return null;
     }
     case 'integer': {
-      if (typeof value !== 'number' || !Number.isInteger(value)) return `${name} must be a whole number.`;
+      if (typeof value !== 'number' || !Number.isInteger(value)) return `${name} 必须是整数。`;
       return rangeError(schema, value, name);
     }
     case 'number': {
-      if (typeof value !== 'number' || !Number.isFinite(value)) return `${name} must be a number.`;
+      if (typeof value !== 'number' || !Number.isFinite(value)) return `${name} 必须是数字。`;
       return rangeError(schema, value, name);
     }
     case 'boolean':
-      return typeof value === 'boolean' ? null : `${name} must be true or false.`;
+      return typeof value === 'boolean' ? null : `${name} 必须是 true 或 false。`;
   }
 }
 
 function rangeError(schema: JsonSchema, value: number, name: string): string | null {
-  if (schema.minimum !== undefined && value < schema.minimum) return `${name} is below ${schema.minimum}.`;
-  if (schema.maximum !== undefined && value > schema.maximum) return `${name} is above ${schema.maximum}.`;
+  if (schema.minimum !== undefined && value < schema.minimum) return `${name} 小于 ${schema.minimum}。`;
+  if (schema.maximum !== undefined && value > schema.maximum) return `${name} 大于 ${schema.maximum}。`;
   return null;
 }
 

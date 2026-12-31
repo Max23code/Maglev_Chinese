@@ -80,7 +80,7 @@ async function main() {
 
   // (a) garbage
   const g = parseRelease('asdf qwer');
-  check('garbage is low confidence', g.confidence === 'low' && g.source === 'unknown' && g.codec === 'unknown');
+  check('garbage is low confidence', g.confidence === 'low' && g.source === '未知' && g.codec === '未知');
   for (const bad of [undefined, null, 42, {}, [], NaN]) {
     let r;
     try { r = parseRelease(bad); } catch { r = null; }
@@ -155,12 +155,12 @@ async function main() {
     const range = (name) => { const r = t(name); return [r.season, JSON.stringify(r.seasons), r.seasonPack, r.completeSeries === true]; };
     check('S01-S05', JSON.stringify(range('Show S01-S05 1080p')) === JSON.stringify([1, '[1,2,3,4,5]', true, false]), JSON.stringify(range('Show S01-S05 1080p')));
     check('S01-05', t('Show S01-05 1080p').seasons?.join() === '1,2,3,4,5');
-    check('Season 1-3', t('Show Season 1-3 720p').seasons?.join() === '1,2,3' && t('Show Season 1-3 720p').title === 'Show');
+    check('Season 1-3', t('Show Season 1-3 720p').seasons?.join() === '1,2,3' && t('Show Season 1-3 720p').title === '显示');
     check('Seasons 1 to 3', t('Show Seasons 1 to 3 720p').seasons?.join() === '1,2,3');
     check('S01-S03 Complete', t('Show S01-S03 Complete 1080p').seasons?.join() === '1,2,3' && t('Show S01-S03 Complete 1080p').seasonPack);
     check('S01.S02.S03', t('Show.S01.S02.S03.1080p').seasons?.join() === '1,2,3');
     const cs = t('Show Complete Series 1080p BluRay');
-    check('Complete Series is a pack with a clean title', cs.title === 'Show' && cs.completeSeries === true && cs.seasonPack && cs.seasons === undefined, JSON.stringify(cs.title));
+    check('Complete Series is a pack with a clean title', cs.title === '显示' && cs.completeSeries === true && cs.seasonPack && cs.seasons === undefined, JSON.stringify(cs.title));
     check('single season has no seasons list', t('Show S02 1080p').seasons === undefined && t('Show S02 1080p').season === 2);
     check('a book called SQL keeps its title', t('The.Art.of.SQL').title === 'The Art of SQL', t('The.Art.of.SQL').title);
     check('a show called Doc keeps its title', t('The.Good.Doc').title === 'The Good Doc', t('The.Good.Doc').title);

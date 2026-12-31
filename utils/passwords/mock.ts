@@ -19,7 +19,7 @@ let rows: Entry[] = [
 ];
 let never = ['https://bank.example.com'];
 let status: Omit<PasswordsStatus, 'saved' | 'lost' | 'never'> = {
-  inCharge: 'maglev', chosen: null, phoneApp: { set: true, name: 'Example Keys' }, canSave: true, whyNot: null, asking: true, firstLine: true, undo: null, revision: 1,
+  inCharge: 'maglev', chosen: null, phoneApp: { set: true, name: '示例密钥' }, canSave: true, whyNot: null, asking: true, firstLine: true, undo: null, revision: 1,
 };
 let offer: PasswordOffer | null = { offerId: 'o1', kind: 'save', origin: 'https://news.example.org', username: 'anna@example.org', accounts: [] };
 let nextId = 10;
@@ -153,7 +153,7 @@ export const mockPasswords: PasswordsApi & { addListener<K extends keyof Passwor
     return ok({
       importId: 'i1', new: 112, same: 9, differsCount: 4,
       differs: [{ origin: 'https://shop.example.org', username: 'anna@example.org', realm: null }, { origin: 'https://nas.example.com', username: 'admin', realm: 'Media' }],
-      leftOut: [{ line: 14, why: 'app', origin: null, title: 'Example Notes' }, { line: 20, why: 'app', origin: null, title: 'Example Mail' }, { line: 31, why: 'http', origin: 'http://router.example', title: 'Router' }],
+      leftOut: [{ line: 14, why: 'app', origin: null, title: '示例笔记' }, { line: 20, why: 'app', origin: null, title: '示例邮箱' }, { line: 31, why: 'http', origin: 'http://router.example', title: '路由器' }],
       leftOutCounts: { app: 2, http: 1 }, repeated: 0, severalAccounts: 1, alsoHas: { note: 3 }, cut: false,
     });
   },

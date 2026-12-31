@@ -52,9 +52,9 @@ export interface HttpOptions {
 }
 
 /** The plain notice for a source that answered a search with a refusal (a 401/403 that is no bot check). */
-export const REFUSED_MESSAGE = 'This source refused the search';
+export const REFUSED_MESSAGE = '此源拒绝了搜索';
 /** A 401 from a user-added source that was sent an API key: the key is the likely cause, so the notice says so. */
-export const API_KEY_REFUSED_MESSAGE = 'This source refused the search. Check its API key.';
+export const API_KEY_REFUSED_MESSAGE = '此源拒绝了搜索。请检查它的 API 密钥。';
 
 /** Words a bot-check page carries (DDoS-Guard, Cloudflare, captcha walls). A plain maintenance page has none. */
 const BOT_CHECK_MARKERS = /ddos-guard|ddos guard|cloudflare|cf-chl|challenge-platform|just a moment|checking your browser|captcha|attention required|enable javascript and cookies|sucuri|verify you are human/i;
@@ -84,25 +84,25 @@ export async function httpText(url: string, opts: HttpOptions): Promise<string> 
       },
     });
   } catch (e) {
-    if (opts.signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (opts.signal.aborted) throw new ProviderError('cancelled', '已取消');
+    throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
   }
   const type = res.headers.get('content-type') ?? '';
   let text: string;
   try {
     const bytes = await readCapped(res, MAX_TEXT_BYTES, request.stop);
-    if (!bytes) throw new ProviderError('parse', 'Unexpected response');
+    if (!bytes) throw new ProviderError('parse', '意外响应');
     // Decoded once, from all the bytes, so a character split between two pieces stays whole. UTF-8 unless the site
     // says otherwise: some Cyrillic sites still answer in windows-1251.
     text = isWindows1251(type) ? decodeWindows1251(bytes) : new TextDecoder().decode(bytes);
   } catch (e) {
     if (e instanceof ProviderError) throw e;
-    if (opts.signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (opts.signal.aborted) throw new ProviderError('cancelled', '已取消');
+    throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
   }
   if (isCloudflareChallenge(res.status, res.headers, text)) {
     // The pass this request used stays: a site may guard this page and not its search. Only a search drops it (runProvider).
-    throw new ProviderError('challenge', 'Needs a quick check', res.status, last.url, last.cleared);
+    throw new ProviderError('challenge', '需要快速检查', res.status, last.url, last.cleared);
   }
   const isHtml = /html/i.test(type) || /^\s*<(!doctype|html)/i.test(text);
   const botCheck = isHtml && BOT_CHECK_MARKERS.test(text);
@@ -110,9 +110,9 @@ export async function httpText(url: string, opts: HttpOptions): Promise<string> 
   // shows a bot check (and is no Cloudflare check Maglev can open, caught above) reads as one.
   if (res.status === 401 || res.status === 403) {
     const refused = res.status === 401 && opts.hasApiKey ? API_KEY_REFUSED_MESSAGE : REFUSED_MESSAGE;
-    throw new ProviderError('blocked', botCheck ? 'Blocked by a bot check' : refused, res.status, last.url, last.cleared);
+    throw new ProviderError('blocked', botCheck ? '被机器人检测拦截' : refused, res.status, last.url, last.cleared);
   }
-  if (res.status === 503 && botCheck) throw new ProviderError('blocked', 'Blocked by a bot check', res.status, last.url, last.cleared);
+  if (res.status === 503 && botCheck) throw new ProviderError('blocked', '被机器人检测拦截', res.status, last.url, last.cleared);
   // A 502/503/504 without bot-check markers is the site being down (a maintenance page), not a bot check.
   if (res.status === 502 || res.status === 503 || res.status === 504) {
     throw new ProviderError('http', res.status === 503 ? 'Down for maintenance' : 'Not answering right now', res.status);
@@ -128,9 +128,9 @@ export function parseJson(body: string): any {
     // An HTML page where JSON was asked for: a bot check, or a page that is not the search at all (a source whose
     // address now redirects to a "we moved" page). Only the first is a bot check.
     if (/^\s*<(!doctype|html)/i.test(body)) {
-      throw new ProviderError('blocked', BOT_CHECK_MARKERS.test(body) ? 'Blocked by a bot check' : REFUSED_MESSAGE);
+      throw new ProviderError('blocked', BOT_CHECK_MARKERS.test(body) ? '被机器人检测拦截' : REFUSED_MESSAGE);
     }
-    throw new ProviderError('parse', 'Unexpected response');
+    throw new ProviderError('parse', '意外响应');
   }
 }
 

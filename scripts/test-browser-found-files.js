@@ -90,7 +90,7 @@ async function main() {
         !retired.playerTitle && !refresh('a', 'doc1', retired).playerTitle && retired.referer === 'kept');
     }
     check('a competing name cannot overwrite an accepted title',
-      refresh('a', 'doc1', { ...selected, playerTitle: 'Original' })?.playerTitle === 'Original');
+      refresh('a', 'doc1', { ...selected, playerTitle: '原声' })?.playerTitle === '原声');
     check('a placeholder gives way to a later title',
       f.mergeFound([{ ...network, playerTitle: 'Video Player' }], [player])[0].playerTitle === 'Orchard reel');
     const megaMaster = sniff('mm', 'https://s-91.megavid.test/i/a/b/s/deeznuts.txt');
@@ -1208,7 +1208,7 @@ async function main() {
         typed('{"title":"a } b {","type":"hls","src":"/play/1"}') === '/play/1 hls'
         && typed("{title:\"it's } here\",type:'hls',src:'/play/2'}") === '/play/2 hls'
         && typed(String.raw`{"config":"{\"type\":\"hls\",\"poster\":{\"url\":\"\/t.jpg\"},\"src\":\"\/play\/3\"}"}`) === '/play/3 hls');
-      check('keys are read whatever their case', typed('{"Type":"HLS","Url":"/play/4"}') === '/play/4 hls');
+      check('keys are read whatever their case', typed('{"类型":"HLS","Url":"/play/4"}') === '/play/4 hls');
       check('a type on the player covers its sources, unless a source says otherwise',
         typed('{"type":"hls","source":{"src":"/play/5"}}') === '/play/5 hls'
         && typed('{"sources":[{"file":"/play/6"},{"file":"/play/7","label":"SD"}],"type":"dash"}') === '/play/6 dash,/play/7 dash'
@@ -1300,14 +1300,14 @@ async function main() {
         frames(['https://geo.dailymotion.com/player.html?playlist=x5abc', 'https://www.dailymotion.com/embed/playlist/x5', 'https://x.test/embed/video/x8']).length === 0);
       const lazyFrames = 'iframe[data-src],iframe[data-lazy-src],div[data-src]';
       const waiting = page({ [lazyFrames]: [
-        holder('div', { 'data-src': 'https://www.youtube.com/embed/ccccccccccc', title: 'Later' }, { offsetHeight: 0 }),
+        holder('div', { 'data-src': 'https://www.youtube.com/embed/ccccccccccc', title: '稍后' }, { offsetHeight: 0 }),
         holder('iframe', { src: 'about:blank', 'data-lazy-src': 'https://www.youtube-nocookie.com/embed/ddddddddddd' }),
         holder('iframe', { 'data-src': 'https://www.youtube.com/embed/eeeeeeeeeee', 'data-maglev-hid': '1' }),
         holder('div', { 'data-src': '/photo.jpg' }),
       ] });
       check('an embed that waits for a tap or a scroll is listed with its own address for the blocker',
         urls(waiting) === 'https://www.youtube.com/watch?v=ccccccccccc,https://www.youtube.com/watch?v=ddddddddddd'
-        && waiting[0].nm === 'Later' && waiting[0].embed === 'https://www.youtube.com/embed/ccccccccccc');
+        && waiting[0].nm === '稍后' && waiting[0].embed === 'https://www.youtube.com/embed/ccccccccccc');
     }
 
     const many = run('maglevFrameScan', { selectors: { 'video,audio': Array.from({ length: 150 }, (_, i) => video({ src: `https://cdn.test/v${i}.mp4` })) } });
@@ -1809,7 +1809,7 @@ async function main() {
   check(
     'usablePageTitle drops challenge, generic, host and symbol-only titles',
     title('Just a moment...') === '' && title('Attention Required! | Cloudflare') === '' && title('Checking your browser') === ''
-      && title('Loading') === '' && title('Redirecting...') === '' && title('Home') === '' && title('Download') === ''
+      && title('正在加载') === '' && title('Redirecting...') === '' && title('Home') === '' && title('下载') === ''
       && title('Untitled') === '' && title('site.test') === '' && title('www.site.test') === '' && title('site') === ''
       && title('\u{1F3AC}\u{1F3AC}') === '',
   );

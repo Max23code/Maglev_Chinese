@@ -62,7 +62,7 @@ async function start({ open = ['index'], front = true, away = false, small = fal
     navigate() {}, isFocused: () => true,
     getState: () => ({ index: open.length - 1, routes: [...open, ...prepared(app)].map((name) => ({ key: name, name })) }),
   };
-  app.find('Tabs').screenListeners({ route: { name: open[open.length - 1] }, navigation }).focus();
+  app.find('标签页').screenListeners({ route: { name: open[open.length - 1] }, navigation }).focus();
   return app;
 }
 const prepared = (app) => app.routes.filter(([how]) => how === 'prefetch').map(([, to]) => String(to).replace(/^\//, ''));
@@ -147,7 +147,7 @@ const sorted = (list) => [...list].sort().join();
 
   console.log('A tab that is ready but was never opened');
   const layout = await start();
-  const hides = (name) => layout.find('Tabs').children.flat(2).find((s) => s?.props?.name === name).props.activityEnabled;
+  const hides = (name) => layout.find('标签页').children.flat(2).find((s) => s?.props?.name === name).props.activityEnabled;
   const byRouter = { settings: hides('settings'), search: hides('search') };
   await layout.unmount();
   const row = (done) => ({ id: 'a'.repeat(40), infoHash: 'a'.repeat(40), name: 'Film', state: 'DOWNLOADING', progress: done / 100, totalBytes: 1000, downloadedBytes: done * 10, downloadSpeedBytes: 10 + done, uploadSpeedBytes: 0, peersConnected: 1, seedsConnected: 1, eta: 9 });

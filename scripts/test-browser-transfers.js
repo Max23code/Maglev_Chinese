@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Progress and "already have it" in the browser: the Found button's sign, the
-// "In Transfers" tag matched on the normalized link, and the View action on the "Added to Transfers" notice.
+// "在传输中" tag matched on the normalized link, and the View action on the "Added to Transfers" notice.
 // The snapshot only carries urlDisplay (scheme, host, path; no query), so a link with a query never matches.
 // Needs Node 22.18+ (runs TypeScript source directly).
 process.removeAllListeners('warning');
@@ -172,7 +172,7 @@ async function main() {
   const actions = [];
   if (press) for (const s of streams) require('node:vm').runInNewContext(`(item => { ${press} })(item)`, {
     item: s, picked: null, transfers: new Map(streams.map(x => [x.id, 'd1'])), onOpenTransfer: id => actions.push('transfer'),
-    onPickStream: x => actions.push('picker:' + x.id), onPick: () => actions.push('file'),
+    onPickStream: x => actions.push('picker:' + x.id), onPick: () => actions.push('个文件'),
   });
   check('tapping each HLS row opens its picker even with a stale transfer match', actions.join() === streams.map(s => 'picker:' + s.id).join());
 
@@ -227,7 +227,7 @@ async function main() {
   check('the notice offers View', /actionLabel:\s*foundTray\.view/.test(sheet) && /onAction/.test(sheet));
   check('the sheet is told how to open a transfer', /onView/.test(sheet) && /onView=/.test(scr));
   const copy = await import('../constants/copy.ts');
-  check('copy exists', copy.foundTray.inTransfers === 'In Transfers' && copy.foundTray.view === 'View');
+  check('copy exists', copy.foundTray.inTransfers === '在传输中' && copy.foundTray.view === '查看');
 }
 
 main().then(() => {

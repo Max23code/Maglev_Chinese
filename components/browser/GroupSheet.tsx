@@ -90,7 +90,7 @@ export function GroupSheet({ visible, mode, initial, focus, onSubmit, onClose, r
         </View>
         <ButtonPair>
           <Button label={mode === 'create' ? G.create : G.done} onPress={submit} fullWidth />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+          <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
         </ButtonPair>
       </View>
     </Sheet>

@@ -404,7 +404,7 @@ export default function BrowserHistoryScreen() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="清除搜索"
           value={text}
           onChangeText={setText}
           placeholder={historyCopy.searchPlaceholder}

@@ -56,7 +56,7 @@ function check(name, cond, extra) {
   check('game: repack, fitgirl, gog', k('Game [FitGirl Repack]') === 'game' && k('Game GOG') === 'game' && k('Game-CODEX') === 'game');
   check('archive: zip, rar, 7z', k('stuff.zip') === 'archive' && k('stuff.rar') === 'archive' && k('stuff.7z') === 'archive');
   check('image: jpg, wallpaper', k('photo.jpg') === 'image' && k('4 Wallpaper pack') === 'image');
-  check('unknown name is unknown', k('random thing') === 'unknown');
+  check('unknown name is unknown', k('random thing') === '未知');
 
   console.log('\n[age]');
   const meta = await import('../utils/search/age.ts');
@@ -143,7 +143,7 @@ function check(name, cond, extra) {
 
   console.log('\n[settings: search sources]');
   const sp = read('app/settings/search-providers.tsx');
-  check('sources: needs-a-check section on top', /Needs a quick check/.test(sp) && /sourceCheckCopy\.tap/.test(sp) && copy.sourceCheckCopy.tap === 'Tap ? to open the site once' && sp.indexOf('Needs a quick check') < sp.indexOf('What sources to show'));
+  check('sources: needs-a-check section on top', /Needs a quick check/.test(sp) && /sourceCheckCopy\.tap/.test(sp) && copy.sourceCheckCopy.tap === '点按 ? 可打开一次该站点' && sp.indexOf('需要快速检查') < sp.indexOf('显示哪些源'));
   check('sources: opens the solver', /CloudflareSolverSheet/.test(sp) && /solverUrl=\{solving\.page\}/.test(sp));
   const onSolved = sp.slice(sp.indexOf('onSolved={'), sp.indexOf('/>', sp.indexOf('onSolved={')));
   check('sources: a passed check asks the source, and only an answer takes the mark away', /askAfterCheck\(/.test(onSolved) && !/needsCheck/.test(onSolved) && /if \(r\.ok\) update\(\(p\) => \(\{ needsCheck:/.test(sp));

@@ -64,45 +64,45 @@ export default function NetworkAdvancedSettings() {
       <Stack.Screen options={{ headerShown: false }} />
       <NetworkRestartBanner restartPending={restartPending} busy={busy} onRestart={() => void restart()} />
 
-      <SectionHeader title="Connection" />
+      <SectionHeader title="连接" />
       <Card>
-        <ListRow title="Incoming port" value={String(n.listeningPort)} onPress={() => setField('port')} />
-        <ListRow title="UPnP" subtitle="Open the port on your router." accessory={sw('UPnP', n.upnpEnabled, (v) => set({ upnpEnabled: v }))} />
-        <ListRow title="DHT" subtitle="Find peers without a tracker." accessory={sw('DHT', n.dhtEnabled, (v) => set({ dhtEnabled: v }))} />
-        <ListRow title="Local peer discovery" subtitle="Find peers on your Wi-Fi." accessory={sw('Local peer discovery', n.lsdEnabled, (v) => set({ lsdEnabled: v }))} />
+        <ListRow title="传入端口" value={String(n.listeningPort)} onPress={() => setField('port')} />
+        <ListRow title="UPnP" subtitle="在路由器上开放该端口。" accessory={sw('UPnP', n.upnpEnabled, (v) => set({ upnpEnabled: v }))} />
+        <ListRow title="DHT" subtitle="无需追踪器也能发现节点。" accessory={sw('DHT', n.dhtEnabled, (v) => set({ dhtEnabled: v }))} />
+        <ListRow title="本地节点发现" subtitle="在你的 Wi-Fi 中发现节点。" accessory={sw('本地节点发现', n.lsdEnabled, (v) => set({ lsdEnabled: v }))} />
       </Card>
 
-      <SectionHeader title="Proxy" />
+      <SectionHeader title="代理" />
       <Card>
         <ListRow title="SOCKS5 proxy" accessory={sw('SOCKS5 proxy', n.proxy.enabled, (v) => setProxy({ enabled: v, type: 'SOCKS5' }))} />
         {n.proxy.enabled ? (
           <>
-            <ListRow title="Host" value={proxyHostValue} onPress={() => setField('proxyHost')} />
-            <ListRow title="Port" value={String(n.proxy.port)} onPress={() => setField('proxyPort')} />
-            <ListRow title="Username" value={n.proxy.username || 'None'} onPress={() => setField('proxyUser')} />
-            <ListRow title="Password" value={n.proxy.password ? '••••••' : 'None'} onPress={() => setField('proxyPass')} />
+            <ListRow title="主机" value={proxyHostValue} onPress={() => setField('proxyHost')} />
+            <ListRow title="端口" value={String(n.proxy.port)} onPress={() => setField('proxyPort')} />
+            <ListRow title="用户名" value={n.proxy.username || '无'} onPress={() => setField('proxyUser')} />
+            <ListRow title="密码" value={n.proxy.password ? '••••••' : '无'} onPress={() => setField('proxyPass')} />
           </>
         ) : null}
       </Card>
-      <Caption>Peer and web traffic only</Caption>
+      <Caption>仅节点与网页流量</Caption>
 
-      <SectionHeader title="Encryption" />
+      <SectionHeader title="加密" />
       <Card>
         <ListRow title={copy.encryptionTitle} subtitle={encryption.title} pressableRef={encryptionRowRef} onPress={() => setEncryptionOpen(true)} />
       </Card>
       <Caption>{copy.encryptionCaption}</Caption>
 
-      <SectionHeader title="IP blocklist" />
+      <SectionHeader title="IP 黑名单" />
       <Card>
         <ListRow
-          title="Block bad addresses"
+          title="拦截恶意地址"
           subtitle={blocklistLine.text}
           subtitleTone={blocklistLine.danger ? 'danger' : undefined}
-          accessory={sw('Block bad addresses', n.ipFilterEnabled && !!n.ipFilterPath, (v) => set({ ipFilterEnabled: v && !!n.ipFilterPath }))}
+          accessory={sw('拦截恶意地址', n.ipFilterEnabled && !!n.ipFilterPath, (v) => set({ ipFilterEnabled: v && !!n.ipFilterPath }))}
         />
       </Card>
       {fileError ? <Banner tone="danger" title={fileError} actionLabel="Retry" onAction={pickBlocklist} /> : null}
-      <Button label={n.ipFilterPath ? 'Choose another file' : 'Choose blocklist file'} variant="secondary" onPress={pickBlocklist} />
+      <Button label={n.ipFilterPath ? '选择其他文件' : '选择黑名单文件'} variant="secondary" onPress={pickBlocklist} />
 
       <Sheet visible={encryptionOpen} onClose={() => setEncryptionOpen(false)} title={copy.encryptionTitle} returnFocusRef={encryptionRowRef} testID="encryption-sheet">
         {ENCRYPTION_CHOICES.map((o) => (
@@ -124,11 +124,11 @@ export default function NetworkAdvancedSettings() {
       </Sheet>
       <InputSheet
         visible={field === 'port'}
-        title="Incoming port"
-        subtitle="Enter a port from 1024 to 65535."
+        title="传入端口"
+        subtitle="请输入 1024 到 65535 之间的端口。"
         initial={String(n.listeningPort)}
         numeric
-        validate={(r) => (parseIntIn(r, 1024, 65535) === null ? 'Enter a whole number from 1024 to 65535.' : null)}
+        validate={(r) => (parseIntIn(r, 1024, 65535) === null ? '请输入 1024 到 65535 之间的整数。' : null)}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           const v = parseIntIn(r, 1024, 65535);
@@ -138,10 +138,10 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyHost'}
-        title="Proxy host"
+        title="代理主机"
         initial={n.proxy.host}
         placeholder="127.0.0.1"
-        validate={(r) => (/^[A-Za-z0-9.\-]+$/.test(r) ? null : 'Enter a host name or IP address.')}
+        validate={(r) => (/^[A-Za-z0-9.\-]+$/.test(r) ? null : '请输入主机名或 IP 地址。')}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           setProxy({ host: r });
@@ -150,11 +150,11 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyPort'}
-        title="Proxy port"
-        subtitle="Enter a port from 1 to 65535."
+        title="代理端口"
+        subtitle="请输入 1 到 65535 之间的端口。"
         initial={String(n.proxy.port)}
         numeric
-        validate={(r) => (parseIntIn(r, 1, 65535) === null ? 'Enter a whole number from 1 to 65535.' : null)}
+        validate={(r) => (parseIntIn(r, 1, 65535) === null ? '请输入 1 到 65535 之间的整数。' : null)}
         onClose={() => setField(null)}
         onSubmit={(r) => {
           const v = parseIntIn(r, 1, 65535);
@@ -164,8 +164,8 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyUser'}
-        title="Proxy username"
-        subtitle="Leave empty for none."
+        title="代理用户名"
+        subtitle="不使用请留空。"
         initial={n.proxy.username ?? ''}
         validate={() => null}
         onClose={() => setField(null)}
@@ -176,8 +176,8 @@ export default function NetworkAdvancedSettings() {
       />
       <InputSheet
         visible={field === 'proxyPass'}
-        title="Proxy password"
-        subtitle="Leave empty for none."
+        title="代理密码"
+        subtitle="不使用请留空。"
         initial={n.proxy.password ?? ''}
         secure
         validate={() => null}

@@ -147,12 +147,12 @@ export function sameWatch(a: { query: string; category: string }, b: { query: st
 
 export type AddResult = { ok: true; list: Watch[]; watch: Watch } | { ok: false; error: string };
 
-const CAP_MESSAGE = `You can watch up to ${MAX_WATCHES} titles. Delete one first.`;
-const DUPLICATE_MESSAGE = 'You are already watching that.';
+const CAP_MESSAGE = `最多可监视 ${MAX_WATCHES} 个条目。请先删除一个。`;
+const DUPLICATE_MESSAGE = '你已关注该内容。';
 
 export function addWatch(list: readonly Watch[], input: WatchInput, now: number, rand?: () => number): AddResult {
   const w = newWatch(input, now, rand);
-  if (!w.query) return { ok: false, error: 'Type what to watch for.' };
+  if (!w.query) return { ok: false, error: '请输入要监视的内容。' };
   if (list.some((x) => sameWatch(x, w))) return { ok: false, error: DUPLICATE_MESSAGE };
   if (list.length >= MAX_WATCHES) return { ok: false, error: CAP_MESSAGE };
   return { ok: true, list: [...list, w], watch: w };
@@ -273,12 +273,12 @@ export type RiskHandling = 'none' | 'held' | 'marked';
 export function watchNotificationText(w: Watch, r: MergedResult, risk: RiskHandling = 'none'): { title: string; text: string } {
   const p = parseRelease(r.name);
   const name = (p.title ?? '').trim() || w.query;
-  const title = `${name}${p.resolution ? ` ${p.resolution}p` : ''} is up${risk === 'held' ? ' on a risky source' : ''}`;
+  const title = `${name}${p.resolution ? ` ${p.resolution}p` : ''} 已上线${risk === 'held' ? ' 来自有风险的源' : ''}`;
   const parts: string[] = [];
   if (r.sizeBytes !== undefined && r.sizeBytes > 0) parts.push(formatBytes(r.sizeBytes));
-  if (r.seeders !== undefined && r.seeders >= 0) parts.push(`${r.seeders} sharing`);
-  if (risk === 'marked') parts.push('risky source');
-  return { title, text: parts.length > 0 ? parts.join(' · ') : 'New result' };
+  if (r.seeders !== undefined && r.seeders >= 0) parts.push(`${r.seeders} 人在做种`);
+  if (risk === 'marked') parts.push('有风险的源');
+  return { title, text: parts.length > 0 ? parts.join(' · ') : '新结果' };
 }
 
 export function openUrl(w: Pick<Watch, 'query' | 'category'>): string {
@@ -347,26 +347,26 @@ export function notificationId(watchId: string): number {
 // ---------------------------------------------------------------- copy for the list
 
 export function lastCheckedText(at: number, now: number): string {
-  if (!at) return 'Not checked yet';
+  if (!at) return '尚未检查';
   const mins = Math.floor((now - at) / 60000);
-  if (mins < 1) return 'Checked just now';
-  if (mins < 60) return `Checked ${mins} min ago`;
+  if (mins < 1) return '刚刚检查过';
+  if (mins < 60) return `${mins} 分钟前检查`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Checked ${hours} h ago`;
+  if (hours < 24) return `${hours} 小时前检查`;
   const days = Math.floor(hours / 24);
-  return `Checked ${days} ${plural(days, 'day', 'days')} ago`;
+  return `${days} ${plural(days, 'day', 'days')} 前检查`;
 }
 
 export function filtersLine(w: Watch): string {
   const parts: string[] = [];
-  if (w.minResolution !== undefined) parts.push(`${w.minResolution}p or better`);
-  if (w.maxSizeGb !== undefined) parts.push(`up to ${w.maxSizeGb} GB`);
+  if (w.minResolution !== undefined) parts.push(`${w.minResolution}p 或更高`);
+  if (w.maxSizeGb !== undefined) parts.push(`最大 ${w.maxSizeGb} GB`);
   if (w.mustContain.length > 0) parts.push(w.mustContain.join(', '));
-  return parts.length > 0 ? parts.join(' · ') : 'Any quality';
+  return parts.length > 0 ? parts.join(' · ') : '任意清晰度';
 }
 
 export function intervalLabel(h: IntervalHours): string {
-  return h === 1 ? 'Every hour' : h === 24 ? 'Every day' : `Every ${h} hours`;
+  return h === 1 ? '每小时' : h === 24 ? '每天' : `每 ${h} 小时`;
 }
 
 // Preserve non-Latin titles, which the ordinary ASCII match can collapse to an empty string.
@@ -377,9 +377,9 @@ export function watchIdentity(w: Watch): string {
 
 /** Validate the whole batch before the tolerant watch reader can drop or truncate rows. */
 export function checkedWatches(raw: unknown): Watch[] {
-  if (!Array.isArray(raw) || raw.length > MAX_WATCHES) throw new Error('Invalid watch list');
+  if (!Array.isArray(raw) || raw.length > MAX_WATCHES) throw new Error('监视列表无效');
   const rows = normalizeWatches(raw);
-  if (rows.length !== raw.length) throw new Error('Unreadable watch');
+  if (rows.length !== raw.length) throw new Error('无法读取的监视项');
   const ids = new Set<string>();
   const titles = new Set<string>();
   rows.forEach((row, i) => {
@@ -387,7 +387,7 @@ export function checkedWatches(raw: unknown): Watch[] {
     if (!row.id.trim() || ids.has(row.id) || titles.has(watchIdentity(row)) ||
         original.query.trim().replace(/\s+/g, ' ') !== row.query ||
         (original.category !== undefined && original.category !== row.category)) {
-      throw new Error('Ambiguous watch');
+      throw new Error('有歧义的监视项');
     }
     ids.add(row.id);
     titles.add(watchIdentity(row));

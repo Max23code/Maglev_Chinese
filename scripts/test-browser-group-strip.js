@@ -6,7 +6,7 @@ const { createApp } = require('./lib/render-screen');
 async function run() {
   const app = createApp({ realUi: true, fontScale: 2 });
   const { GroupStrip } = app.use('components/browser/GroupStrip');
-  assert.equal(app.use('constants/copy').browserTabs.groups.stripSetting, 'Site icons');
+  assert.equal(app.use('constants/copy').browserTabs.groups.stripSetting, '站点图标');
   const tabs = [
     { id: 'a', url: 'https://first.example/news', title: 'News' },
     { id: 'b', url: 'https://first.example/map', title: 'News' },
@@ -28,9 +28,9 @@ async function run() {
   const style = (p) => Object.assign({}, ...p.style);
   await app.mount(strip());
   assert.match(app.text, /Travel.*first.example.*New tab/);
-  const fades = () => app.all('View').filter((v) => v.testID === 'group-strip-fade');
+  const fades = () => app.all('查看').filter((v) => v.testID === 'group-strip-fade');
   assert.equal(fades().length, 0);
-  assert.equal(app.all('Image').length, 0);
+  assert.equal(app.all('图片').length, 0);
   assert.equal(button('Close News'), undefined);
   await app.show(strip({ showIcons: true }));
   assert.equal(fades().length, 2);
@@ -39,9 +39,9 @@ async function run() {
     assert.equal(edge.importantForAccessibility, 'no-hide-descendants');
   }
   assert.equal(app.find('ScrollView').contentContainerStyle.paddingHorizontal, 16);
-  assert.deepEqual(app.all('Image').map((i) => i.source.uri), ['file:///first.png', 'file:///first.png']);
+  assert.deepEqual(app.all('图片').map((i) => i.source.uri), ['file:///first.png', 'file:///first.png']);
   assert.equal(app.all('Pressable').length, tabs.length + 2, 'one button per tab plus overview and add');
-  assert.equal(app.all('View').filter((v) => v.testID === 'group-strip-close').length, 1);
+  assert.equal(app.all('查看').filter((v) => v.testID === 'group-strip-close').length, 1);
   const count = app.find('Text', (t) => t.children === tabs.length);
   const { groupColors } = app.use('constants/theme');
   assert.equal([count.style].flat().at(-1).color, groupColors.blue.dark, 'readable count matches the group arrow');
@@ -51,7 +51,7 @@ async function run() {
   const first = 'News, first.example, 1 of 3';
   const next = 'News, first.example, 2 of 3';
   const close = (label) => 'Close ' + label;
-  const bar = app.find('View', (v) => v.testID === 'group-strip');
+  const bar = app.find('查看', (v) => v.testID === 'group-strip');
   bar.ref.current = { measureInWindow: (report) => report(0, 600, 320, 56) };
   const obstacles = [];
   for (const read of noticeObstacleReads()) read((edges) => obstacles.push(edges));
@@ -112,7 +112,7 @@ async function run() {
   await press('Close New tab, 3 of 3');
   assert.equal(actions.at(-1), 'close:c');
   await app.show(strip({ showIcons: true, tabs: tabs.map((t) => ({ ...t, private: true })) }));
-  assert.equal(app.all('Image').length, 0, 'private group ignores cached site icons');
+  assert.equal(app.all('图片').length, 0, 'private group ignores cached site icons');
   scroll.ref(null);
   await app.show(strip());
   assert.equal(button('Close News'), undefined);
@@ -180,7 +180,7 @@ async function run() {
   }
   await app.show(strip({ showIcons: true, onClose: undefined }));
   assert.equal(button(first).accessibilityState.selected, true);
-  assert.equal(app.all('View').some((v) => v.testID === 'group-strip-close'), false);
+  assert.equal(app.all('查看').some((v) => v.testID === 'group-strip-close'), false);
   const beforeDisabled = actions.slice();
   await press(first);
   await app.show(strip());

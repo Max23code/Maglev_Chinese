@@ -33,26 +33,26 @@ export function sha1Hex(data: Uint8Array): string {
 
 /** Index just past the bencoded value that starts at `p`. Throws on malformed data. */
 function skipValue(b: Uint8Array, p: number, depth = 0): number {
-  if (depth > 32 || p >= b.length) throw new Error('bad bencode');
+  if (depth > 32 || p >= b.length) throw new Error('bencode 格式错误');
   const c = b[p];
   if (c === 0x69) { // i<n>e
     while (p < b.length && b[p] !== 0x65) p++;
-    if (p >= b.length) throw new Error('bad bencode');
+    if (p >= b.length) throw new Error('bencode 格式错误');
     return p + 1;
   }
   if (c === 0x6c || c === 0x64) { // l...e / d...e
     p++;
     while (p < b.length && b[p] !== 0x65) p = skipValue(b, p, depth + 1);
-    if (p >= b.length) throw new Error('bad bencode');
+    if (p >= b.length) throw new Error('bencode 格式错误');
     return p + 1;
   }
   if (c >= 0x30 && c <= 0x39) { // <len>:<bytes>
     let n = 0;
     while (p < b.length && b[p] >= 0x30 && b[p] <= 0x39) n = n * 10 + (b[p++] - 0x30);
-    if (b[p] !== 0x3a || p + 1 + n > b.length) throw new Error('bad bencode');
+    if (b[p] !== 0x3a || p + 1 + n > b.length) throw new Error('bencode 格式错误');
     return p + 1 + n;
   }
-  throw new Error('bad bencode');
+  throw new Error('bencode 格式错误');
 }
 
 const text = (b: Uint8Array, s: number, e: number): string => new TextDecoder().decode(b.subarray(s, e));
@@ -65,7 +65,7 @@ export function readTorrent(bytes: Uint8Array): { infoHash: string; announce?: s
   let info: [number, number] | undefined;
   let announce: string | undefined;
   try {
-    if (bytes[0] !== 0x64) throw new Error('not a dictionary');
+    if (bytes[0] !== 0x64) throw new Error('不是字典');
     let p = 1;
     while (p < bytes.length && bytes[p] !== 0x65) {
       const keyEnd = skipValue(bytes, p);
@@ -76,9 +76,9 @@ export function readTorrent(bytes: Uint8Array): { infoHash: string; announce?: s
       p = valEnd;
     }
   } catch {
-    throw new ProviderError('parse', 'Not a torrent file');
+    throw new ProviderError('parse', '不是种子文件');
   }
-  if (!info) throw new ProviderError('parse', 'No info section in the torrent file');
+  if (!info) throw new ProviderError('parse', '种子文件里没有 info 段');
   return { infoHash: sha1Hex(bytes.subarray(info[0], info[1])), announce };
 }
 
@@ -94,17 +94,17 @@ export async function fetchTorrentBytes(url: string, signal: AbortSignal, userAg
   try {
     res = await guardedFetch(url, { signal: request.signal, headers: { 'User-Agent': userAgent, Accept: 'application/x-bittorrent' }, credentials: 'omit', allowOwnStart });
   } catch (e) {
-    if (signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (signal.aborted) throw new ProviderError('cancelled', '已取消');
+    throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
   }
   if (!res.ok) throw new ProviderError('http', `HTTP ${res.status}`, res.status);
   let bytes: Uint8Array | null;
   try {
     bytes = await readCapped(res, maxBytes, request.stop);
   } catch (e) {
-    if (signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (signal.aborted) throw new ProviderError('cancelled', '已取消');
+    throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
   }
-  if (!bytes) throw new ProviderError('parse', 'Torrent file is too large');
+  if (!bytes) throw new ProviderError('parse', '种子文件过大');
   return bytes;
 }

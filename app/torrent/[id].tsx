@@ -122,10 +122,10 @@ function useMachine<S, E, F>(
 const RESUME_INVITES_CHOICE_MS = 5000;
 
 const TABS = [
-  { value: 'files', label: 'Files' },
-  { value: 'peers', label: 'Peers' },
-  { value: 'trackers', label: 'Trackers' },
-  { value: 'pieces', label: 'Pieces' },
+  { value: 'files', label: '文件' },
+  { value: 'peers', label: '节点' },
+  { value: 'trackers', label: '追踪器' },
+  { value: 'pieces', label: '分块' },
 ] as const;
 
 interface Notice {
@@ -280,7 +280,7 @@ export default function TorrentDetailScreen() {
           break;
         case 'call':
           if (!id) {
-            send({ type: 'ERR', message: 'Torrent not found.' });
+            send({ type: 'ERR', message: '未找到种子。' });
             break;
           }
           if (e.fn === 'addTrackers') {
@@ -288,9 +288,9 @@ export default function TorrentDetailScreen() {
               .addTrackers(id, e.urls)
               .then((res) => {
                 if (res.ok) send({ type: 'OK', addedCount: res.added });
-                else send({ type: 'ERR', message: res.debugMessage || "Couldn't add the trackers." });
+                else send({ type: 'ERR', message: res.debugMessage || "无法添加追踪器。" });
               })
-              .catch(() => send({ type: 'ERR', message: "Couldn't add the trackers. Try again." }));
+              .catch(() => send({ type: 'ERR', message: "无法添加追踪器。请重试。" }));
           } else {
             const url = e.url;
             maglevEngine
@@ -300,10 +300,10 @@ export default function TorrentDetailScreen() {
                   setHiddenTrackers((h) => [...h, url]);
                   send({ type: 'OK' });
                 } else {
-                  send({ type: 'ERR', message: res.debugMessage || "Couldn't remove the tracker." });
+                  send({ type: 'ERR', message: res.debugMessage || "无法移除追踪器。" });
                 }
               })
-              .catch(() => send({ type: 'ERR', message: "Couldn't remove the tracker." }));
+              .catch(() => send({ type: 'ERR', message: "无法移除追踪器。" }));
           }
           break;
         default:
@@ -590,15 +590,15 @@ export default function TorrentDetailScreen() {
     fileShareInFlight.current = true;
     setFileShareBusy(true);
     setFileShareError(null);
-    const fallback = "Couldn't open Share. Try again.";
+    const fallback = "无法打开分享。请重试。";
     try {
       const result = await maglevEngine.shareFiles(id, fileShare.files);
       if (result.ok) return;
       const text =
-        result.code === 'NOT_FOUND' ? 'Some files are missing. Check the selection and try again.' :
-        result.code === 'INVALID_STATE' ? 'Some files are no longer ready to share. Check the selection and try again.' :
-        result.code === 'PERMISSION' ? "Maglev can't read some files. Check their folder and try again." :
-        result.code === 'NO_APP' ? 'No app is available to receive these files.' : fallback;
+        result.code === 'NOT_FOUND' ? '部分文件已缺失。请检查所选内容后重试。' :
+        result.code === 'INVALID_STATE' ? '部分文件已无法分享。请检查所选内容后重试。' :
+        result.code === 'PERMISSION' ? "Maglev 无法读取部分文件。请检查其所在文件夹后重试。" :
+        result.code === 'NO_APP' ? '没有可接收这些文件的应用。' : fallback;
       setFileShareError({ selection, text });
     } catch {
       setFileShareError({ selection, text: fallback });
@@ -1023,23 +1023,23 @@ export default function TorrentDetailScreen() {
       {snap.state === 'CHECKING' || snap.state === 'INITIALIZING' || snap.state === 'MOVING' || heldByFiles || snap.allSkipped || doneForGood ? null : (
         <IconButton
           icon={btnRunning ? 'pause' : btn?.state === 'ERROR' ? 'retry' : 'play'}
-          accessibilityLabel={btnRunning ? 'Pause' : btn?.state === 'ERROR' ? 'Retry' : 'Resume'}
+          accessibilityLabel={btnRunning ? '暂停' : btn?.state === 'ERROR' ? 'Retry' : '继续'}
           onPress={ruleResume ? handleResumeAnyway : handlePlayPause}
         />
       )}
-      <IconButton icon="more" accessibilityLabel="More options" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
+      <IconButton icon="more" accessibilityLabel="更多选项" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
     </>
   ) : null;
 
   if (!id || status === 'missing') {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="种子" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.notFound.title}
           body={empty.detail.notFound.body}
-          primary={{ label: 'Back to transfers', onPress: goBack }}
+          primary={{ label: '返回传输', onPress: goBack }}
         />
       </Screen>
     );
@@ -1047,10 +1047,10 @@ export default function TorrentDetailScreen() {
 
   if (status === 'loading' && !detail) {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="种子" onBack={goBack}>
         <View style={styles.centered} accessibilityLiveRegion="polite">
           <View style={styles.loadingBar}>
-            <ProgressBar indeterminate accessibilityLabel="Loading torrent" />
+            <ProgressBar indeterminate accessibilityLabel="正在加载种子" />
           </View>
           <Text style={styles.muted}>Loading…</Text>
         </View>
@@ -1060,14 +1060,14 @@ export default function TorrentDetailScreen() {
 
   if (status === 'error' && !detail) {
     return (
-      <Screen title="Torrent" onBack={goBack}>
+      <Screen title="种子" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.loadFailed.title}
           body={error ?? undefined}
           primary={{ label: 'Retry', onPress: retry }}
-          secondary={{ label: 'Back', onPress: goBack }}
+          secondary={{ label: '返回', onPress: goBack }}
         />
       </Screen>
     );
@@ -1092,12 +1092,12 @@ export default function TorrentDetailScreen() {
   const errorButtons: { action: ErrorAction; label: string; variant: 'primary' | 'secondary' }[] = [];
   if (errorMap) {
     const labels: Record<ErrorAction, string> = {
-      freeSpace: 'Free up space',
-      move: 'Move',
-      pickFolder: 'Pick folder again',
-      filesMissing: 'Recheck',
+      freeSpace: '清理空间',
+      move: '移动',
+      pickFolder: '重新选择文件夹',
+      filesMissing: '重新检查',
       retry: 'Retry',
-      recheck: 'Recheck',
+      recheck: '重新检查',
       none: '',
     };
     if (errorMap.primary !== 'none') errorButtons.push({ action: errorMap.primary, label: labels[errorMap.primary], variant: 'primary' });
@@ -1223,7 +1223,7 @@ export default function TorrentDetailScreen() {
     <View>
       {/* The whole name, under back and the actions. While a magnet is still resolving it reads "Torrent", as the header did. */}
       <View style={styles.nameRow}>
-        <LongName name={snap.name || 'Torrent'} heading testID="detail-name" />
+        <LongName name={snap.name || '种子'} heading testID="detail-name" />
       </View>
       {snap.sortFallback && snap.sortedInto ? (
         <View style={styles.block}>
@@ -1277,12 +1277,12 @@ export default function TorrentDetailScreen() {
         progress={frac}
         tone={tone}
         flow={boosting ? 'boost' : null}
-        barLabel={moving ? 'Move progress' : 'Download progress'}
+        barLabel={moving ? '移动进度' : '下载进度'}
       >
         {compact && snap.state === 'DOWNLOADING' ? <CompactLine down={snap.downBps} up={snap.upBps} etaSecs={snap.etaSecs > 0 ? snap.etaSecs : undefined} bolt={boosting} /> : null}
         {compact && snap.state === 'SEEDING' ? <CompactLine up={snap.upBps} /> : null}
         {limitSummary ? (
-          <View style={styles.limitRow} accessibilityLabel={`Speed limit: ${limitSummary}`}>
+          <View style={styles.limitRow} accessibilityLabel={`速度限制：${limitSummary}`}>
             <PixelIcon name="speed-limit" size={16} color={colors.textMuted} />
             <Text style={styles.limitText}>{limitSummary}</Text>
           </View>
@@ -1367,8 +1367,8 @@ export default function TorrentDetailScreen() {
 
       {snap.oldFolder ? (
         <View style={[styles.block, { gap: spacing.sm }]}>
-          <Text style={styles.muted}>{`The old files are still in ${friendlyPath(snap.oldFolder)}.`}</Text>
-          <Button label="Open folder" icon="folder" variant="secondary" onPress={() => void openOldFolder()} />
+          <Text style={styles.muted}>{`旧文件仍在 ${friendlyPath(snap.oldFolder)} 中。`}</Text>
+          <Button label="打开文件夹" icon="folder" variant="secondary" onPress={() => void openOldFolder()} />
         </View>
       ) : null}
 
@@ -1377,15 +1377,15 @@ export default function TorrentDetailScreen() {
         <InfoRows>
           {snap.outputFolder ? (
             <InfoRow
-              label="Saved to"
+              label="保存至"
               value={friendlyPath(snap.outputFolder)}
               onPress={() => void openSavedFolder()}
-              accessibilityLabel={`Saved to ${friendlyPath(snap.outputFolder)}. Opens the folder.`}
+              accessibilityLabel={`已保存到 ${friendlyPath(snap.outputFolder)}。点击打开文件夹。`}
             />
           ) : null}
           <TimeRows addedAt={snap.addedAt} finishedAt={snap.finishedAt} />
           <InfoRow
-            label="Speed"
+            label="速度"
             valueNode={
               <Text style={[styles.speedValue, stackInfo && styles.valueLeft]}>
                 <Text style={{ color: colors.download }}>{`↓\u00A0${formatSpeed(snap.downBps)}`}</Text>
@@ -1396,7 +1396,7 @@ export default function TorrentDetailScreen() {
             expanded={speedOpen}
             onPress={() => setSpeedOpen((v) => !v)}
             accessibilityLabel={`Speed: down ${formatSpeed(snap.downBps)}, up ${formatSpeed(snap.upBps)}`}
-            accessibilityHint={speedOpen ? 'Hides the chart' : 'Shows the chart'}
+            accessibilityHint={speedOpen ? '隐藏图表' : '显示图表'}
           />
           {/* Kept mounted while folded so the chart keeps its history. */}
           <View style={speedOpen ? styles.speedChart : styles.hidden}>
@@ -1406,7 +1406,7 @@ export default function TorrentDetailScreen() {
       </View>
 
       <View style={styles.tabs}>
-        <SegmentedControl options={TABS} value={tab} onChange={setTab} accessibilityLabel="Detail section" />
+        <SegmentedControl options={TABS} value={tab} onChange={setTab} accessibilityLabel="详情分区" />
       </View>
       {tab === 'files' && files.length > 1 ? (
         <View style={styles.filterBlock} onLayout={(e) => { filterBlockY.current = e.nativeEvent.layout.y; }}>
@@ -1434,7 +1434,7 @@ export default function TorrentDetailScreen() {
           {trackers.length > 0 ? <Text style={styles.muted}>{trackerListCopy.count(trackers.length)}</Text> : <View />}
           {!snap.privateDiscovery && (
             <Button
-              label="Add tracker"
+              label="添加追踪器"
               icon="plus"
               variant="secondary"
               disabled={moving}
@@ -1609,7 +1609,7 @@ export default function TorrentDetailScreen() {
           >
             <View style={[styles.selectHead, stackSelectHead && styles.selectHeadStacked]}>
               <View style={[styles.selectHeadLead, !stackSelectHead && styles.selectHeadLeadInline]}>
-                <IconButton icon="close" accessibilityLabel="Stop selecting" onPress={() => setSelection(null)} />
+                <IconButton icon="close" accessibilityLabel="停止选择" onPress={() => setSelection(null)} />
                 <Text
                   style={styles.selectCount}
                   onTextLayout={stackSelectHead ? undefined : (e) => e.nativeEvent.lines.length > 1 && onSelectHeadWrap()}
@@ -1641,16 +1641,16 @@ export default function TorrentDetailScreen() {
                       onTextLayout={stackSharePair ? undefined : (e) => e.nativeEvent.lines.length > 1 && onSharePairWrap()}
                       onLayout={stackSharePair ? undefined : (e) => e.nativeEvent.layout.height > type.size.base * fontScale * 1.9 && onSharePairWrap()}
                     >
-                      {allShown ? 'Select none' : 'Select all'}
+                      {allShown ? '全不选' : '全选'}
                     </Text>
                   </PressableScale>
                 </View>
                 <View style={stackSharePair ? undefined : styles.selectShareAction} onLayout={stackSharePair ? measureStackedAction : undefined}>
                   <Button
-                    label="Share"
+                    label="分享"
                     icon="share"
                     variant="ghost"
-                    accessibilityLabel="Share selected files"
+                    accessibilityLabel="分享所选文件"
                     minHeight={stackedPairMin}
                     compact={!stackSharePair}
                     onLabelWrap={stackSharePair ? undefined : onSharePairWrap}
@@ -1702,7 +1702,7 @@ export default function TorrentDetailScreen() {
               {(choice?.buttons ?? []).filter((b) => b.variant === 'primary').map((b) => (
                 <Button key={b.id} label={b.label} fullWidth onPress={() => handleBannerButton(b.id)} />
               ))}
-              <Button label="Cancel" variant="secondary" fullWidth onPress={() => setChoiceOpen(false)} />
+              <Button label="取消" variant="secondary" fullWidth onPress={() => setChoiceOpen(false)} />
             </ButtonPair>
           </>
         }
@@ -1718,7 +1718,7 @@ export default function TorrentDetailScreen() {
           setPrioTarget(null);
           setPrioError(null);
         }}
-        title={prioTarget && prioTarget.length > 1 ? `${prioTarget.length} files` : 'File priority'}
+        title={prioTarget && prioTarget.length > 1 ? `${prioTarget.length} files` : '文件优先级'}
         subtitle={
           prioTarget && prioTarget.length === 1
             ? files.find((f) => f.index === prioTarget[0])?.path.split('/').pop()
@@ -1909,10 +1909,10 @@ function SelectedFileActions({
   onRemove: () => void;
 }) {
   const actions: { label: string; icon: PixelIconName; accessibilityLabel: string; onPress: () => void; destructive?: boolean }[] = [
-    { label: 'First', icon: 'priority-first', accessibilityLabel: 'Download these first', onPress: () => onPriority('first') },
-    { label: 'Normal', icon: 'download', accessibilityLabel: 'Download these normally', onPress: () => onPriority('normal') },
-    { label: 'Skip', icon: 'checkbox-empty', accessibilityLabel: "Don't download these", onPress: () => onPriority('skip') },
-    { label: 'Remove', icon: 'trash', accessibilityLabel: 'Delete these files from your phone', onPress: onRemove, destructive: true },
+    { label: '优先', icon: 'priority-first', accessibilityLabel: '优先下载这些', onPress: () => onPriority('first') },
+    { label: '普通', icon: 'download', accessibilityLabel: '正常下载这些', onPress: () => onPriority('normal') },
+    { label: '跳过', icon: 'checkbox-empty', accessibilityLabel: "不下载这些", onPress: () => onPriority('skip') },
+    { label: 'Remove', icon: 'trash', accessibilityLabel: '从手机中删除这些文件', onPress: onRemove, destructive: true },
   ];
   const rows = stacked ? [actions.slice(0, 2), actions.slice(2)] : [actions];
   return (

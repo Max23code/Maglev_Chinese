@@ -39,7 +39,7 @@ function check(name, cond, extra) {
   l = B.addTo(l, 'https://b.com/p', 'Beta', 2, 'b').list;
   l = B.addTo(l, 'https://c.com/', 'Gamma', 3, 'c').list;
   check('isBookmarkedIn', B.isBookmarkedIn(l, 'https://b.com/p#x') && !B.isBookmarkedIn(l, 'https://b.com/q'));
-  check('rename', B.renameIn(l, 'a', 'New')[0].title === 'New' && B.renameIn(l, 'a', ' ')[0].title === 'a.com');
+  check('rename', B.renameIn(l, 'a', '新')[0].title === '新' && B.renameIn(l, 'a', ' ')[0].title === 'a.com');
   check('move to front and end', B.moveIn(l, 'c', 0).map((x) => x.id).join() === 'c,a,b' && B.moveIn(l, 'a', 99).map((x) => x.id).join() === 'b,c,a');
   check('move unknown id changes nothing', B.moveIn(l, 'nope', 0).map((x) => x.id).join() === 'a,b,c');
   const without = B.removeFrom(l, 'b');
@@ -236,15 +236,15 @@ function check(name, cond, extra) {
   check('round trip keeps dates to the second', back.links[0].addedAt === 1600000100000 && back.links[1].addedAt === null && back.links[2].addedAt === 1700000000000);
   check('export of nothing is still a valid file', links(BF.bookmarksToHtml([])).links.length === 0);
   check('a full list round-trips', links(BF.bookmarksToHtml(big)).links.length === B.BOOKMARK_CAP);
-  check('file name', BF.bookmarksFileName(new Date(2026, 11, 9, 23, 59).getTime()) === 'maglev-bookmarks-2026-12-09.html');
+  check('文件名', BF.bookmarksFileName(new Date(2026, 11, 9, 23, 59).getTime()) === 'maglev-bookmarks-2026-12-09.html');
 
   console.log('[import copy]');
   const ic = bookmarkCopy.importResult;
   check('added with duplicates', ic.added(312, 18, 0, 5000) === 'Added 312 bookmarks. 18 were already there.');
   check('added without duplicates, singular', ic.added(1, 0, 0, 5000) === 'Added 1 bookmark.' && ic.added(2, 1, 0, 5000) === 'Added 2 bookmarks. 1 was already there.');
-  check('all already there', ic.allThere(18) === 'All 18 bookmarks were already there.' && ic.allThere(1) === 'That bookmark was already there.');
+  check('all already there', ic.allThere(18) === 'All 18 bookmarks were already there.' && ic.allThere(1) === '该书签已存在。');
   check('cap reached', ic.added(4982, 0, 30, 5000) === "Added 4,982 bookmarks. The rest didn't fit: Maglev keeps up to 5,000." && ic.full(5000) === 'Bookmarks are full. Maglev keeps up to 5,000.');
-  check('empty and wrong file', ic.empty === 'No bookmarks in this file.' && ic.notBookmarks === "This isn't a bookmarks file. Export bookmarks as HTML from your other browser.");
+  check('empty and wrong file', ic.empty === '此文件中没有书签。' && ic.notBookmarks === "这不是书签文件。请在另一个浏览器中把书签导出为 HTML。");
 
   console.log('[frequent]');
   const rows = [
@@ -298,7 +298,7 @@ function check(name, cond, extra) {
   const xfer = read('utils/browser/bookmarkTransfer.ts');
   check('bookmarks screen: header menu with Import and Export, Import also in the empty state, Export hidden when empty', /actions=\{/.test(screen) && /T\.importRow/.test(screen) && /T\.exportRow/.test(screen) && /primary=\{\{ label: T\.importRow/.test(screen) && /bookmarks\.length > 0 \?[\s\S]{0,80}T\.exportRow/.test(screen));
   check('browser settings: Import and Export rows, Export disabled with no bookmarks', /transfer\.importRow/.test(hub) && /transfer\.exportRow/.test(hub) && /disabled=\{!hasBookmarks\}/.test(hub));
-  check('settings search finds Import and Export bookmarks', /"Import bookmarks"/.test(read('utils/settingsIndex.ts')) && /"Export bookmarks"/.test(read('utils/settingsIndex.ts')));
+  check('settings search finds Import and Export bookmarks', /"导入书签"/.test(read('utils/settingsIndex.ts')) && /"导出书签"/.test(read('utils/settingsIndex.ts')));
   check('transfer uses the document picker, the folder picker and the ZIP bridge; no hex', /getDocumentAsync/.test(xfer) && /pickDirectoryAsync/.test(xfer) && /readZipEntryText/.test(xfer) && !/['"`]#[0-9a-fA-F]{3,8}['"`]/.test(xfer));
   check('mock engine never returns ZIP content', /readZipEntryText[\s\S]{0,260}UNSUPPORTED/.test(read('modules/maglev-engine/src/MaglevMockEngine.ts')));
   check('backup restore merges bookmarks through the store', /importBookmarks/.test(read('utils/backup/io.ts')));

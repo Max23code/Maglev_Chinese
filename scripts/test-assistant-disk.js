@@ -214,19 +214,19 @@ async function main() {
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base({ finished: [{ id: 'x', name: 'Mystery' }] }));
     const r5 = find(out, 'R5');
-    check('R5 says size and age are unknown when they are', r5 && r5.text.includes('size unknown') && r5.text.includes('age unknown'), r5?.text);
+    check('R5 says size and age are unknown when they are', r5 && r5.text.includes('大小未知') && r5.text.includes('时间未知'), r5?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 12 * GB)], base());
     check('R5 needs finished downloads', !has(out, 'R5'));
   }
   {
-    const out = diskAdvice([cand('a', L1080, B10 - GB / 2)], base({ finished: [{ id: 'x', name: 'Done', sizeBytes: GB, ageDays: 2 }] }));
+    const out = diskAdvice([cand('a', L1080, B10 - GB / 2)], base({ finished: [{ id: 'x', name: '完成', sizeBytes: GB, ageDays: 2 }] }));
     const r5 = find(out, 'R5');
     check('R5 also applies to Tight, with a softer line', r5 && r5.text.startsWith('You could remove') && !r5.text.includes('free up'), r5?.text);
   }
   {
-    const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ finished: [{ id: 'x', name: 'Done', sizeBytes: GB, ageDays: 2 }] }));
+    const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ finished: [{ id: 'x', name: '完成', sizeBytes: GB, ageDays: 2 }] }));
     check('R5 does not apply when the candidate fits', !has(out, 'R5'));
   }
 
@@ -294,7 +294,7 @@ async function main() {
   }
   {
     const out = diskAdvice([cand('a', L1080, 5 * GB)], base({ pendingNeed: Math.round(4.2 * GB), unfinishedCount: 1 }));
-    check('R9 uses the singular for one download', find(out, 'R9')?.text.startsWith('Your other download still needs'), find(out, 'R9')?.text);
+    check('R9 uses the singular for one download', find(out, 'R9')?.text.startsWith('你的另一个下载仍需要'), find(out, 'R9')?.text);
   }
   {
     const out = diskAdvice([cand('a', L1080, 1 * GB)], base({ pendingNeed: Math.round(4.2 * GB), unfinishedCount: 2 }));
@@ -382,7 +382,7 @@ async function main() {
       unfinishedCount: 1,
       stagingFactor: 2,
       storage: { onSdCard: true },
-      finished: [{ id: 'z', name: 'Done', sizeBytes: 2 * GB, ageDays: 9 }],
+      finished: [{ id: 'z', name: '完成', sizeBytes: 2 * GB, ageDays: 9 }],
     }),
   );
   {

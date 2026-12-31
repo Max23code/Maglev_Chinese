@@ -118,15 +118,15 @@ export function youllGet(p: {
   const parts: string[] = [];
   if (p.mode === 'audio' && p.audio) {
     const { format, rate, container } = p.audio;
-    parts.push(format === 'original' ? `Original audio${container ? ` (${container})` : ''}` : `${AUDIO_FORMAT_NAME[format]} audio`);
+    parts.push(format === 'original' ? `原始音频${container ? ` (${container})` : ''}` : `${AUDIO_FORMAT_NAME[format]} audio`);
     if (rate) parts.push(rate);
   } else if (p.mode === 'audio' && p.mp3) {
-    parts.push('MP3 audio', `${p.mp3 === 'small' ? 'Small' : 'Normal'} quality`);
+    parts.push('MP3 audio', `${p.mp3 === 'small' ? '小' : '普通'} quality`);
   } else if (p.mode === 'audio') {
-    parts.push('M4A audio');
-    if (p.soundQuality) parts.push(`${p.soundQuality === 'small' ? 'Small' : 'Normal'} quality`);
+    parts.push('M4A 音频');
+    if (p.soundQuality) parts.push(`${p.soundQuality === 'small' ? '小' : '普通'} quality`);
   } else {
-    parts.push(p.picked.height ? `${p.picked.height}p${p.picked.hdr ? ' HDR' : ''} video` : 'Video');
+    parts.push(p.picked.height ? `${p.picked.height}p${p.picked.hdr ? ' HDR' : ''} 视频` : '视频');
     if (p.videoAudioKbps) parts.push(`AAC ${Math.round(p.videoAudioKbps)} kbps`);
     if (p.soundLanguage) parts.push(`${p.soundLanguage} sound`);
     if (p.subtitleCount > 0) parts.push(`${p.subtitleCount} ${p.subtitleCount === 1 ? 'subtitle' : 'subtitles'}`);
@@ -134,17 +134,17 @@ export function youllGet(p: {
   const est = p.picked.estBytes;
   if (p.mode === 'video' && p.picked.audio) {
     // A joined row already includes its selected audio, even after a change of bitrate.
-    const total = est ? `${sizeLabel(est, p.picked.sizeExact)} total` : 'total size unknown';
+    const total = est ? `${sizeLabel(est, p.picked.sizeExact)} total` : '总大小未知';
     return `${parts.join(', ')}\nVideo + audio · ${total}`;
   }
   // M4A taken out of a video: the number is what is downloaded, the m4a that comes out is smaller.
   const converted = p.audio ? p.audio.format === 'mp3' || p.audio.format === 'opus' : !!p.mp3;
   const takenOut = p.mode === 'audio' && !converted && p.picked.extractAudio === true;
-  const size = !est ? 'size unknown' : takenOut ? `downloads ${sizeLabel(est, false)}` : sizeLabel(est, p.picked.sizeExact);
+  const size = !est ? '大小未知' : takenOut ? `downloads ${sizeLabel(est, false)}` : sizeLabel(est, p.picked.sizeExact);
   return `${parts.join(', ')} · ${size}`;
 }
 
-const AUDIO_FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'Best', original: 'Original', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
+const AUDIO_FORMAT_NAME: Record<AudioFormatPref, string> = { best: '最佳', original: '原声', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
 
 const CONTAINER_NAME: Record<string, string> = { webm: 'WebM', m4a: 'M4A', mp4: 'M4A', mp3: 'MP3', opus: 'Opus', ogg: 'Ogg', flac: 'FLAC', wav: 'WAV' };
 
@@ -155,12 +155,12 @@ export function containerName(ext: string): string {
 
 /** The Audio card's title when the sound is saved as MP3: the MP3's estimate with "~", or "—" when the length is unknown. */
 export function mp3RowLabel(estBytes: number | null): string {
-  return estBytes ? `Audio only · ${sizeLabel(estBytes, false)}` : 'Audio only · —';
+  return estBytes ? `仅音频 · ${sizeLabel(estBytes, false)}` : '仅音频 · —';
 }
 
 /** The Languages row's value: the picked names, or "None". */
 export function subtitleSummary(picked: readonly string[]): string {
-  if (picked.length === 0) return 'None';
+  if (picked.length === 0) return '无';
   return picked.map((l) => languageName(l) || l).join(', ');
 }
 
@@ -171,7 +171,7 @@ export function splitSubtitles(all: readonly VideoSiteSubtitle[]): { own: VideoS
 
 /** `maglev://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
 export const OPTIONS_COPY = {
-  title: 'Download options',
+  title: '下载选项',
   /** A video saved as audio is still a video. A post or an unknown page is "media" until it is read. */
   readingFor(url: string, again: boolean): string {
     return readingLine(url, false, again);
@@ -179,41 +179,41 @@ export const OPTIONS_COPY = {
   /** Show the host before the user chooses to read a link. */
   readPrompt(url: string, host: string) {
     const kind = linkKind(url);
-    if (kind === 'post' || kind === 'page') return { label: 'Look for media', title: `Look for media on ${host}`, icon: 'link' } as const;
-    const label = kind === 'song' ? 'Read this song' : 'Read this video';
+    if (kind === 'post' || kind === 'page') return { label: '查找媒体', title: `在 ${host} 上查找媒体`, icon: 'link' } as const;
+    const label = kind === 'song' ? '读取此歌曲' : '读取此视频';
     return { label, title: `${label} from ${host}`, icon: kind === 'song' ? 'file-audio' : 'file-video' } as const;
   },
-  readThisBody: 'Maglev reads the page to find the sizes you can pick.',
-  pickLanguage: 'Pick a subtitle language, or turn Save subtitles off.',
-  updated: 'Updated. Tap Download again.',
-  qualityChanged: 'The quality you picked has changed.',
-  video: 'Video',
-  audio: 'Audio',
+  readThisBody: 'Maglev 会读取页面，找出可选的规格。',
+  pickLanguage: '选择字幕语言，或关闭「保存字幕」。',
+  updated: '已更新。请再次点按「下载」。',
+  qualityChanged: '你选择的清晰度已变化。',
+  video: '视频',
+  audio: '音频',
   /** Under a quality row whose picture this phone has no decoder for. */
-  wontPlay: "This phone's player can't play this format.",
-  youllGet: "You'll get",
-  saves: 'Save as',
-  sound: 'Sound',
-  soundLanguage: 'Sound language',
-  soundQuality: 'Sound quality',
-  audioChoices: (opus: boolean) => `Choose Audio to save just the sound as MP3 or ${opus ? 'Opus' : 'M4A'}.`,
-  audioFormat: 'Format',
-  subtitles: 'Subtitles',
-  saveSubtitles: 'Save subtitles',
-  saveSubtitlesBody: 'Saved as a separate file next to the video.',
-  languages: 'Languages',
-  subtitleLanguages: 'Subtitle languages',
-  subtitleLanguagesBody: 'Each one is saved as its own file.',
-  madeAutomatically: 'Made automatically',
-  madeAutomaticallyBody: 'Made by the site, may have mistakes',
-  done: 'Done',
-  saveTo: 'Save to',
-  download: 'Download',
-  tryAgain: 'Try again',
-  close: 'Close',
-  openElsewhere: 'Open in another app',
-  noOtherApp: 'No other app on this phone can take this link.',
-  openElsewhereFailed: "Couldn't open the list of apps. Try again.",
+  wontPlay: "此手机的播放器无法播放该格式。",
+  youllGet: "你将获得",
+  saves: '保存为',
+  sound: '音频',
+  soundLanguage: '音频语言',
+  soundQuality: '音质',
+  audioChoices: (opus: boolean) => `选择「音频」只保存声音，格式为 MP3 或 ${opus ? 'Opus' : 'M4A'}。`,
+  audioFormat: '格式',
+  subtitles: '字幕',
+  saveSubtitles: '保存字幕',
+  saveSubtitlesBody: '与视频放在同一位置，另存为单独文件。',
+  languages: '语言',
+  subtitleLanguages: '字幕语言',
+  subtitleLanguagesBody: '每种语言都保存为单独文件。',
+  madeAutomatically: '自动生成',
+  madeAutomaticallyBody: '由站点生成，可能有错误',
+  done: '完成',
+  saveTo: '保存到',
+  download: '下载',
+  tryAgain: '重试',
+  close: '关闭',
+  openElsewhere: '在其他应用中打开',
+  noOtherApp: '此手机上没有其他应用可接收该链接。',
+  openElsewhereFailed: "无法打开应用列表。请重试。",
 } as const;
 
 /** The text of a length in seconds, "4:12" or "1:02:03". */

@@ -16,14 +16,14 @@ function Restart() {
 
 export default function SpeedSettings() {
   return (
-    <SettingsPage title="Speed and sharing">
+    <SettingsPage title="速度与分享">
       <Stack.Screen options={{ headerShown: false }} />
       <Restart />
-      <SectionHeader title="Speed" />
+      <SectionHeader title="速度" />
       <SpeedSection />
       <SectionHeader title={networkCopy.boost.header} />
       <BoostCard />
-      <SectionHeader title="Queue" />
+      <SectionHeader title="队列" />
       <QueueSection />
     </SettingsPage>
   );

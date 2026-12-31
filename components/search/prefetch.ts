@@ -88,7 +88,7 @@ export class MetadataPrefetcher {
     };
     const read = (): Promise<MetadataResult> => {
       if (this.entries.get(key) !== entry) {
-        return Promise.reject(new Error('Prefetch was replaced'));
+        return Promise.reject(new Error('预取已被替换'));
       }
       entry.started = true;
       return this.engine.resolveMetadata(magnet, this.timeoutMs);

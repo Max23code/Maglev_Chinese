@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rule pauses: "Resume anyway" per item, and seeding on mobile data (static checks).
+ * Rule pauses: "仍然继续" per item, and seeding on mobile data (static checks).
  */
 const fs = require('fs');
 const { readRustModule } = require('./lib/rust-module');

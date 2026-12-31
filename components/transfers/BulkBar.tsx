@@ -136,10 +136,10 @@ export function BulkBar({ visible, disabled, onPause, onResume, onDelete, onShar
       ) : null}
       {shownHint ? <Text style={styles.shareHint} accessibilityLiveRegion="polite">{shownHint}</Text> : null}
       <View style={styles.cells}>
-        {cell('Pause', 'pause', onPause, colors.text)}
-        {cell('Resume', 'play', onResume, colors.text)}
-        {cell('Share', 'share', onShare, colors.text, disabled || shareDisabled)}
-        {cell('Delete', 'trash', onDelete, colors.danger)}
+        {cell('暂停', 'pause', onPause, colors.text)}
+        {cell('继续', 'play', onResume, colors.text)}
+        {cell('分享', 'share', onShare, colors.text, disabled || shareDisabled)}
+        {cell('删除', 'trash', onDelete, colors.danger)}
       </View>
     </Animated.View>
   );

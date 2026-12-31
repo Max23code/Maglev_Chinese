@@ -27,11 +27,11 @@ const OLD_SIGN_INS = 'browser.httpAuth';
 const CLEAR_COMPLETE = '__maglev_clear_complete__';
 const WRITE_FAILED = { ok: false, code: 'PW_WRITE_FAILED' } as const;
 const BUSY = { ok: false, code: 'PW_BUSY' } as const;
-const PARTIAL = { ok: false, code: 'PW_CLEAR_PARTIAL', message: "Passwords were removed, but clearing isn't finished. Check your saved passwords and try again." } as const;
-const CHANGED = { ok: false, code: 'PW_CLEAR_PARTIAL', message: 'Passwords were cleared, but newer passwords or exceptions may remain. Check them first. Clearing again removes all saved passwords and exceptions.' } as const;
+const PARTIAL = { ok: false, code: 'PW_CLEAR_PARTIAL', message: "密码已移除，但清除尚未完成。请检查已保存的密码后重试。" } as const;
+const CHANGED = { ok: false, code: 'PW_CLEAR_PARTIAL', message: '密码已清除，但较新的密码或例外可能仍在。请先检查。再次清除会删除所有已保存的密码和例外。' } as const;
 const UNREADABLE = { ok: false, code: 'PW_STORE_UNREADABLE' } as const;
 const REFUSED = { ok: false, code: 'PW_CLEAR_CHANGED' } as const;
-const UNCERTAIN = { ok: false, code: 'PW_CLEAR_PARTIAL', message: "A previous clear wasn't confirmed. Passwords may have been removed. Check them first. Clearing again removes all saved passwords and exceptions." } as const;
+const UNCERTAIN = { ok: false, code: 'PW_CLEAR_PARTIAL', message: "上次清除未得到确认。密码可能已被移除。请先检查。再次清除会删除所有已保存的密码和例外。" } as const;
 
 // Keep a foreground Clear and restart cleanup in order. A second Clear tap joins the first one.
 let pendingWork: Promise<void> = Promise.resolve();

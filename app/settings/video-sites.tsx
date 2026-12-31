@@ -20,8 +20,8 @@ const SHARE_ACTIONS: readonly { value: ShareAction; label: string }[] = [
 
 
 const TYPES: readonly { value: VideoType; label: string }[] = [
-  { value: 'video', label: 'Video' },
-  { value: 'audio', label: 'Audio' },
+  { value: 'video', label: '视频' },
+  { value: 'audio', label: '音频' },
 ];
 
 // The list goes up to 2160p and has no "Best available": 4K only when it is picked here. Default 1080p.
@@ -32,12 +32,12 @@ const QUALITIES: readonly { value: StreamQuality; label: string }[] = [
   { value: '720', label: '720p' },
   { value: '480', label: '480p' },
   { value: '360', label: '360p' },
-  { value: 'ask', label: 'Ask each time' },
+  { value: 'ask', label: '每次询问' },
 ];
 
 const LANGUAGES: readonly { value: SoundLanguage; label: string }[] = [
-  { value: 'original', label: 'Original' },
-  { value: 'phone', label: "Phone's language" },
+  { value: 'original', label: '原声' },
+  { value: 'phone', label: "手机语言" },
 ];
 
 const AUDIO_QUALITY_OPTIONS = AUDIO_QUALITIES.map((value) => ({ value, label: audioCopy.qualities[value] }));
@@ -93,7 +93,7 @@ export default function VideoSitesSettings() {
   );
 
   return (
-    <SettingsPage title="Video sites">
+    <SettingsPage title="视频网站">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ChipGroup
@@ -109,14 +109,14 @@ export default function VideoSitesSettings() {
             // Kotlin opens Maglev's own notification page while they are off as a whole, else the Needs you channel;
             // coming back re-reads both, so the caption and the share card follow at once.
             onPress={() => void maglevEngine.openNotificationSettings('problems')}
-            accessibilityHint="Opens Android settings"
+            accessibilityHint="打开 Android 设置"
           />
         ) : null}
       </Card>
       <Card>
         <ChipGroup
-          label="Save as"
-          caption="Music sites always start on Audio."
+          label="保存为"
+          caption="音乐网站始终默认选音频。"
           options={TYPES}
           value={prefs.videoType}
           onChange={(videoType) => setPrefs({ videoType })}
@@ -124,8 +124,8 @@ export default function VideoSitesSettings() {
       </Card>
       <Card>
         <ChipGroup
-          label="Video quality"
-          caption="Or the closest one below it. Picks a normal (SDR) version when there is one."
+          label="视频质量"
+          caption="或选择不高于它的最接近档位。有普通（SDR）版本时优先选它。"
           options={QUALITIES}
           value={prefs.streamQuality}
           onChange={(streamQuality) => setPrefs({ streamQuality })}
@@ -133,8 +133,8 @@ export default function VideoSitesSettings() {
       </Card>
       <Card>
         <ChipGroup
-          label="Sound language"
-          caption="For videos with more than one. Falls back to the original."
+          label="音频语言"
+          caption="适用于有多种音轨的视频。没有时回退到原声。"
           options={LANGUAGES}
           value={prefs.soundLanguage}
           onChange={(soundLanguage) => setPrefs({ soundLanguage })}

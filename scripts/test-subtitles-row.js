@@ -25,33 +25,33 @@ function check(name, cond) {
 
   console.log('[table]');
   let m = row({ started: false });
-  check('no request, no bytes: muted "When this file starts", no button', m.line === 'When this file starts' && m.muted && m.button === null);
+  check('no request, no bytes: muted "文件开始时", no button', m.line === '文件开始时' && m.muted && m.button === null);
   m = row({});
-  check('no request, bytes: "Not asked yet" + Find', m.line === 'Not asked yet' && btn(m) === 'Find/find');
+  check('no request, bytes: "尚未请求" + Find', m.line === '尚未请求' && btn(m) === 'Find/find');
   m = row({ phase: 'queued', fileListKnown: false });
   // While the automatic search runs, the sheet can take over and show rows as they come; Cancel moves to the second button.
-  const cancelExtra = (m) => m.extra?.label === 'Cancel' && m.extra?.action === 'cancel';
-  check('queued, no file list: "Starts when the file list arrives" + Pick now, Cancel beside it', m.line === 'Starts when the file list arrives' && btn(m) === 'Pick now/pick' && cancelExtra(m));
+  const cancelExtra = (m) => m.extra?.label === '取消' && m.extra?.action === 'cancel';
+  check('queued, no file list: "文件列表到达后开始" + Pick now, Cancel beside it', m.line === '文件列表到达后开始' && btn(m) === 'Pick now/pick' && cancelExtra(m));
   m = row({ phase: 'queued' });
-  check('queued: "Waiting for the file" + Pick now, Cancel beside it', m.line === 'Waiting for the file' && btn(m) === 'Pick now/pick' && cancelExtra(m) && m.glyph === 'getting' && m.start === 'results');
+  check('queued: "等待文件" + Pick now, Cancel beside it', m.line === '等待文件' && btn(m) === 'Pick now/pick' && cancelExtra(m) && m.glyph === 'getting' && m.start === 'results');
   m = row({ phase: 'searching' });
-  check('searching: "Getting subtitles…" + Pick now, Cancel beside it', m.line === 'Getting subtitles…' && btn(m) === 'Pick now/pick' && cancelExtra(m));
+  check('searching: "正在获取字幕…" + Pick now, Cancel beside it', m.line === '正在获取字幕…' && btn(m) === 'Pick now/pick' && cancelExtra(m));
   m = row({ phase: 'saved', language: 'en' });
   check('saved: "English · saved" + Change, saved badge', m.line === 'English · saved' && btn(m) === 'Change/find' && m.glyph === 'saved' && m.start === 'results');
   m = row({ phase: 'needs-pick' });
-  check('needs-pick: "Close match found" + Pick one, on results, ? badge', m.line === 'Close match found' && btn(m) === 'Pick one/pick' && m.start === 'results' && m.glyph === 'needs-look');
+  check('needs-pick: "找到接近匹配" + Pick one, on results, ? badge', m.line === '找到接近匹配' && btn(m) === 'Pick one/pick' && m.start === 'results' && m.glyph === 'needs-look');
   m = row({ phase: 'needs-pick', otherLang: 'fr' });
   check('needs-pick in another language: "Found in French only"', m.line === 'Found in French only' && btn(m) === 'Pick one/pick');
   m = row({ phase: 'none' });
-  check('none: "No match yet" + Edit name, opens the name field', m.line === 'No match yet' && btn(m) === 'Edit name/edit-name' && m.start === 'edit-name');
+  check('none: "暂无匹配" + Edit name, opens the name field', m.line === '暂无匹配' && btn(m) === 'Edit name/edit-name' && m.start === 'edit-name');
   m = row({ phase: 'has-already', language: 'de' });
   check('has-already: "Already has German subtitles" + Find more', m.line === 'Already has German subtitles' && btn(m) === 'Find more/find');
   m = row({ phase: 'offline' });
-  check('offline: "Waiting for internet", no button', m.line === 'Waiting for internet' && m.button === null);
+  check('offline: "等待网络连接", no button', m.line === '等待网络连接' && m.button === null);
   m = row({ phase: 'limited' });
-  check('limited: "A source is busy · retrying soon", no button', m.line === 'A source is busy · retrying soon' && m.button === null);
+  check('limited: "源忙碌 · 稍后重试", no button', m.line === '源忙碌 · 稍后重试' && m.button === null);
   m = row({ phase: 'skipped' });
-  check('skipped: "Skipped" + Find', m.line === 'Skipped' && btn(m) === 'Find/find');
+  check('skipped: "已跳过" + Find', m.line === '已跳过' && btn(m) === 'Find/find');
 
   console.log('[no request: the stored state stands in]');
   m = row({ stored: { state: 'saved', lang: 'es' } });
@@ -59,8 +59,8 @@ function check(name, cond) {
   m = row({ stored: { state: 'needs-look', lang: 'en' } });
   check('stored needs-look reads as needs-pick', btn(m) === 'Pick one/pick');
   m = row({ stored: { state: 'getting', lang: 'en' } });
-  check('stored getting has nothing to cancel, but the sheet can still open', m.line === 'Getting subtitles…' && btn(m) === 'Pick now/pick' && !m.extra);
-  check('a request wins over the stored state', row({ phase: 'none', stored: { state: 'saved', lang: 'en' } }).line === 'No match yet');
+  check('stored getting has nothing to cancel, but the sheet can still open', m.line === '正在获取字幕…' && btn(m) === 'Pick now/pick' && !m.extra);
+  check('a request wins over the stored state', row({ phase: 'none', stored: { state: 'saved', lang: 'en' } }).line === '暂无匹配');
 
   console.log('[sheet-opening buttons need a target]');
   check('no target: Find, Change, Pick one and Edit name give no button', ['find', 'saved', 'needs-pick', 'none', 'skipped'].every((p) => (p === 'find' ? row({ canOpenSheet: false }) : row({ canOpenSheet: false, phase: p })).button === null));
@@ -74,7 +74,7 @@ function check(name, cond) {
   m = row({ phase: 'needs-pick', pack: { total: 10, saved: 8, needYou: 2 }, canOpenSheet: false });
   check('"8 of 10 saved · 2 need you" + See all (no single target needed)', m.line === '8 of 10 saved · 2 need you' && btn(m) === 'See all/see-all');
   check('one needing you reads "needs"', copy.rowPackLine({ saved: 9, total: 10, needYou: 1 }) === '9 of 10 saved · 1 needs you' && copy.rowPackLine({ saved: 10, total: 10, needYou: 0 }) === '10 of 10 saved');
-  check('a skipped pack is just Skipped', row({ phase: 'skipped', pack: { total: 3, saved: 0, needYou: 0 } }).line === 'Skipped');
+  check('a skipped pack is just Skipped', row({ phase: 'skipped', pack: { total: 3, saved: 0, needYou: 0 } }).line === '已跳过');
 
   console.log('[accessibility]');
   check('"Subtitles, {line}, button {label}"', row({ phase: 'needs-pick' }).a11y === 'Subtitles, Close match found, button Pick one');
@@ -118,10 +118,10 @@ function check(name, cond) {
   check('torrent page: row sits right after WhyStuck, before the next block', /<WhyStuck[^\n]*\n\n\s*\{subtitleRow\.show \? \(\s*<SubtitlesRow/.test(tp));
   check('link page: row sits right after WhyStuck', /<WhyStuck model=\{whyModel\} \/> : null\}\n\n\s*\{\/\*[^\n]*\*\/\}\n\s*\{subtitleRow\.show \? \(\s*<SubtitlesRow/.test(dp));
   check('both pages reuse their one SubtitleSheet, passing `initial`', (tp.match(/<SubtitleSheet/g) || []).length === 1 && (dp.match(/<SubtitleSheet/g) || []).length === 1 && /initial=\{subtitleStart\}/.test(tp) && /initial=\{subtitleStart\}/.test(dp));
-  check('torrent page: "See all" opens MultiSubtitleSheet in status mode', /<MultiSubtitleSheet[\s\S]*mode="status"/.test(tp));
+  check('torrent page: "查看全部" opens MultiSubtitleSheet in status mode', /<MultiSubtitleSheet[\s\S]*mode="status"/.test(tp));
   const sheet = read('components/subtitles/SubtitleSheet.tsx');
   check('sheet: optional `initial` prop sends editName on open', /initial\?: 'results' \| 'edit-name'/.test(sheet) && /editName: initial === 'edit-name'/.test(sheet));
-  check('row copy lives in copy.ts', /ROW_BUTTONS/.test(read('utils/subtitles/copy.ts')) && !/'Not asked yet'/.test(row_));
+  check('row copy lives in copy.ts', /ROW_BUTTONS/.test(read('utils/subtitles/copy.ts')) && !/'尚未请求'/.test(row_));
   check('npm test runs this file', /test-subtitles-row\.js/.test(read('package.json')));
 
   if (failed) {

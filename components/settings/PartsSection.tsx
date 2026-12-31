@@ -15,14 +15,14 @@ export function PartsSection() {
   return (
     <Card>
       <SliderSetting
-        label="Parts per download"
+        label="每个下载的分片数"
         stops={PART_CHOICES}
         value={prefs.downloadParts}
         format={String}
         onChange={(v) => update({ downloadParts: v as DownloadParts })}
       />
       <SliderSetting
-        label="Video stream parts at once"
+        label="视频串流同时分片数"
         stops={STREAM_CHUNK_CHOICES}
         value={prefs.streamChunks}
         format={String}

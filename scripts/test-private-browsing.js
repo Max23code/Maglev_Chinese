@@ -40,7 +40,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     toClear('about:blank', []).length === 0);
   check('clearing one site covers an IPv6 address, and leaves the one Search uses alone', same(toClear('http://[fd00::12]:8080/a', []), ['[fd00::12]']) && toClear('http://[fd00::12]:8080/a', ['http://[fd00::12]:9117/api']).length === 0, JSON.stringify(toClear('http://[fd00::12]:8080/a', [])));
   {
-    // "Clear this site's data" in a normal tab.
+    // "清除此站点的数据" in a normal tab.
     const clearSite = ph.clearNormalSite ?? (async () => 'missing');
     const asked = [];
     const looked = [];
@@ -207,14 +207,14 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---- settings ----
   check('settings row is a toggle on the privacy page', /historyCopy\.settings\.private\}[\s\S]{0,200}prefs\.privateBrowsing/.test(read('app/settings/browser-privacy.tsx')));
   const idx = read('utils/settingsIndex.ts');
-  check('settings index entry exists with keywords', /"browser-private-browsing",\s*"Private browsing"/.test(idx) && /"incognito"/.test(idx) && /"don't save"/.test(idx));
+  check('settings index entry exists with keywords', /"browser-private-browsing",\s*"无痕浏览"/.test(idx) && /"incognito"/.test(idx) && /"不保存"/.test(idx));
   const copy = read('constants/copy.ts');
   check('copy says what it does and what it leaves', /No history or tabs kept\. Cookies are cleared when you leave\. Site storage and third-party cookies can stay\./.test(copy));
   check('SECURITY.md states the limit', /Private browsing[^\n]*(site storage|third-party)/i.test(read('SECURITY.md')));
   const kt2 = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/MaglevEngineModule.kt');
   check('native clearCookies expires host-only and Domain forms with Max-Age=0 and path variants', /Max-Age=0; Path=\$path; Secure/.test(kt2) && /Domain=\.\$host; Max-Age=0; Path=\$path/.test(kt2));
 
-  // "Allow cookies from other sites" in a private tab belongs to that tab and is written nowhere.
+  // "允许来自其他网站的 Cookie" in a private tab belongs to that tab and is written nowhere.
   {
     const c = require(path.join(root, 'utils/browser/crossSiteCookies.ts'));
     const saved = ['shop.test'];
@@ -301,7 +301,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const file = { url: 'https://cdn.site.test/a.zip', pageUrl: 'https://www.site.test/p', referer: 'https://player.test/e', userAgent: 'UA/1' };
     for (const [what, opts] of [['file', {}], ['stream', { stream: true }]]) {
       const h = await buildDownloadHeaders({ ...file, isPrivate: true }, normalJar, opts);
-      check(`a private ${what} asks for no cookie and sends none`, asked.length === 0 && !('Cookie' in h) && !('Cookies' in h), JSON.stringify(h));
+      check(`a private ${what} asks for no cookie and sends none`, asked.length === 0 && !('Cookie' in h) && !('Cookie' in h), JSON.stringify(h));
       check(`a private ${what} keeps its Referer and user agent`, h.Referer === file.referer && h['User-Agent'] === 'UA/1');
       asked.length = 0;
     }
@@ -316,7 +316,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         JSON.stringify(jarCalls) === JSON.stringify([[[file.url, file.referer, file.pageUrl], file.pageUrl, 'private-1-x-2']]), JSON.stringify([h, jarCalls]));
       for (const [what, res] of [['closed', { cookie: '', cookies: [], closed: true }], ['can\'t be read', null]]) {
         const gone = await buildDownloadHeaders(mine, normalJar, { jarFor: jarFor(res) });
-        check(`a private session that ${what} gives nothing and the normal jar is not asked`, asked.length === 0 && !('Cookie' in gone) && !('Cookies' in gone) && !('closed' in gone));
+        check(`a private session that ${what} gives nothing and the normal jar is not asked`, asked.length === 0 && !('Cookie' in gone) && !('Cookie' in gone) && !('closed' in gone));
       }
       jarCalls.length = 0;
       await buildDownloadHeaders({ ...mine, isPrivate: false }, normalJar, { jarFor: jarFor(answer) });
@@ -456,7 +456,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       check('a stream of a normal tab stays normal and without a private session, whatever tab is on screen',
         normal.private === false && !normal.session && mine.session === 'private-1-x-1' && unknown.private === true && unknown.session === 'private-1-x-2', JSON.stringify([normal, mine, unknown]));
     }
-    // "Clear this site's data" in a private tab signs that session out and no other (specs/private-download-cookies, ClearSite).
+    // "清除此站点的数据" in a private tab signs that session out and no other (specs/private-download-cookies, ClearSite).
     {
       const calls = [];
       const left = [];

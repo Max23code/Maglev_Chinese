@@ -38,7 +38,7 @@ export interface Summary {
 export function summarySentence(stats: RangeStats, range: StatsRange, today: number): Summary | null {
   if (stats.empty) return null;
   let rest = ` ${periodPhrase(range, today)}.`;
-  if (stats.includesToday && stats.busiestDay?.day === today && stats.knownDays.length >= 2) rest += ' Today is the busiest day so far.';
+  if (stats.includesToday && stats.busiestDay?.day === today && stats.knownDays.length >= 2) rest += ' 今天是目前最忙的一天。';
   else if (stats.finished > 0) rest += ` ${stats.finished} ${stats.finished === 1 ? 'download' : 'downloads'} finished.`;
   return { lead: fmtSize(stats.downloaded), rest };
 }
@@ -71,14 +71,14 @@ export function vsLastWeek(daily: readonly DailyRow[], range: StatsRange, today:
   const span = open ? today - range.start : 6;
   const now = sumDays(daily, range.start, range.start + span);
   const before = sumDays(daily, prevStart, prevStart + span);
-  const tail = open ? 'last week so far' : 'the week before';
+  const tail = open ? '上周至今' : '前一周';
   const diff = now - before;
-  if (diff === 0) return { dir: 'same', bytes: 0, text: `Same as ${tail}` };
+  if (diff === 0) return { dir: 'same', bytes: 0, text: `与 ${tail} 相同` };
   const bytes = Math.abs(diff);
   return { dir: diff > 0 ? 'up' : 'down', bytes, text: `${fmtSize(bytes)} ${diff > 0 ? 'more' : 'less'} than ${tail}` };
 }
 
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH_NAMES = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 /**
  * Month and year ranges against the one before, the same rule as the week. While the range is open it compares the same number of
@@ -95,9 +95,9 @@ export function vsPrevious(daily: readonly DailyRow[], range: StatsRange, today:
   const p = partsOfDay(prev.start);
   const what = range.kind === 'month' ? MONTH_NAMES[p.m] : String(p.y);
   const diff = now - before;
-  if (diff === 0) return { dir: 'same', bytes: 0, text: `Same as ${what}${open ? ' so far' : ''}` };
+  if (diff === 0) return { dir: 'same', bytes: 0, text: `与 ${what}${open ? ' so far' : ''} 相同` };
   const bytes = Math.abs(diff);
-  return { dir: diff > 0 ? 'up' : 'down', bytes, text: `${fmtSize(bytes)} ${diff > 0 ? 'more' : 'less'} than ${what}${open ? ' so far' : ''}` };
+  return { dir: diff > 0 ? 'up' : 'down', bytes, text: `${fmtSize(bytes)} ${diff > 0 ? 'more' : 'less'} than ${what}${open ? ' 至今' : ''}` };
 }
 
 /** Adds what the recorder has counted but not written yet to the stored rows, so today moves while a download runs. */

@@ -33,17 +33,17 @@ export interface ToolMeta {
 }
 
 const META: Record<string, ToolMeta> = {
-  search_torrents: { icon: 'search', running: 'Searching', done: 'Searched', failed: "Couldn't search" },
-  browse_torrents: { icon: 'search', running: 'Looking at what is out', done: 'Looked at what is out', failed: "Couldn't list" },
-  get_result_details: { icon: 'folder', running: 'Looking inside', done: 'Looked inside', failed: "Couldn't look inside" },
-  parse_release_name: { icon: 'file-doc', running: 'Reading the name', done: 'Read the name', failed: "Couldn't read the name" },
-  get_free_space: { icon: 'storage', running: 'Checking space', done: 'Checked space', failed: "Couldn't check space" },
-  list_transfers: { icon: 'transfers', running: 'Checking your downloads', done: 'Checked your downloads', failed: "Couldn't check your downloads" },
-  get_transfer_details: { icon: 'transfers', running: 'Looking at a download', done: 'Looked at a download', failed: "Couldn't look at a download" },
-  explain_error: { icon: 'warning', running: 'Finding out what went wrong', done: 'Found out what went wrong', failed: "Couldn't find out what went wrong" },
+  search_torrents: { icon: 'search', running: '搜索中', done: '已搜索', failed: "搜索失败" },
+  browse_torrents: { icon: 'search', running: '查看可下载内容中', done: '已查看可下载内容', failed: "列出失败" },
+  get_result_details: { icon: 'folder', running: '查看内容中', done: '已查看内容', failed: "无法查看内容" },
+  parse_release_name: { icon: 'file-doc', running: '读取名称中', done: '已读取名称', failed: "无法读取名称" },
+  get_free_space: { icon: 'storage', running: '检查空间中', done: '已检查空间', failed: "无法检查空间" },
+  list_transfers: { icon: 'transfers', running: '检查你的下载中', done: '已检查你的下载', failed: "无法检查你的下载" },
+  get_transfer_details: { icon: 'transfers', running: '查看下载中', done: '已查看下载', failed: "无法查看下载" },
+  explain_error: { icon: 'warning', running: '查明出错原因中', done: '已查明出错原因', failed: "无法查明出错原因" },
 };
 
-const FALLBACK: ToolMeta = { icon: 'check', running: 'Working', done: 'Done', failed: "Couldn't finish" };
+const FALLBACK: ToolMeta = { icon: 'check', running: '处理中', done: '完成', failed: "无法完成" };
 
 function toolMeta(tool: string | undefined): ToolMeta {
   return (tool && META[tool]) || FALLBACK;
@@ -95,8 +95,8 @@ export function stepsSummary(steps: ProgressStep[]): string {
     }
   }
   const failed = steps.filter((s) => s.state === 'failed').length;
-  if (parts.length > 3) parts.splice(3, parts.length - 3, `${parts.length - 3} more`);
-  if (failed > 0) parts.push(failed === 1 ? '1 step failed' : `${failed} steps failed`);
+  if (parts.length > 3) parts.splice(3, parts.length - 3, `还有 ${parts.length - 3} 项`);
+  if (failed > 0) parts.push(failed === 1 ? '1 个步骤失败' : `${failed} 个步骤失败`);
   return parts.join(' · ');
 }
 
@@ -123,14 +123,14 @@ export function stepsRunning(steps: ProgressStep[]): boolean {
 const KIND_ORDER: FileKind[] = ['video', 'audio', 'subtitle', 'image', 'archive', 'app', 'book', 'text', 'other'];
 const KIND_WORDS: Record<FileKind, [string, string]> = {
   video: ['video', 'videos'],
-  audio: ['audio file', 'audio files'],
+  audio: ['音频文件', '音频文件'],
   subtitle: ['subtitle', 'subtitles'],
   image: ['image', 'images'],
   archive: ['archive', 'archives'],
   app: ['app', 'apps'],
   book: ['book', 'books'],
-  text: ['text file', 'text files'],
-  other: ['other file', 'other files'],
+  text: ['文本文件', '文本文件'],
+  other: ['其他文件', '其他文件'],
 };
 
 /** "1 video · 3 subtitles · 4.2 GB". Uses the total from the file list, never the .torrent's own size. */
@@ -246,12 +246,12 @@ export function parseLight(text: string): Block[] {
 
 /** One-tap prompts on the empty chat. */
 export const SUGGESTIONS: readonly string[] = [
-  "What's new in movies this week?",
-  'Popular shows right now',
-  'Why is my download stuck?',
-  'What does WEB-DL mean?',
-  'Suggest a good book to read',
-  'How do I download a game?',
+  "本周有哪些新电影？",
+  '当前热门剧集',
+  '我的下载为什么卡住了？',
+  'WEB-DL 是什么意思？',
+  '推荐一本好书',
+  '怎么下载游戏？',
 ];
 
 /** 950 -> "950", 12400 -> "12.4k", 2300000 -> "2.3M". */
@@ -265,7 +265,7 @@ export function compactCount(n: number): string {
 /** "12.4k tokens used" in plain words. Zero reads "No tokens used yet". */
 export function tokensLine(used: { input: number; output: number }): string {
   const total = (used?.input ?? 0) + (used?.output ?? 0);
-  return total > 0 ? `${compactCount(total)} tokens used` : 'No tokens used yet';
+  return total > 0 ? `已用 ${compactCount(total)} 个令牌` : '尚未使用任何令牌';
 }
 
 /** The model chip's text: the model if known, else the provider. */
@@ -316,44 +316,44 @@ export function routeForTarget(t: ScreenTarget): AppRoute {
 
 /** Speech for a question once it is answered or shown. */
 export function questionLabel(question: string, answered?: string): string {
-  return answered ? `${question} You chose ${answered}.` : `${question} Choose one answer.`;
+  return answered ? `${question} 你选择了 ${answered}。` : `${question} 请选择一个答案。`;
 }
 
 // ---------------------------------------------------------------- "What the Assistant can do" sheet
 
-export const CAPABILITIES_TITLE = 'What the Assistant can do';
+export const CAPABILITIES_TITLE = '助手能做什么';
 
 export const CAN_DO: readonly string[] = [
-  'Find something to download and compare the copies: quality, size and how many people are sharing.',
-  'Explain the words in file names, like WEB-DL or x265.',
-  'Look inside a download before you add it.',
-  'Check on your downloads and say why one is stuck.',
-  'Get an add, pause, file choice or removal ready for you to confirm.',
-  'Take you to the right screen or setting.',
+  '找点可下载的内容，并比较各个副本：画质、大小和共享人数。',
+  '解释文件名里的词，比如 WEB-DL 或 x265。',
+  '添加下载前先看看里面有什么。',
+  '查看你的下载，并说出它为什么卡住。',
+  '帮你准备好添加、暂停、选择文件或移除，等你确认。',
+  '带你到对应的页面或设置。',
 ];
 
 export const CANT_DO: readonly string[] = [
-  'Change anything without your tap. Every change is a card you confirm.',
-  'Remember earlier chats. Leaving Maglev or tapping Clear ends the chat.',
-  'Know the newest releases from memory. It searches for those.',
-  "Tell you a file is safe, or what's legal where you live.",
+  '没有你的点按就不会改动任何东西。每项改动都是需要你确认的卡片。',
+  '记住之前的对话。离开 Maglev 或点按「清除」会结束对话。',
+  '凭记忆知道最新发布的内容，这些它会去搜索。',
+  "告诉你文件是否安全，或者你所在地区的法律规定。",
 ];
 
 export const CAPABILITIES_NOTE =
-  'Free models are small. They can misread a question, stop early or pick the wrong result. Check every card before you confirm.';
+  '免费模型个头小，可能看错问题、提前中断或选错结果。确认前请检查每张卡片。';
 
 /** The collapsed "Technical details" lines. `contextLabel` is optional and skipped when empty. */
 export function capabilitiesFacts(info: { modelName?: string; providerName: string; contextLabel?: string }): string[] {
-  const model = info.modelName?.trim() || (/openrouter/i.test(info.providerName) ? 'Auto (any free model)' : "the provider's default model");
+  const model = info.modelName?.trim() || (/openrouter/i.test(info.providerName) ? '自动（任意免费模型）' : "服务商的默认模型");
   const context = info.contextLabel?.trim() ? ` Context ${info.contextLabel.trim()}.` : '';
   return [
     `Model: ${model} on ${info.providerName}.${context}`,
-    'Each message can use up to 6 model requests, 8 tool calls and 2 cards, only 1 of which can delete.',
-    'Tools: search by title, list what is new or popular, look inside a result, list downloads, ask you a question, open a screen, propose an add, propose a change.',
-    'The model only sees names, sizes, sharing counts and file lists from the search sources you turned on, and the names of your downloads. It never sees your files.',
-    'Every fact on a card is worked out by Maglev, not the model, and every tool call is checked before it runs.',
-    'Smaller models sometimes answer without searching, make up details in their text, or send a broken tool call. Maglev rejects broken calls; the text can still be wrong.',
-    "OpenRouter's free models are rate limited (about 20 requests a minute, and 50 a day on accounts with less than $10 of credit), and one message can use several requests.",
+    '每条消息最多可用 6 次模型请求、8 次工具调用和 2 张卡片，其中只有 1 张可以删除。',
+    '工具：按标题搜索、列出最新或热门内容、查看结果详情、列出下载项、向你提问、打开页面、提议添加、提议修改。',
+    '模型只能看到你已开启的搜索源里的名称、大小、共享数和文件列表，以及你的下载名称。它永远看不到你的文件。',
+    '卡片上的每个事实都由 Maglev 算出，而不是模型，每次工具调用执行前都会检查。',
+    '较小的模型有时不搜索就作答、在文字里编造细节，或发出有问题的工具调用。Maglev 会拒绝有问题的调用；但文字仍可能有误。',
+    "OpenRouter 的免费模型有限速（每分钟约 20 次请求，余额不足 $10 的账号每天 50 次），而一条消息可能用到多次请求。",
   ];
 }
 

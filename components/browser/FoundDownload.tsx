@@ -330,7 +330,7 @@ export function FoundDownloadSheet({
       if (res.code === 'DUPLICATE') {
         startedRef.current = false;
         duplicate.recheck();
-        setMessage('Transfers changed. Check the file again.');
+        setMessage('传输已变更，请重新检查文件。');
         setPhase('ready');
         return;
       }
@@ -361,7 +361,7 @@ export function FoundDownloadSheet({
           ) : (
             <ButtonPair>
               <Button label={RELINK.useForThis} accessibilityLabel={RELINK.useForThisLabel} icon="link" fullWidth loading={relinking} onPress={() => void applyFoundLink(false)} />
-              <Button label="Cancel" variant="secondary" fullWidth disabled={relinking} onPress={dismiss} />
+              <Button label="取消" variant="secondary" fullWidth disabled={relinking} onPress={dismiss} />
             </ButtonPair>
           )}
         </View>
@@ -370,11 +370,11 @@ export function FoundDownloadSheet({
   }
 
   return (
-    <FloatingSheet visible={target != null} onClose={dismiss} returnFocusRef={null} title="Download" subtitle={hostOf(t.fromPage ? t.pageUrl || t.url : t.url)}>
+    <FloatingSheet visible={target != null} onClose={dismiss} returnFocusRef={null} title="下载" subtitle={hostOf(t.fromPage ? t.pageUrl || t.url : t.url)}>
       <View style={styles.body}>
         <TextField
           onSurface
-          label="Name"
+          label="名称"
           value={name}
           onChangeText={(text) => {
             editedRef.current = true;
@@ -385,9 +385,9 @@ export function FoundDownloadSheet({
           minLines={1}
           size="lg"
           editable={phase === 'ready'}
-          accessibilityLabel="File name"
+          accessibilityLabel="文件名"
         />
-        <Text style={styles.meta} accessibilityLiveRegion={duplicate.slow ? 'polite' : 'none'}>{phase === 'probing' ? 'Checking the file' : duplicate.slow ? 'Checking Transfers…' : size != null ? formatBytes(size) : 'Size unknown'}</Text>
+        <Text style={styles.meta} accessibilityLiveRegion={duplicate.slow ? 'polite' : 'none'}>{phase === 'probing' ? '正在检查文件' : duplicate.slow ? '正在检查传输…' : size != null ? formatBytes(size) : '大小未知'}</Text>
         <SaveToCard save={save} disabled={adding} />
         {mobileNote ? <NoteRow text={mobileNote} /> : null}
         {installer ? <Banner tone="warning" title={banners.browser.installer.title} body={banners.browser.installer.body} /> : null}
@@ -400,7 +400,7 @@ export function FoundDownloadSheet({
         {phase === 'error' && stoppedProbe ? (
           <View style={styles.actions}>
             <StoppedProbe key={url} error={stoppedProbe} retry={() => setTries(n => n + 1)} />
-            <Button label="Cancel" variant="ghost" onPress={dismiss} />
+            <Button label="取消" variant="ghost" onPress={dismiss} />
           </View>
         ) : duplicate.recovery ? (
           <LookupRecovery recovery={duplicate.recovery} checking={duplicate.checking} slow={duplicate.slow} onCancel={dismiss} />
@@ -425,19 +425,19 @@ export function FoundDownloadSheet({
           )}
           <ButtonPair>
             {phase === 'error' && needsAllow ? (
-              <Button label="Allow this device" fullWidth onPress={() => { allowedUrl.current = t.url; setTries((n) => n + 1); }} />
+              <Button label="允许此设备" fullWidth onPress={() => { allowedUrl.current = t.url; setTries((n) => n + 1); }} />
             ) : phase === 'error' ? (
-              <Button label="Try again" fullWidth onPress={() => setTries((n) => n + 1)} />
+              <Button label="重试" fullWidth onPress={() => setTries((n) => n + 1)} />
             ) : (
               <Button
-                label="Start"
+                label="开始"
                 fullWidth
                 loading={adding && !queuedAdd}
                 disabled={(phase !== 'ready' && !(adding && !queuedAdd)) || doesntFit || save.blocked || relinking || duplicate.slow} held={duplicate.checking}
                 onPress={() => void start()}
               />
             )}
-            <Button label="Cancel" variant="secondary" fullWidth onPress={dismiss} disabled={adding || relinking} />
+            <Button label="取消" variant="secondary" fullWidth onPress={dismiss} disabled={adding || relinking} />
           </ButtonPair>
         </View>
         )}

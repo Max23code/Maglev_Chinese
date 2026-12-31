@@ -264,7 +264,7 @@ async function runSource(
     results,
   });
   const left = pausedFor(src.id);
-  if (left > 0) return finish('error', [], `Paused after repeated failures. Retrying in ${Math.ceil(left / 60000)} min.`);
+  if (left > 0) return finish('error', [], `多次失败后已暂停。${Math.ceil(left / 60000)} 分钟后重试。`);
 
   const waitMs = (opts.waitSeconds ?? 8) * 1000;
   const controller = new AbortController();
@@ -281,7 +281,7 @@ async function runSource(
   // Settles when the controller aborts, even if a fetch ignores the signal.
   let gateListener: (() => void) | undefined;
   const gate = new Promise<never>((_, reject) => {
-    const fire = () => reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Canceled'));
+    const fire = () => reject(timedOut ? new ProviderError('timeout', `${Math.round((waitMs / 1000) * 10) / 10} 秒内无响应`) : new ProviderError('cancelled', '已取消'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -317,15 +317,15 @@ async function runSource(
     return finish(rows.length ? 'done' : 'empty', rows);
   } catch (e) {
     if (e instanceof ProviderError) {
-      if (e.kind === 'cancelled') return finish('error', [], 'Canceled');
-      if (e.kind === 'challenge') return finish('blocked', [], 'Blocked by a bot check');
+      if (e.kind === 'cancelled') return finish('error', [], '已取消');
+      if (e.kind === 'challenge') return finish('blocked', [], '被机器人检测拦截');
       recordFailure(src.id);
       if (e.kind === 'timeout') return finish('timeout', [], e.message);
       if (e.kind === 'blocked') return finish('blocked', [], e.message);
       return finish('error', [], e.message);
     }
     recordFailure(src.id);
-    return finish('error', [], e instanceof Error ? e.message : 'Unexpected error');
+    return finish('error', [], e instanceof Error ? e.message : '意外错误');
   } finally {
     clearTimeout(timer);
     opts.signal?.removeEventListener('abort', onCancel);

@@ -48,8 +48,8 @@ check('followRedirect uses mainFrameRefusal and a one-shot allowance', /fun foll
 check('registrable host: last two labels, or three under a fixed second-level list (co.uk style)', /takeLast\(take\)/.test(host) && /second in SECOND_LEVEL/.test(host) && /length == 2/.test(host) && /"co", "com"/.test(host));
 check('PopupRules.decide: untapped app is always blocked', /kind == "app" && !gesture\) return BLOCK/.test(host));
 
-console.log('other apps');
-check('app schemes are separated from refused schemes', /isAppScheme\(scheme\)/.test(sou) && /DANGEROUS_SCHEMES = setOf\("file", "content", "javascript", "data"/.test(view));
+console.log('其他应用');
+check('app schemes are separated from refused schemes', /isAppScheme\(scheme\)/.test(sou) && /DANGEROUS_SCHEMES = setOf\("个文件", "content", "javascript", "data"/.test(view));
 const app = body('handleAppNavigation');
 check('app navigation: ask emits onPopupRequest kind app, block emits onPopupBlocked kind app', /emitRequest\(url, "app"\)/.test(app) && /emitBlocked\(url, "app"\)/.test(app));
 check('app navigation: gesture decides, none means blocked', /decide\(gesture, "app"\)/.test(app) && /kind == "app" && !gesture/.test(host));
@@ -69,7 +69,7 @@ check('openApp reports the app result and withholds a blocked web fallback',
   /"opened" to opened/.test(open) && /"fallbackUrl" to fallback\.takeUnless \{ fallbackBlocked \}/.test(open) &&
   /"fallbackBlocked" to fallbackBlocked/.test(open) && /VIEW_GONE/.test(open));
 
-console.log('long press');
+console.log('长按');
 check('setOnLongClickListener', /setOnLongClickListener/.test(view));
 const lp = body('onLongPressed');
 for (const t of ['SRC_ANCHOR_TYPE', 'IMAGE_TYPE', 'SRC_IMAGE_ANCHOR_TYPE']) check(`hit test type ${t}`, lp.includes(`WebView.HitTestResult.${t}`));

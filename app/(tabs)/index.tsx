@@ -352,7 +352,7 @@ export default function TransfersScreen() {
     setAccountStopBusy((old) => ({ ...old, [id]: true }));
     try {
       const result = await maglevEngine.videoQueueStopAccount(id);
-      if (!result.ok) throw new Error('Account stop failed');
+      if (!result.ok) throw new Error('停止账户失败');
     } catch {
       showNotice({ message: PLAYLIST_COPY.accountStopFailed, error: true,
         actionLabel: messageBarCopy.tryAgain, onAction: () => void stopAccount(id) });
@@ -367,7 +367,7 @@ export default function TransfersScreen() {
     setAccountStopBusy((old) => ({ ...old, [id]: true }));
     try {
       const result = await maglevEngine.videoQueueStop(id);
-      if (!result.ok) throw new Error('Queue stop failed');
+      if (!result.ok) throw new Error('停止队列失败');
     } catch {
       showNotice({ message: PLAYLIST_COPY.stopFailed, error: true,
         actionLabel: messageBarCopy.tryAgain, onAction: () => void stopQueue(id) });
@@ -393,15 +393,15 @@ export default function TransfersScreen() {
   const headerActions = useMemo(
     () => (
       <>
-        <IconButton icon="sort" accessibilityLabel="Sort transfers" pressableRef={sortRef} onPress={() => setSortOpen(true)} />
+        <IconButton icon="sort" accessibilityLabel="排序传输" pressableRef={sortRef} onPress={() => setSortOpen(true)} />
         <IconButton
           icon="search"
-          accessibilityLabel={searchOpen ? 'Close filter' : 'Filter transfers by name'}
+          accessibilityLabel={searchOpen ? '关闭筛选' : '按名称筛选传输'}
           selected={searchOpen}
           color={searchOpen ? colors.accentText : undefined}
           onPress={toggleSearch}
         />
-        <IconButton icon="more" accessibilityLabel="More options" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
+        <IconButton icon="more" accessibilityLabel="更多选项" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
       </>
     ),
     [searchOpen, colors, toggleSearch],
@@ -683,7 +683,7 @@ export default function TransfersScreen() {
     const { torrents, downloads, debrid } = splitSelection(selectedIds);
     if (!downloads.length) return { shareFiles: null, shareHint: null };
     if (torrents.length || debrid.length) {
-      return { shareFiles: null, shareHint: 'Select only individual downloads to share.' };
+      return { shareFiles: null, shareHint: '只能选择单个下载项进行分享。' };
     }
 
     const byId = new Map(plainDownloads.map((download) => [download.id, download]));
@@ -691,13 +691,13 @@ export default function TransfersScreen() {
     for (const id of downloads) {
       const download = byId.get(id);
       if (!download || download.fileMissing) {
-        return { shareFiles: null, shareHint: 'Deselect missing files to share the rest.' };
+        return { shareFiles: null, shareHint: '取消选择缺失的文件以分享其余文件。' };
       }
       if (download.copyPending) {
-        return { shareFiles: null, shareHint: 'Wait for the files to finish moving.' };
+        return { shareFiles: null, shareHint: '请等文件移动完成。' };
       }
       if (download.state !== 'finished') {
-        return { shareFiles: null, shareHint: 'Deselect unfinished files to share the rest.' };
+        return { shareFiles: null, shareHint: '取消选择未完成的文件以分享其余文件。' };
       }
       files.push({ id, name: download.name });
     }
@@ -996,15 +996,15 @@ export default function TransfersScreen() {
           <TextField
             leadingIcon="search"
             clearable
-            clearLabel="Clear filter text"
+            clearLabel="清除筛选文字"
             size="lg"
             mono
-            placeholder="Filter by name"
+            placeholder="按名称筛选"
             value={query}
             onChangeText={setQuery}
             autoFocus
             returnKeyType="search"
-            accessibilityLabel="Filter transfers by name"
+            accessibilityLabel="按名称筛选传输"
           />
         </View>
       ) : null}
@@ -1031,7 +1031,7 @@ export default function TransfersScreen() {
           {filter === 'done' && finishedCount > 0 && !selectionMode ? (
             <View style={[styles.clearRow, stackClearRow && styles.clearRowStacked]}>
               <Text style={styles.clearCount}>{transfersMenuCopy.finishedCount(finishedCount)}</Text>
-              <Button label="Clear finished" icon="trash" variant="secondary" fullWidth={stackClearRow} onPress={openClearFinished} />
+              <Button label="清除已完成" icon="trash" variant="secondary" fullWidth={stackClearRow} onPress={openClearFinished} />
             </View>
           ) : null}
           {visible.length === 0 && shownDownloads.length === 0 && shownDebrid.length === 0 && workRows.length === 0 ? (
@@ -1043,7 +1043,7 @@ export default function TransfersScreen() {
                 primary={
                   filtering
                     ? {
-                        label: 'Clear filters',
+                        label: '清除筛选',
                         onPress: () => {
                           setFilter('all');
                           setQuery('');

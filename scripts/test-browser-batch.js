@@ -28,7 +28,7 @@ async function main() {
   check('an installer can still be ticked by hand', b.canSelect(apk));
   check('a stream cannot be ticked (it needs its quality sheet)', !b.canSelect(hls) && !b.canSelect(dash));
 
-  console.log('Select all');
+  console.log('全选');
   const mixed = [item('a'), apk, hls, item('b'), dash];
   check('Select all skips streams and installers', b.selectAllIds(mixed).join() === 'a,b');
   check('Select all takes every file, 500 too', b.selectAllIds(many(500)).length === 500);
@@ -260,7 +260,7 @@ async function main() {
   console.log('batch naming: the name shown is the name saved');
   const dl = item('d', { name: 'download', ext: '', mime: '' });
   const server = { name: 'Report 2026.pdf', contentType: 'application/pdf' };
-  const at = { url: 'https://site.test/', title: 'Site' };
+  const at = { url: 'https://site.test/', title: '站点' };
   check('an unedited row takes the name the server gives', b.savedBatchName(dl, server, undefined, at, false, clean) === 'Report 2026.pdf');
   check('the same with names taken after the page', b.savedBatchName(dl, server, undefined, at, true, clean) === 'Report 2026.pdf');
   check('before the server answers the row keeps the found name', b.savedBatchName(dl, null, undefined, at, false, clean) === 'download');
@@ -355,7 +355,7 @@ async function main() {
   check('the limit releases Start', gate(mixed2, {}).held === false && gate(mixed2, {}).unchecked === 1);
   now = 0;
   check('a failed check releases Start and is counted', gate(mixed2, { u: null }).held === false && gate(mixed2, { u: null }).unchecked === 1);
-  check('the line for it', copy.foundTray.unchecked(1) === "Couldn't check 1 file. It may be an app." && copy.foundTray.unchecked(2) === "Couldn't check 2 files. They may be apps.");
+  check('the line for it', copy.foundTray.unchecked(1) === "无法检查 1 个文件。它可能是一个应用。" && copy.foundTray.unchecked(2) === "Couldn't check 2 files. They may be apps.");
   const sh = read('components/browser/BatchSheet.tsx');
   check('the sheet times the limit and shows both lines', /setTimeout\([^;]*CHECK_LIMIT_MS\)/.test(sh) && /: pinned === 'checking' \? foundTray\.checking/.test(sh) && /gate\.held && pinned !== 'checking' \? <NoteRow text=\{foundTray\.checking\}/.test(sh) && /foundTray\.unchecked\(gate\.unchecked\)/.test(sh));
 
@@ -407,7 +407,7 @@ async function main() {
   console.log('the file saved has the name on screen');
   {
     // The sheet's answers, what the person typed, then what Start's own check says: the name the engine is given.
-    const slowCheck = { ok: false, code: 'INTERNAL', debugMessage: 'That took too long. Try again.' };
+    const slowCheck = { ok: false, code: 'INTERNAL', debugMessage: '耗时过久。请重试。' };
     const save = async (row, answer, typedName, probe) => {
       const typedNames = typedName === undefined ? {} : { [row.id]: typedName };
       const shownName = b.savedBatchName(row, answer, typedNames, null, false, clean);
@@ -447,7 +447,7 @@ async function main() {
   console.log('TalkBack hears Start come free');
   const sh5 = read('components/browser/BatchSheet.tsx');
   check('announced when the hold ends, and only when Start works', /wasHeld\.current && !gate\.held && !doesntFit && !save\.blocked\) AccessibilityInfo\.announceForAccessibility\(foundTray\.startReady\)/.test(sh5));
-  check('with its own words', copy.foundTray.startReady === 'Start is ready.');
+  check('with its own words', copy.foundTray.startReady === '可以开始了。');
 
   console.log('what stays next to Start');
   const calm = { blocked: false, doesntFit: false, held: false, installers: false, unchecked: 0, mobile: false };
@@ -484,7 +484,7 @@ async function main() {
         useCallback: (f) => f, page: null, downloadHeaders: null, probeUrl: null, startDownload: null, getBrowserPrefs: () => ({}), sanitizeFileName: clean,
         ...batchDeps, say: (n) => { seen.notice = n; }, startBatchFile: async () => { seen.starts++; return code ? { ok: false, code } : { ok: true }; },
         statsOption: () => ({}), browserTag: () => '', haptic() {}, notices: copy.notices, tabData: new Map(), activeId: 't', patch() {}, noteRefused: b.noteRefused,
-        allowDeviceText: () => '', ALLOW_DEVICE_LABEL: 'Allow',
+        allowDeviceText: () => '', ALLOW_DEVICE_LABEL: '允许',
         screenUp: { current: true }, setRetryNames: (n) => { seen.names = n; }, setRetryAllowed: (a) => { seen.allowed = a; }, setBatchItems: (i) => { seen.sheet = i; },
       };
       const run = new Function(...Object.keys(deps), transpileModule(body, { compilerOptions: { target: ScriptTarget.ES2022 } }).outputText + '\nreturn runBatchFor;')(...Object.values(deps));
@@ -507,7 +507,7 @@ async function main() {
           return { ok: false, code: 'LAN_ADDRESS' };
         },
         tabData: new Map([['t', tab]]), activeId: 't', patch: (_, change) => change(tab), updateFilesView: (_, files) => { tab.files = files; },
-        noteRefused: b.noteRefused, afterBatch, allowDeviceText: () => '', ALLOW_DEVICE_LABEL: 'Allow',
+        noteRefused: b.noteRefused, afterBatch, allowDeviceText: () => '', ALLOW_DEVICE_LABEL: '允许',
       };
       await new Function(...Object.keys(deps), transpileModule(body, { compilerOptions: { target: ScriptTarget.ES2022 } }).outputText + '\nreturn runBatchFor;')(...Object.values(deps))([nas], false, {}, {});
       return tab.refusedDevices;
@@ -524,7 +524,7 @@ async function main() {
         useCallback: (f) => f, page: null, downloadHeaders: null, probeUrl: null, startDownload: null, getBrowserPrefs: () => ({ privateBrowsing: privateOn }), sanitizeFileName: clean,
         ...batchDeps, batchJournal: createBatchJournal(store), say: (n) => { notice = n; }, startBatchFile: async (_d, plan) => { plans.push(plan.private); privateOn = false; return { ok: false, code: 'NETWORK' }; },
         statsOption: (tag) => ({ stats: tag }), browserTag: (on) => { tags.push(on); return {}; }, visitOf: () => 1, haptic() {}, notices: copy.notices, tabData: new Map(), activeId: 't', patch() {}, noteRefused: b.noteRefused,
-        allowDeviceText: () => '', ALLOW_DEVICE_LABEL: 'Allow', screenUp: { current: true }, setRetryNames() {}, setRetryAllowed() {}, setBatchItems() {},
+        allowDeviceText: () => '', ALLOW_DEVICE_LABEL: '允许', screenUp: { current: true }, setRetryNames() {}, setRetryAllowed() {}, setBatchItems() {},
       };
       const run = new Function(...Object.keys(deps), transpileModule(body, { compilerOptions: { target: ScriptTarget.ES2022 } }).outputText + '\nreturn runBatchFor;')(...Object.values(deps));
       await run(many(2), true, {}, {});
@@ -543,7 +543,7 @@ async function main() {
   }
 
   console.log('a check that only timed out');
-  const slow = { ok: false, code: 'INTERNAL', debugMessage: 'That took too long. Try again.' };
+  const slow = { ok: false, code: 'INTERNAL', debugMessage: '耗时过久。请重试。' };
   const tryStart = async (answer, name) => {
     const calls = [];
     const res = await startFound({ headersFor: async () => ({}), probeUrl: async () => answer, startDownload: async (u, o) => { calls.push(o); return { ok: true, id: u }; } }, { url: 'https://slow.test/a.jpg', pageUrl: '', userAgent: '' }, {}, undefined, name && { name });

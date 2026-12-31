@@ -47,20 +47,20 @@ async function main() {
     downloaded: 250, downBps: 100, eta: 8, segmentsActive: 1, resumable: true, folder: '/d', addedAt: 1, error: null,
   };
   const d = (patch) => ({ ...base, ...patch });
-  check('storage full copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead === 'Storage full');
-  check('link expired copy', copy.downloadStatus(d({ state: 'needs_link' })).lead === 'Link expired · Paste new link');
-  check('file changed copy', copy.downloadStatus(d({ state: 'error', error: { code: 'FILE_CHANGED', message: 'x' } })).lead === 'That link points to a different file · Start over');
-  check('not a file copy', copy.downloadStatus(d({ state: 'error', error: { code: 'NOT_A_FILE', message: 'x' } })).lead === 'This link opens a web page, not a file');
-  check('checksum copy', copy.downloadStatus(d({ state: 'error', error: { code: 'CHECKSUM_MISMATCH', message: 'x' } })).lead === "File doesn't match the checksum");
+  check('storage full copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead === '存储已满');
+  check('link expired copy', copy.downloadStatus(d({ state: 'needs_link' })).lead === '链接已过期 · 粘贴新链接');
+  check('file changed copy', copy.downloadStatus(d({ state: 'error', error: { code: 'FILE_CHANGED', message: 'x' } })).lead === '该链接指向其他文件 · 重新开始');
+  check('not a file copy', copy.downloadStatus(d({ state: 'error', error: { code: 'NOT_A_FILE', message: 'x' } })).lead === '此链接打开的是网页，不是文件');
+  check('checksum copy', copy.downloadStatus(d({ state: 'error', error: { code: 'CHECKSUM_MISMATCH', message: 'x' } })).lead === "文件与校验和不符");
   check('http status shows the engine message', copy.downloadStatus(d({ state: 'error', error: { code: 'HTTP_STATUS', message: 'The server returned an error (500).' } })).lead === 'The server returned an error (500).');
-  check('wifi pause copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'wifi_only' })).lead === 'Waiting for Wi-Fi');
+  check('wifi pause copy', copy.downloadStatus(d({ state: 'paused', pausedBy: 'wifi_only' })).lead === '正在等待 Wi-Fi');
   const copying = d({state:'finished', copyPending:true, copyProgress:0.42});
   check('card and TalkBack report the move', copy.downloadStatus(copying).pct === '42%' && copy.downloadProgress(copying) === 0.42 && copy.downloadProgressLabel(copying) === 'copying, 42 percent');
   const failedProgress = copy.downloadProgressLabel(d({ state: 'finished', copyFailed: true, size: 8 * 1024 ** 3 }));
   check('TalkBack never reports a failed copy as done', !/done/i.test(failedProgress) && /save|copy|move/i.test(failedProgress), failedProgress);
   check('done copy has the size', /^Done · /.test(copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).text) && copy.downloadStatus(d({ state: 'finished', downloaded: 1000 })).slot === 'size');
   check('downloading shows speed on the right, time left and percent on the left', /\/s$/.test(copy.downloadStatus(d({}), '8s').value) && copy.downloadStatus(d({}), '8s').lead === '8s left' && copy.downloadStatus(d({}), '8s').pct === '25%');
-  check('no time left and no speed: Downloading, percent, amount on the right', (() => { const s = copy.downloadStatus(d({ downBps: 0, eta: -1 })); return s.lead === 'Downloading' && s.pct === '25%' && /^250(\.0)? B of 1000(\.0)? B$/.test(s.value) && s.slot === 'amount' && !/ of /.test(s.lead); })());
+  check('no time left and no speed: Downloading, percent, amount on the right', (() => { const s = copy.downloadStatus(d({ downBps: 0, eta: -1 })); return s.lead === '下载中' && s.pct === '25%' && /^250(\.0)? B of 1000(\.0)? B$/.test(s.value) && s.slot === 'amount' && !/ of /.test(s.lead); })());
   check('progress is a fraction', copy.downloadProgress(d({})) === 0.25 && copy.downloadProgress(d({ size: null })) === 0 && copy.downloadProgress(d({ state: 'finished' })) === 1);
 
   console.log('actions');
@@ -77,41 +77,41 @@ async function main() {
   check('debrid child waiting for a link never says Paste new link', !/Paste new link/.test(copy.downloadStatus(kid({ state: 'needs_link' })).lead));
   check('debrid child waiting says Getting a fresh link from TorBox', copy.downloadStatus(kid({ state: 'needs_link' }), undefined, {}, { debrid: { service: 'torbox' } }).lead === 'Getting a fresh link from TorBox');
   check('debrid child says the job\'s stop when the job stopped', copy.downloadStatus(kid({ state: 'needs_link' }), undefined, {}, { debrid: { service: 'torbox', stoppedTitle: 'TorBox signed you out' } }).lead === 'TorBox signed you out');
-  check('debrid child offers a fresh link, never newLink', eq(copy.downloadActions(kid({ state: 'needs_link' })).map((a) => a.kind), ['freshLink']) && copy.downloadAction(kid({ state: 'needs_link' })).label === 'Get a fresh link');
+  check('debrid child offers a fresh link, never newLink', eq(copy.downloadActions(kid({ state: 'needs_link' })).map((a) => a.kind), ['freshLink']) && copy.downloadAction(kid({ state: 'needs_link' })).label === '获取新链接');
   check('debrid child refused as a site asks for a fresh link too', eq(copy.downloadActions(kid({ state: 'error', error: { code: 'LINK_REFUSED', message: '' } })).map((a) => a.kind), ['freshLink']));
   check('debrid child never needsNewLink and has no caption', !copy.needsNewLink(kid({ state: 'needs_link' })) && copy.downloadCaption(kid({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })) === null);
   check('a debrid child that is running keeps its ordinary actions', copy.downloadAction(kid({ state: 'downloading' }))?.kind === 'pause');
   check('file changed offers restart', copy.downloadAction(d({ state: 'error', error: { code: 'FILE_CHANGED', message: '' } }))?.kind === 'restart');
   check('other errors offer retry', copy.downloadAction(d({ state: 'error', error: { code: 'NETWORK', message: '' } }))?.kind === 'retry');
   check('finished offers only Open', copy.downloadAction(d({ state: 'finished' }))?.kind === 'open');
-  check('remove copy differs for a finished download', copy.removeCopy(d({ state: 'finished' })).keepLabel === 'Remove (keep file)' && copy.removeCopy(d({})).keepLabel.includes('partial'));
+  check('remove copy differs for a finished download', copy.removeCopy(d({ state: 'finished' })).keepLabel === '移除（保留文件）' && copy.removeCopy(d({})).keepLabel.includes('partial'));
 
   // ---- recovery copy and actions ----
   console.log('recovery');
   const err = (code, extra) => d({ state: 'error', error: { code, message: 'x', ...extra } });
   const kinds = (x) => copy.downloadActions(x).map((a) => a.kind).join(',');
-  check('a link the restart could not give back asks for it again, not a sign-in', copy.downloadStatus(d({ state: 'needs_link', linkNotKept: true, error: { code: 'LINK_EXPIRED', message: 'Paste the link again to continue.' } })).lead === 'Paste the link again to continue');
-  check('auth needs sign-in label', copy.downloadStatus(d({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })).lead === 'Needs sign-in · Paste new link');
+  check('a link the restart could not give back asks for it again, not a sign-in', copy.downloadStatus(d({ state: 'needs_link', linkNotKept: true, error: { code: 'LINK_EXPIRED', message: 'Paste the link again to continue.' } })).lead === '再次粘贴链接以继续');
+  check('auth needs sign-in label', copy.downloadStatus(d({ state: 'needs_link', error: { code: 'AUTH_REQUIRED', message: '' } })).lead === '需要登录 · 粘贴新链接');
   check('not a file offers Remove, not Retry', kinds(err('NOT_A_FILE')) === 'remove');
   check('checksum offers Remove, not Retry', kinds(err('CHECKSUM_MISMATCH')) === 'remove');
-  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "Can't write to folder" && copy.downloadStatus(err('PERMISSION')).text.includes("Maglev can't write to that folder."));
+  check('permission offers Pick folder again then Retry', kinds(err('PERMISSION')) === 'pickFolder,retry' && copy.downloadStatus(err('PERMISSION')).lead === "无法写入文件夹" && copy.downloadStatus(err('PERMISSION')).text.includes("Maglev 无法写入该文件夹。"));
   check('network offers Retry', kinds(err('NETWORK')) === 'retry');
   check('5xx and 404 both offer Retry', kinds(err('HTTP_STATUS', { httpStatus: 503 })) === 'retry' && kinds(err('HTTP_STATUS', { httpStatus: 404 })) === 'retry' && kinds(err('HTTP_STATUS', { httpStatus: 429 })) === 'retry');
-  check('unknown code is a generic retry', kinds(err('WHATEVER')) === 'retry' && copy.downloadStatus(d({ state: 'error', error: null })).lead === 'Something went wrong');
-  check('offline pause', copy.downloadStatus(d({ state: 'paused', pausedBy: 'offline' })).lead === 'No internet connection' && copy.downloadAction(d({ state: 'paused', pausedBy: 'offline' })) === null);
-  check('folder gone pause offers Pick folder again', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead === 'Folder not available' && copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).tone === 'danger' && /SD card/.test(copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).text) && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder');
+  check('unknown code is a generic retry', kinds(err('WHATEVER')) === 'retry' && copy.downloadStatus(d({ state: 'error', error: null })).lead === '出错了');
+  check('offline pause', copy.downloadStatus(d({ state: 'paused', pausedBy: 'offline' })).lead === '无网络连接' && copy.downloadAction(d({ state: 'paused', pausedBy: 'offline' })) === null);
+  check('folder gone pause offers Pick folder again', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead === '文件夹不可用' && copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).tone === 'danger' && /SD card/.test(copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).text) && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder');
   // The same code for a folder that is gone and for storage that failed while it is there, the phone's own too: Retry goes
   // on from the last saved position, and the words fit both.
   const failedWrite = err('STORAGE_UNAVAILABLE');
   check('storage error offers Retry, then Pick folder again', kinds(failedWrite) === 'retry,pickFolder', kinds(failedWrite));
-  check('storage error does not blame a missing card', copy.downloadStatus(failedWrite).lead === "Couldn't save the file" && /^Maglev couldn't save to this folder\. Try again\. If it's on an SD card, check /.test(copy.downloadCaption(failedWrite)) && copy.downloadStatus(failedWrite).text.includes(copy.downloadCaption(failedWrite)), copy.downloadCaption(failedWrite));
+  check('storage error does not blame a missing card', copy.downloadStatus(failedWrite).lead === "无法保存文件" && /^Maglev couldn't save to this folder\. Try again\. If it's on an SD card, check /.test(copy.downloadCaption(failedWrite)) && copy.downloadStatus(failedWrite).text.includes(copy.downloadCaption(failedWrite)), copy.downloadCaption(failedWrite));
   check('the engine says the same words for it', require('fs').readFileSync(require('path').join(__dirname, '..', 'native/maglev-core/src/http_dl/driver.rs'), 'utf8').includes(`DlError::StorageUnavailable => "${copy.downloadCaption(failedWrite)}"`));
   // A finished file whose move to the SD card failed says why when the card is the reason.
   const moved = (extra) => d({ state: 'finished', copyFailed: true, ...extra });
   check('a lost one-off grant tells the person to pick the same folder without changing Settings',
     /same folder/.test(copy.downloadCaption(moved({ folder: '/private/Staging/.picked/abc' }))) &&
     !/settings/i.test(copy.downloadCaption(moved({ folder: '/private/Staging/.picked/abc' }))));
-  check('a move too big for the card says so and where it can go', copy.downloadCaption(moved({ copyFailedReason: 'too_big' })) === "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in Maglev. Move it to phone storage to put it in Download/Maglev." && copy.downloadStatus(moved({ copyFailedReason: 'too_big' })).text.includes('(4 GB)'));
+  check('a move too big for the card says so and where it can go', copy.downloadCaption(moved({ copyFailedReason: 'too_big' })) === "此文件超出存储卡格式的限制（4 GB），因此保存在手机的 Maglev 内。把它移到手机存储即可放入 Download/Maglev。" && copy.downloadStatus(moved({ copyFailedReason: 'too_big' })).text.includes('(4 GB)'));
   check('a finished file too big for the card offers Move to phone storage, then Open', kinds(moved({ copyFailedReason: 'too_big' })) === 'moveToPhone,open', kinds(moved({ copyFailedReason: 'too_big' })));
   check('Move to phone storage is a bridge call, not a route', copy.actionRoute('moveToPhone') === null);
   {
@@ -122,25 +122,25 @@ async function main() {
     check('too-big copy words match SafCopyTemp.TOO_BIG and the notice', kt('storage/SafCopyTemp.kt').includes(`TOO_BIG = "${quoted()}"`) && kt('service/DownloadNoticeText.kt').includes(`COPY_TOO_BIG = "${quoted()}"`));
     check('card-full copy words match the notice', kt('service/DownloadNoticeText.kt').includes(`COPY_CARD_FULL = "${copy.downloadCaption(moved({ copyFailedReason: 'card_full' }))}"`));
   }
-  check('a move to a full card says so', copy.downloadCaption(moved({ copyFailedReason: 'card_full' })) === 'Your SD card is full. Free up space on it and Maglev tries again.');
+  check('a move to a full card says so', copy.downloadCaption(moved({ copyFailedReason: 'card_full' })) === '你的 SD 卡已满。腾出空间后 Maglev 会再试一次。');
   check('any other failed move keeps the general words', copy.downloadCaption(moved({})) === copy.COPY_FAILED_TEXT && copy.downloadStatus(moved({})).lead === copy.COPY_FAILED_LEAD);
-  check('too big for the card', copy.downloadStatus(err('FILE_TOO_LARGE')).lead === "This file is bigger than the card's format allows (4 GB). Use phone storage." && kinds(err('FILE_TOO_LARGE')) === 'pickFolder,remove');
-  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === 'A redirect tried to send Maglev to a device on your network, so it stopped.' && kinds(err('LOCAL_REDIRECT')) === 'remove');
-  check('policy block opens settings', copy.downloadStatus(err('BLOCKED')).lead === 'Blocked by your Wi-Fi-only or VPN setting.' && kinds(err('BLOCKED')) === 'openNetworkSettings,retry');
+  check('too big for the card', copy.downloadStatus(err('FILE_TOO_LARGE')).lead === "此文件超出存储卡格式的限制（4 GB）。请使用手机存储。" && kinds(err('FILE_TOO_LARGE')) === 'pickFolder,remove');
+  check('local redirect is blocked, Remove only', copy.downloadStatus(err('LOCAL_REDIRECT')).lead === '一次重定向试图把 Maglev 指向你网络中的设备，因此已停止。' && kinds(err('LOCAL_REDIRECT')) === 'remove');
+  check('policy block opens settings', copy.downloadStatus(err('BLOCKED')).lead === '被你的仅 Wi-Fi 或 VPN 设置阻止。' && kinds(err('BLOCKED')) === 'openNetworkSettings,retry');
   check('wifi pause offers mobile data and the setting', kinds(d({ state: 'paused', pausedBy: 'wifi_only' })) === 'resumeAnyway,openNetworkSettings' && copy.downloadActions(d({ state: 'paused', pausedBy: 'wifi_only' }))[1].route === '/settings/network');
-  check('battery pause offers Resume anyway', copy.downloadAction(d({ state: 'paused', pausedBy: 'battery' }))?.label === 'Resume anyway');
+  check('battery pause offers Resume anyway', copy.downloadAction(d({ state: 'paused', pausedBy: 'battery' }))?.label === '仍然继续');
   check('settings actions have routes', copy.actionRoute('pickFolder') === '/settings/storage' && copy.actionRoute('openNetworkSettings') === '/settings/network' && copy.actionRoute('retry') === null);
   const pv = (code, status) => copy.probeErrorView(code, 'm', status);
   check('probe: page and sign-in say Paste another link', pv('NOT_A_FILE').primary === 'pasteAnother' && pv('AUTH_REQUIRED').primary === 'pasteAnother');
-  check('probe: page copy is exact', pv('NOT_A_FILE').body === 'This is a web page, not a file. On the page, long-press the download button, tap Copy link address, then paste it here.');
-  check('probe: sign-in copy is exact', pv('AUTH_REQUIRED').body === 'This site wants you to sign in. Sign in on the site in your browser, copy the download link again, and paste it here.');
+  check('probe: page copy is exact', pv('NOT_A_FILE').body === '这是网页，不是文件。在页面上长按下载按钮，点按「复制链接地址」，然后粘贴到这里。');
+  check('probe: sign-in copy is exact', pv('AUTH_REQUIRED').body === '此站点要求登录。请在浏览器中登录该站点，重新复制下载链接，然后粘贴到这里。');
   check('probe: network and 5xx keep Try again, 404 does not', pv('NETWORK').primary === 'retry' && pv('HTTP_STATUS', 502).primary === 'retry' && pv('HTTP_STATUS', 404).primary === 'pasteAnother');
 
   check('probe: blocked offers settings and Add anyway, not Try again', pv('BLOCKED').primary === 'blocked' && /Open settings/.test(pv('BLOCKED').body) && /add it anyway and it starts when downloads are allowed/.test(pv('BLOCKED').body) && pv('blocked').primary === 'blocked');
   check('probe: other codes are not blocked', pv('BLOCKED_X').primary === 'retry');
   check('paused tags: storage_unavailable is a folder problem, storage_full is a full disk', copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_unavailable' })).lead !== copy.downloadStatus(d({ state: 'paused', pausedBy: 'storage_full' })).lead && kinds(d({ state: 'paused', pausedBy: 'storage_unavailable' })) === 'pickFolder' && kinds(d({ state: 'paused', pausedBy: 'storage_full' })) === 'resume,freeSpace' && !copy.isGovernancePause('storage_unavailable') && !copy.isGovernancePause('storage_full'));
 
-  check('LAN_ADDRESS copy and actions', copy.downloadStatus(err('LAN_ADDRESS')).lead === 'This address points to a device on your network.' && kinds(err('LAN_ADDRESS')) === 'allowDevice,remove' && copy.downloadAction(err('LAN_ADDRESS')).label === 'Allow this device' && /Only do this for devices you trust/.test(copy.downloadCaption(err('LAN_ADDRESS'))));
+  check('LAN_ADDRESS copy and actions', copy.downloadStatus(err('LAN_ADDRESS')).lead === '此地址指向你网络中的设备。' && kinds(err('LAN_ADDRESS')) === 'allowDevice,remove' && copy.downloadAction(err('LAN_ADDRESS')).label === '允许此设备' && /Only do this for devices you trust/.test(copy.downloadCaption(err('LAN_ADDRESS'))));
   check('LAN_ADDRESS matches exactly', kinds(err('LAN_ADDRESS_X')) === 'retry' && kinds(err('LOCAL_REDIRECT')) === 'remove');
   check('probe: LAN_ADDRESS offers Allow this device', pv('LAN_ADDRESS').primary === 'allowDevice' && /allow this device/.test(pv('LAN_ADDRESS').body));
   check('allow device failures are plain', /find that device/.test(copy.allowDeviceFailureText('NETWORK')) && /anymore/.test(copy.allowDeviceFailureText('INVALID_STATE')) && copy.allowDeviceFailureText('NOT_FOUND', 'Gone') === 'Gone');
@@ -277,22 +277,22 @@ async function main() {
   // ---- unknown size, stall, open, sign-in ----
   console.log('unknown size, stall, open');
   const unk = d({ size: null, downloaded: 120 * 1024 * 1024, downBps: 1000, eta: -1 });
-  check('unknown size is indeterminate with bytes so far', copy.isIndeterminate(unk) && copy.downloadStatus(unk).lead === 'Downloading' && !copy.downloadStatus(unk).pct && /\/s$/.test(copy.downloadStatus(unk).value), JSON.stringify(copy.downloadStatus(unk)));
+  check('unknown size is indeterminate with bytes so far', copy.isIndeterminate(unk) && copy.downloadStatus(unk).lead === '下载中' && !copy.downloadStatus(unk).pct && /\/s$/.test(copy.downloadStatus(unk).value), JSON.stringify(copy.downloadStatus(unk)));
   check('unknown size without speed shows the downloaded bytes on the right', (() => { const s = copy.downloadStatus({ ...unk, downBps: 0 }); return /^120(\.0)? MB$/.test(s.value) && s.slot === 'amount'; })());
   check('known size is not indeterminate', !copy.isIndeterminate(d({})));
   check('unknown size label has bytes, not a percent', /so far$/.test(copy.downloadProgressLabel(unk)) && copy.downloadProgressLabel(d({})) === '25 percent');
   check('finished with no size is not unknown', !copy.isSizeUnknown(d({ state: 'finished', size: null })));
-  check('stalled shows Waiting for the server', copy.downloadStatus(d({ stalled: true })).lead === 'Waiting for the server' && copy.downloadCaption(d({ stalled: true })) === 'Waiting for the server');
+  check('stalled shows Waiting for the server', copy.downloadStatus(d({ stalled: true })).lead === '等待服务器' && copy.downloadCaption(d({ stalled: true })) === '等待服务器');
   check('not stalled has no caption', copy.downloadCaption(d({ stalled: false })) === null && copy.downloadCaption(d({})) === null);
-  check('stalled error reads plainly and retries', copy.downloadStatus(err('STALLED')).lead === 'The server stopped sending data.' && kinds(err('STALLED')) === 'retry');
-  check('finished offers Open', kinds(d({ state: 'finished' })) === 'open' && copy.downloadAction(d({ state: 'finished' })).label === 'Open');
-  check('NO_APP text', copy.openFailureText('NO_APP', 'x') === 'No app on this phone can open this file.');
-  check('other open errors get the plain line, never the engine text', ['INTERNAL', 'ENGINE_UNAVAILABLE', 'WHATEVER', undefined].every((c) => copy.openFailureText(c) === "Couldn't open that file."));
-  check('AUTH_REQUIRED error asks for the link again', copy.downloadStatus(err('AUTH_REQUIRED')).lead === 'This link needs you to sign in again. Paste the link again.' && kinds(err('AUTH_REQUIRED')) === 'newLink' && copy.needsNewLink(err('AUTH_REQUIRED')));
+  check('stalled error reads plainly and retries', copy.downloadStatus(err('STALLED')).lead === '服务器已停止发送数据。' && kinds(err('STALLED')) === 'retry');
+  check('finished offers Open', kinds(d({ state: 'finished' })) === 'open' && copy.downloadAction(d({ state: 'finished' })).label === '打开');
+  check('NO_APP text', copy.openFailureText('NO_APP', 'x') === '此手机上没有可打开该文件的应用。');
+  check('other open errors get the plain line, never the engine text', ['INTERNAL', 'ENGINE_UNAVAILABLE', 'WHATEVER', undefined].every((c) => copy.openFailureText(c) === "无法打开该文件。"));
+  check('AUTH_REQUIRED error asks for the link again', copy.downloadStatus(err('AUTH_REQUIRED')).lead === '此链接需要你重新登录。请重新粘贴链接。' && kinds(err('AUTH_REQUIRED')) === 'newLink' && copy.needsNewLink(err('AUTH_REQUIRED')));
   check('codes match exactly', kinds(err('STALLED_X')) === 'retry' && copy.downloadStatus(err('STALLED_X')).lead === 'x');
 
   const held = d({ state: 'paused', pausedBy: 'user', existing: { kind: 'finished', own: true, checked: true, size: 10, height: null, durationSecs: null, tracks: [] } });
-  check('a file already there says so and offers Choose, never Resume', copy.downloadStatus(held).text.startsWith('Already here · choose') && kinds(held) === 'chooseExisting' && copy.downloadAction(held).label === 'Choose');
+  check('a file already there says so and offers Choose, never Resume', copy.downloadStatus(held).text.startsWith('已存在 · 请选择') && kinds(held) === 'chooseExisting' && copy.downloadAction(held).label === '选择');
   check('without a file already there a user pause still offers Resume', kinds(d({ state: 'paused', pausedBy: 'user' })) === 'resume');
 
   const relinkSheet = require('fs').readFileSync(require('path').join(__dirname, '../components/transfers/ChangeLinkSheet.tsx'), 'utf8');

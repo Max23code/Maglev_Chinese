@@ -345,7 +345,7 @@ export function createHistoryStore(db: HistoryDb, prefs: () => HistoryPrefs) {
     tabFailures += 1;
     if (tabFailures >= 2 && !tabsBroken) {
       tabsBroken = true;
-      console.warn('Saving tabs failed twice in a row; tabs stay in memory for this session.');
+      console.warn('保存标签页连续失败两次；本次会话中标签页只保留在内存里。');
     }
     return false;
   }

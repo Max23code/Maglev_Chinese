@@ -38,7 +38,7 @@ function categoryFromLabel(label: string | undefined): Category | undefined {
  * the info hash (itorrents.net/torrent/<HASH>.torrent), so no detail request is needed.
  */
 export function parse(body: string, ctx: ParseContext, now = Date.now()): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
@@ -91,7 +91,7 @@ export const limetorrents: SearchProvider = {
   mirrors: ['https://limetorrents.fun', 'https://www.limetorrents.lol'],
   categories: ['movies', 'tv', 'anime', 'music', 'apps', 'games', 'other'],
   nsfw: false,
-  unsafeReason: 'Many uploads are fake or carry malware. Check the file list before opening anything.',
+  unsafeReason: '很多上传内容要么是假的，要么带恶意软件。打开任何东西之前，先检查文件列表。',
   enabledByDefault: false,
   method: 'html',
   canPage: true,

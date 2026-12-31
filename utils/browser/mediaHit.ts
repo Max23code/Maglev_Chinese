@@ -55,21 +55,21 @@ export interface MediaMenu {
 }
 
 export const mediaMenuCopy = {
-  saveImage: 'Save image',
-  openImageNewTab: 'Open image in new tab',
-  copyImageAddress: 'Copy image address',
-  shareImageLink: 'Share image link',
-  downloadVideo: 'Download video',
-  downloadStream: 'Download stream',
-  savePoster: 'Save preview image',
-  openVideoNewTab: 'Open video in new tab',
-  copyVideoAddress: 'Copy video address',
-  showFound: 'Show files found on this page',
-  linkOptions: 'Link options',
-  imageInline: "This image is part of the page, so Maglev can't save it from here.",
-  downloadPageVideo: 'Download this video',
-  videoInline: "This video is part of the page, so Maglev can't save it from here.",
-  videoNone: 'This video has no address Maglev can save.',
+  saveImage: '保存图片',
+  openImageNewTab: '在新标签页中打开图片',
+  copyImageAddress: '复制图片地址',
+  shareImageLink: '分享图片链接',
+  downloadVideo: '下载视频',
+  downloadStream: '下载串流',
+  savePoster: '保存预览图',
+  openVideoNewTab: '在新标签页中打开视频',
+  copyVideoAddress: '复制视频地址',
+  showFound: '显示在此页面找到的文件',
+  linkOptions: '链接选项',
+  imageInline: "此图片是页面的一部分，所以 Maglev 无法从这里保存它。",
+  downloadPageVideo: '下载此视频',
+  videoInline: "此视频是页面的一部分，所以 Maglev 无法从这里保存它。",
+  videoNone: '此视频没有 Maglev 可保存的地址。',
 } as const;
 
 const MAX_URL = 4096;

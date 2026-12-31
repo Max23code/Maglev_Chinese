@@ -38,17 +38,17 @@ const ALLOW = {
   "about: upi.title": "option inside the Support Maglev sheet, found through the Support Maglev entry",
   "licenses: l.name": "one row per open-source licence",
   "subtitle-languages: phoneLanguageLabel()": "the phone's own language, a fixed first row of the list",
-  "subtitle-languages: l.name": "one row per language in the add list, indexed as 'All languages'",
-  "browser-blocklists: c.regions.count(regions.length)": "the Regions row that opens the regional lists, indexed as 'Regions'",
+  "subtitle-languages: l.name": "one row per language in the add list, indexed as '所有语言'",
+  "browser-blocklists: c.regions.count(regions.length)": "the Regions row that opens the regional lists, indexed as '地区'",
   "scheduling: `${r.start}–${r.end} · ${actionLabel(r)}`": "one row per schedule rule",
-  "feeds: r.name || 'Untitled rule'": "one row per feed rule",
+  "feeds: r.name || '未命名规则'": "one row per feed rule",
   "watch: w.paused ? `${w.query} · ${watchCopy.paused}` : w.query": "one row per watched title",
   // Shown only while Download right away is on and notifications are off; search lands on When you share a link.
   "video-sites: Turn on notifications": "a fix-it row under the share setting's caption, found through When you share a link",
   // The imported cookies file: a status line that exists only after an import, found through its parent row.
   "video-sites-sign-in: Cookies file": "only after an import; search lands on Other ways to sign in",
   // Fixed choice lists whose options are each indexed (the stale check keeps them honest).
-  "backup: copy.parts[part]": "restore parts, indexed as 'What to restore' entries",
+  "backup: copy.parts[part]": "restore parts, indexed as '要恢复的内容' entries",
   "browser-blocking: c.title": "pop-up choices, indexed as Ask, Block, Allow",
   "browser-site-rules: to": "a destination entered by the user",
   "browser-site-rules: Add destination": "per-site action, indexed through the shared site manager",
@@ -56,7 +56,7 @@ const ALLOW = {
   "browser-site-rules: Block automatic redirects": "per-site choice, indexed through the shared site manager",
   "browser-site-rules: Allow cookies from other sites": "per-site choice, indexed through the shared site manager",
   "browser-privacy: copy.ranges[r]": "time ranges inside the Clear data sheet",
-  "storage: folders[id]": "seven configurable type folder rows under Type folders, indexed by 'Type folders'",
+  "storage: folders[id]": "seven configurable type folder rows under Type folders, indexed by '分类文件夹'",
   "subtitles: osStatus.title": "always-visible Add OpenSubtitles / OpenSubtitles row wrapped in FocusAnchor('OpenSubtitles')",
 };
 // Row component props that hold a user-facing label.

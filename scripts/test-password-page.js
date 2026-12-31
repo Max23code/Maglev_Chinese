@@ -36,7 +36,7 @@ function open({ url = 'https://shop.test/account/login', go = { save: true }, bu
 const login = (p, more = {}) => {
   p.name = p.make('input', { type: 'email', name: 'email', ...more.name });
   p.pw = p.make('input', { type: 'password', name: 'password', ...more.pw });
-  p.button = p.make('button', { type: 'submit' }, 'Sign in');
+  p.button = p.make('button', { type: 'submit' }, '登录');
   p.form = p.make('form', { id: 'login', ...more.form }, p.name, p.pw, p.button);
   p.body.append(p.form);
 };
@@ -123,7 +123,7 @@ const typeBoth = (p, name = 'anna@example.org', pw = 'made-up-1') => { p.type(p.
     const wrap = at => { const host = q.make('my-field'); const el = q.make('input', at); host.attachShadow().append(el); return [host, el]; };
     const [a, name] = wrap({ type: 'text', name: 'username' }), [b, pw] = wrap({ type: 'password' });
     q.name = name; q.pw = pw;
-    q.button = q.make('button', { type: 'button' }, 'Sign in');
+    q.button = q.make('button', { type: 'button' }, '登录');
     q.body.append(q.make('section', {}, a, b, q.button));
   } });
   inside.focus(inside.pw); inside.pass(100);
@@ -152,7 +152,7 @@ const typeBoth = (p, name = 'anna@example.org', pw = 'made-up-1') => { p.type(p.
 
   const bare = open({ build: q => {
     q.name = q.make('input', { type: 'text', name: 'user' }); q.pw = q.make('input', { type: 'password' });
-    q.show = q.make('button', { 'aria-label': 'Show password' }); q.lost = q.make('a', {}, 'Forgot password?'); q.button = q.make('div', { role: 'button' }, 'Continue');
+    q.show = q.make('button', { 'aria-label': '显示密码' }); q.lost = q.make('a', {}, 'Forgot password?'); q.button = q.make('div', { role: 'button' }, '继续');
     q.body.append(q.make('div', {}, q.make('div', {}, q.name), q.make('div', {}, q.pw, q.show)), q.lost, q.button);
   } });
   typeBoth(bare); bare.click(bare.show); bare.click(bare.lost); bare.pass(10);
@@ -184,7 +184,7 @@ const typeBoth = (p, name = 'anna@example.org', pw = 'made-up-1') => { p.type(p.
   check('a name the second page carries along', kept.last('sent') && kept.last('sent').u === 'anna');
 
   const fresh = (name, boxes, values, want, form = {}) => {
-    const q = open({ build: r => { r.els = boxes.map(b => r.make('input', b)); r.button = r.make('button', {}, 'Save'); r.body.append(r.make('form', form, ...r.els, r.button)); } });
+    const q = open({ build: r => { r.els = boxes.map(b => r.make('input', b)); r.button = r.make('button', {}, '保存'); r.body.append(r.make('form', form, ...r.els, r.button)); } });
     values.forEach((v, i) => { if (v) q.type(q.els[i], v); });
     q.click(q.button); q.pass(10);
     const got = q.last('sent');

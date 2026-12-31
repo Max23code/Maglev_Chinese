@@ -30,13 +30,13 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
       return (
         <View style={styles.note}>
           <PixelIcon name="check" size={16} color={colors.success} />
-          <Text style={styles.noteText}>{state.summary ?? 'Done.'}</Text>
+          <Text style={styles.noteText}>{state.summary ?? '完成。'}</Text>
         </View>
       );
     case 'dismissed':
       return (
         <View style={styles.note}>
-          <Text style={styles.noteText}>Dismissed.</Text>
+          <Text style={styles.noteText}>已忽略。</Text>
         </View>
       );
     case 'expired':
@@ -51,7 +51,7 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
   }
 
   const working = state.kind === 'confirming' || state.kind === 'executing';
-  const confirmLabel = state.kind === 'confirming' ? 'Checking…' : state.kind === 'executing' ? 'Working…' : state.kind === 'failed' ? 'Try again' : view.confirmLabel;
+  const confirmLabel = state.kind === 'confirming' ? 'Checking…' : state.kind === 'executing' ? 'Working…' : state.kind === 'failed' ? '重试' : view.confirmLabel;
   const problem = state.kind === 'failed' ? state.error : state.reason;
 
   const onConfirmPress = () => {
@@ -63,7 +63,7 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
     <View style={[styles.card, view.danger && styles.cardDanger]}>
       <View style={styles.head}>
         <PixelIcon name={view.danger ? 'warning' : 'shield'} size={16} color={view.danger ? colors.danger : colors.accentText} />
-        <Text style={[styles.ask, view.danger && { color: colors.danger }]}>Needs your OK</Text>
+        <Text style={[styles.ask, view.danger && { color: colors.danger }]}>需要你确认</Text>
       </View>
       <Text style={styles.title} accessibilityRole="header">
         {view.title}
@@ -71,7 +71,7 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
 
       {view.sourceName ? (
         <View style={styles.sourceName}>
-          <Text style={styles.sourceLabel}>Name from the source</Text>
+          <Text style={styles.sourceLabel}>名称来自源</Text>
           <Text style={styles.fact}>{view.sourceName}</Text>
         </View>
       ) : null}
@@ -103,12 +103,12 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
 
       {view.reason ? (
         <View style={styles.says}>
-          <Text style={styles.saysLabel}>Assistant says</Text>
+          <Text style={styles.saysLabel}>助手说</Text>
           <Text style={styles.saysText}>{view.reason}</Text>
         </View>
       ) : null}
 
-      <Text style={styles.footer}>Sizes and space are checked by Maglev. The name comes from the source.</Text>
+      <Text style={styles.footer}>大小和空间由 Maglev 检查。名称来自源。</Text>
 
       {problem ? (
         <View style={styles.problem} accessibilityRole="alert">
@@ -129,18 +129,18 @@ export const ProposalCard = memo(function ProposalCard({ view, state, onConfirm,
       </ButtonPair>
 
       {/* Same copy as the risky-source confirmation in the Search tab. */}
-      <Sheet visible={riskyOpen} onClose={() => setRiskyOpen(false)} title="Add from a risky source?">
+      <Sheet visible={riskyOpen} onClose={() => setRiskyOpen(false)} title="从有风险的源添加？">
         <View style={styles.sheetActions}>
           <ButtonPair>
             <Button
-              label="Add anyway"
+              label="仍然添加"
               fullWidth
               onPress={() => {
                 setRiskyOpen(false);
                 onConfirm(view.cardId);
               }}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setRiskyOpen(false)} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => setRiskyOpen(false)} />
           </ButtonPair>
         </View>
       </Sheet>

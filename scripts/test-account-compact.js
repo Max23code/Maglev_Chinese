@@ -11,12 +11,12 @@ module.exports = async ({ read, check }) => {
     const js = ts.transpileModule(source.slice(begin, end) + '\n({ compactAccountButtons, CompactAccountActions, RetryAccountAction });', {
       compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
     }).outputText;
-    const copy = { signIn: 'Sign in', signInTo: (site) => `Sign in to ${site}`, anotherAccount: 'Sign in with another account', openInBrowser: 'Browser', tryWithAccount: 'Try again with my account' };
+    const copy = { signIn: '登录', signInTo: (site) => `Sign in to ${site}`, anotherAccount: '使用其他账号登录', openInBrowser: '浏览器', tryWithAccount: '用我的账号重试' };
     let now = 1000;
     let reader = false;
     const { compactAccountButtons, CompactAccountActions, RetryAccountAction } = require('node:vm').runInNewContext(js, {
       React, Button: 'Button', ButtonPair: 'ButtonPair', PressableScale: 'PressableScale', Text: 'Text', signInCopy: copy,
-      BROWSER_ACTION_ACCESSIBILITY_LABEL: "Open in Maglev's browser",
+      BROWSER_ACTION_ACCESSIBILITY_LABEL: "在 Maglev 浏览器中打开",
       useTheme: () => ({ colors: {} }), useMemo: (fn) => fn(), makeStyles: () => ({ retryAction: { minHeight: 44 }, retryText: {} }),
       useRef: (value) => ({ current: value }), useLayoutEffect: (fn) => fn(), useScreenReader: () => reader,
       performance: { now: () => now }, tooSoon: (shown, down) => down - shown < 500,
@@ -58,7 +58,7 @@ module.exports = async ({ read, check }) => {
     if (known) {
       const knownTree = CompactAccountActions({ buttons: known, site: 'example.invalid', press() {} });
       const primary = React.Children.toArray(React.Children.toArray(knownTree.props.children)[0].props.children)[0];
-      check('the sign-in action names another account to a screen reader', primary.props.accessibilityLabel === 'Sign in with another account');
+      check('the sign-in action names another account to a screen reader', primary.props.accessibilityLabel === '使用其他账号登录');
     }
     if (chosen) {
       const calls = [];
@@ -69,13 +69,13 @@ module.exports = async ({ read, check }) => {
       items.forEach((item) => item.props.onPress());
       check('compact account buttons keep their actions and accessible labels', items.map((b) => b.props.label ?? b.props.accessibilityLabel).join('|') === 'Sign in|Browser|Try again with my account' &&
         calls.join('|') === 'signIn|openBrowser|tryWithAccount' && items.slice(0, 2).every((b) => b.props.guardKey) && items[2].props.accessibilityRole === 'button' &&
-        items[0].props.accessibilityLabel === 'Sign in to example.invalid' && items[1].props.accessibilityLabel === "Open in Maglev's browser" && items[1].props.icon === 'browser');
+        items[0].props.accessibilityLabel === 'Sign in to example.invalid' && items[1].props.accessibilityLabel === "在 Maglev 浏览器中打开" && items[1].props.icon === 'browser');
       const pairJs = ts.transpileModule(read('components/ui/ButtonPair.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true } }).outputText;
       for (const [name, scale, wrapped] of [['normal width', 1, false], ['large text', 2, true]]) {
         const module = { exports: {} };
         const mocks = {
           react: { ...React, useState: (initial) => [initial === null ? (wrapped ? scale : null) : initial, () => {}], useRef: (initial) => ({ current: initial }) },
-          'react-native': { View: 'View', StyleSheet: { create: (styles) => styles }, useWindowDimensions: () => ({ fontScale: scale, width: 320 }) },
+          'react-native': { View: '查看', StyleSheet: { create: (styles) => styles }, useWindowDimensions: () => ({ fontScale: scale, width: 320 }) },
           '../../constants/theme': { spacing: { sm: 8 } },
         };
         new Function('require', 'module', 'exports', pairJs)((id) => mocks[id], module, module.exports);

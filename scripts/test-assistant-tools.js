@@ -36,7 +36,7 @@ function samples(R, T) {
     propose_remove_files: { transfer_id: T, file_indices: [0, 1, 2], reason: REASON },
     propose_delete: { transfer_id: T, delete_files: false, reason: REASON },
     propose_change: { transfer_id: T, action: 'select_files', file_indices: [0, 1], reason: REASON },
-    ask_user: { question: 'Which size?', options: ['Small', 'Big'] },
+    ask_user: { question: 'Which size?', options: ['小', 'Big'] },
     open_screen: { screen: 'transfer', transfer_id: T },
     propose_plan: {
       reason: REASON,
@@ -133,18 +133,18 @@ async function main() {
     const props = TOOLS[0].function.parameters.properties;
     check('search_torrents offers audio_language and subtitles', props.audio_language && props.audio_language.type === 'string' && props.subtitles && props.subtitles.type === 'string');
     check('browse_torrents is unchanged (no language args)', !TOOLS.find((t) => t.function.name === 'browse_torrents').function.parameters.properties.audio_language);
-    const h = v({ audio_language: 'Hindi' });
-    check('audio_language "Hindi" becomes hindi', h.ok && h.args.audio_language === 'hindi', h);
+    const h = v({ audio_language: '印地语' });
+    check('audio_language "印地语" becomes hindi', h.ok && h.args.audio_language === 'hindi', h);
     check('audio_language aliases: hin, VFF, latino, pt-BR', v({ audio_language: 'hin' }).args.audio_language === 'hindi' && v({ audio_language: 'VFF' }).args.audio_language === 'french'
       && v({ audio_language: 'latino' }).args.audio_language === 'spanish' && v({ audio_language: 'pt-BR' }).args.audio_language === 'portuguese');
     check('audio_language "dual audio" becomes multi', v({ audio_language: 'dual audio' }).args.audio_language === 'multi');
-    check('an unknown language is kept as a plain word', v({ audio_language: 'Malayalam' }).args.audio_language === 'malayalam');
-    check('a list keeps its first language', v({ audio_language: ['Hindi', 'English'] }).args.audio_language === 'hindi');
+    check('an unknown language is kept as a plain word', v({ audio_language: '马拉雅拉姆语' }).args.audio_language === 'malayalam');
+    check('a list keeps its first language', v({ audio_language: ['印地语', '英语'] }).args.audio_language === 'hindi');
     check('an empty or null audio_language is dropped', !('audio_language' in v({ audio_language: '' }).args) && !('audio_language' in v({ audio_language: null }).args));
     check('a number for audio_language is refused', isBad(v({ audio_language: 5 })));
     check('field "language" is read as audio_language', v({ language: 'tamil' }).args.audio_language === 'tamil');
     check('subtitles true and "yes" become any', v({ subtitles: true }).args.subtitles === 'any' && v({ subtitles: 'yes' }).args.subtitles === 'any');
-    check('subtitles "English" becomes english', v({ subtitles: 'English' }).args.subtitles === 'english' && v({ subtitles: 'eng' }).args.subtitles === 'english');
+    check('subtitles "英语" becomes english', v({ subtitles: '英语' }).args.subtitles === 'english' && v({ subtitles: 'eng' }).args.subtitles === 'english');
     check('subtitles false, "false" and "no" are dropped', ['false', 'no', false].every((x) => { const r = v({ subtitles: x }); return r.ok && !('subtitles' in r.args); }));
     check('field "subs" is read as subtitles', v({ subs: 'english' }).args.subtitles === 'english');
     check('subtitles "multi" becomes any', v({ subtitles: 'multi' }).args.subtitles === 'any');
@@ -207,7 +207,7 @@ async function main() {
   }
   check('a null optional is dropped', sr({ category: null }).ok && !('category' in sr({ category: null }).args));
   check('a null required field is still rejected', isBad(bad('search_torrents', { query: null })));
-  check('adult stays rejected after folding', isBad(sr({ category: 'Adult' })));
+  check('adult stays rejected after folding', isBad(sr({ category: '成人' })));
   check('out-of-range numeric string still rejected', isBad(sr({ limit: '99' })) && isBad(sr({ max_resolution: '1081' })));
   check('wrong handle still rejected', isBad(bad('propose_add', { result_id: 'r99' })) && isBad(bad('propose_change', { transfer_id: 'zzz', action: 'pause' })));
   check('missing required handle still rejected', isBad(bad('propose_add', {})) && isBad(bad('propose_change', { action: 'pause' })));
@@ -221,13 +221,13 @@ async function main() {
     check('an unknown kind lists the choices', isBad(br({ kind: 'podcasts' })) && /movies, tv, anime, books, games, music, apps/.test(br({ kind: 'podcasts' }).error.message));
     check('adult is not a kind', isBad(br({ kind: 'adult' })));
     check('limit 1 to 10', isBad(br({ kind: 'movies', limit: 11 })) && isBad(br({ kind: 'movies', limit: 0 })) && br({ kind: 'movies', limit: '10' }).ok);
-    for (const [from, to] of [['Movies', 'movies'], ['film', 'movies'], ['films', 'movies'], ['movie', 'movies'], ['show', 'tv'], ['shows', 'tv'], ['series', 'tv'], ['TV shows', 'tv'], ['episodes', 'tv'], ['Anime', 'anime'], ['ebooks', 'books'], ['audiobooks', 'books'], ['game', 'games'], ['songs', 'music'], ['albums', 'music'], ['software', 'apps'], ['programs', 'apps']]) {
+    for (const [from, to] of [['电影', 'movies'], ['film', 'movies'], ['films', 'movies'], ['movie', 'movies'], ['show', 'tv'], ['shows', 'tv'], ['series', 'tv'], ['TV shows', 'tv'], ['episodes', 'tv'], ['动画', 'anime'], ['ebooks', 'books'], ['audiobooks', 'books'], ['game', 'games'], ['songs', 'music'], ['albums', 'music'], ['software', 'apps'], ['programs', 'apps']]) {
       beq(`kind "${from}" becomes ${to}`, { kind: from }, [to, undefined, undefined, undefined]);
     }
-    for (const [from, to] of [['latest', 'new'], ['Recent', 'new'], ['newest', 'new'], ['trending', 'popular'], ['top', 'popular'], ['best', 'popular'], ['seeders', 'popular'], ['most popular', 'popular']]) {
+    for (const [from, to] of [['latest', 'new'], ['最近', 'new'], ['newest', 'new'], ['trending', 'popular'], ['top', 'popular'], ['best', 'popular'], ['seeders', 'popular'], ['most popular', 'popular']]) {
       beq(`order "${from}" becomes ${to}`, { kind: 'movies', order: from }, ['movies', to, undefined, undefined]);
     }
-    for (const [from, to] of [['this week', 'week'], ['Today', 'day'], ['24h', 'day'], ['this month', 'month'], ['weekly', 'week'], ['this year', 'year']]) {
+    for (const [from, to] of [['this week', 'week'], ['今天', 'day'], ['24h', 'day'], ['本月', 'month'], ['weekly', 'week'], ['今年', 'year']]) {
       beq(`period "${from}" becomes ${to}`, { kind: 'movies', period: from }, ['movies', undefined, to, undefined]);
     }
     beq('search-style field names are mapped: category, sort', { category: 'films', sort: 'newest' }, ['movies', 'new', undefined, undefined]);
@@ -244,7 +244,7 @@ async function main() {
   }
 
   const searchDef = TOOLS.find((t) => t.function.name === 'search_torrents').function;
-  const JUST = 'Just the title. Add a year, season or episode only if the user gave one.';
+  const JUST = '只填标题。仅当用户给出了年份、季或集时才添加。';
   check('search description and query hint say just the title', searchDef.description.includes(JUST) && searchDef.parameters.properties.query.description === JUST && !/short title/i.test(searchDef.description), searchDef.description);
 
   console.log('tools: bad, hash-like and wrong-kind handles');

@@ -77,7 +77,7 @@ export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Pr
         </View>
       ))}
       {sheet?.details ? (
-        <Collapsible open={detailsOpen} onToggle={() => setDetailsOpen((o) => !o)} accessibilityLabel="Details" header={<Text style={styles.detailsHead}>Details</Text>}>
+        <Collapsible open={detailsOpen} onToggle={() => setDetailsOpen((o) => !o)} accessibilityLabel="详情" header={<Text style={styles.detailsHead}>详情</Text>}>
           <Text style={styles.details}>{sheet.details}</Text>
         </Collapsible>
       ) : null}
@@ -88,7 +88,7 @@ export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Pr
         {/* The main answer sits bottom right. A question with no "Not now" still gets a Cancel, which only closes. */}
         <ButtonPair>
           {main ? <Button label={main.label} fullWidth disabled={busy} onPress={() => onButton(main.id)} testID={`existing-${main.id}`} /> : null}
-          <Button label={later?.label ?? 'Cancel'} variant="secondary" fullWidth disabled={busy} onPress={later ? () => onButton(later.id) : onClose} testID={later ? `existing-${later.id}` : 'existing-cancel'} />
+          <Button label={later?.label ?? '取消'} variant="secondary" fullWidth disabled={busy} onPress={later ? () => onButton(later.id) : onClose} testID={later ? `existing-${later.id}` : 'existing-cancel'} />
         </ButtonPair>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}

@@ -28,7 +28,7 @@ export function pendingConflict(hit: DownloadConflict | null | undefined, removi
 
 /** Only the explicit restart button can start the engine. A fresh poll never submits an add. */
 export function lookupRecovery(error: unknown, restart: () => Promise<boolean>, recheck: () => void) {
-  if (!isEngineStopped(error)) return { stopped: false as const, label: 'Check Transfers again', onPress: recheck };
+  if (!isEngineStopped(error)) return { stopped: false as const, label: '再次查看传输', onPress: recheck };
   let pending = false;
   return {
     stopped: true as const,

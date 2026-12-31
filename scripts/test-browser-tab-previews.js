@@ -34,7 +34,7 @@ async function run() {
     activeId: ordinary.id,
     tabs: [
       ordinary,
-      tab('login', 'https://ordinary.test/sign-in', 'Sign in'),
+      tab('login', 'https://ordinary.test/sign-in', '登录'),
       tab('unrelated-login', 'https://auth.test', 'Other sign-in'),
       tab('private', 'https://ordinary.test/private', 'Private page', true),
       tab('unrelated-private', 'https://private.test', 'Other private page', true),
@@ -48,7 +48,7 @@ async function run() {
     ...props, state: current, entries: switcherEntries(current),
   });
   const hosts = () => [...new Set(requests.at(-1))].sort();
-  const images = () => app.all('Image').map(({ source }) => source.uri);
+  const images = () => app.all('图片').map(({ source }) => source.uri);
   const originalFetch = globalThis.fetch;
   const network = [];
   globalThis.fetch = async (url) => {

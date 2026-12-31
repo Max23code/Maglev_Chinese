@@ -89,7 +89,7 @@ export function LookupRecovery({ recovery, reason, checking = false, slow = fals
         : <Banner tone="danger" title={notices.inline.transfersNotChecked} />}
       <ButtonPair>
         <Button label={recovery.label} fullWidth loading={busy} disabled={slow} held={checking} onPress={() => void retry()} />
-        {onCancel ? <Button label="Cancel" variant="secondary" fullWidth onPress={onCancel} /> : null}
+        {onCancel ? <Button label="取消" variant="secondary" fullWidth onPress={onCancel} /> : null}
       </ButtonPair>
     </View>
   );
@@ -104,8 +104,8 @@ export function StoppedProbe({ error, retry, reason, onCancel }: { error: unknow
 }
 
 const labels: Record<DuplicateChoice, string> = {
-  open: 'Open file', transfer: 'Open transfer', keep: 'Keep both',
-  update: 'Update link and resume', replace: 'Replace…', cancel: 'Cancel',
+  open: '打开文件', transfer: '打开传输', keep: '两者都保留',
+  update: '更新链接并继续', replace: 'Replace…', cancel: '取消',
 };
 
 type Props = {
@@ -154,7 +154,7 @@ export function DuplicateChoices({ hit, plan, request, headers, blocked, checkin
         if (res.ok) onCancel();
         else if (res.code === 'INVALID_STATE' || res.code === 'NOT_FOUND') onRecheck();
         else if (hit.id) onView(hit.id);
-        else setError("Couldn't open the file. Check the folder again.");
+        else setError("无法打开文件。请重新检查文件夹。");
         return;
       }
       if (choice !== 'update' || !hit.id) return;
@@ -167,16 +167,16 @@ export function DuplicateChoices({ hit, plan, request, headers, blocked, checkin
       if (res.ok) onView(hit.id);
       else if (res.code === 'FILE_CHANGED') setStep('mismatch');
       else if (res.code === 'INVALID_STATE' || res.code === 'NOT_FOUND') onRecheck();
-      else setError("Couldn't resume. Check the link and the transfer.");
+      else setError("无法继续。请检查链接和传输。");
     } catch {
-      if (live.current) setError("Couldn't finish. Check Transfers and try again.");
+      if (live.current) setError("无法完成。请检查「传输」后重试。");
     } finally {
       running.current = false;
       if (live.current) setBusy(false);
     }
   };
   const finished = hit.state === 'finished' || hit.state === 'file';
-  const title = finished ? 'File already exists' : 'Already in Transfers';
+  const title = finished ? '文件已存在' : '已在「传输」中';
   const { above, main } = choiceRows(hit);
   const choiceButton = (c: DuplicateChoice, variant: 'primary' | 'secondary') => (
     <Button key={c} fullWidth label={labels[c]} variant={variant}
@@ -188,8 +188,8 @@ export function DuplicateChoices({ hit, plan, request, headers, blocked, checkin
       {error ? <Banner tone="danger" title={error} /> : null}
       {step === 'ask' ? (
         <>
-          <Banner tone="info" title={title} body={unverified ? 'Network settings prevent checking this link. Keep both uses the name from the link.'
-            : (hit.name || request.options.name) + ' · Edit the name above or keep both to number the new file.'} />
+          <Banner tone="info" title={title} body={unverified ? '网络设置导致无法检查此链接。「两者都保留」会使用链接中的名称。'
+            : (hit.name || request.options.name) + ' · 可编辑上方名称，或选择「两者都保留」为新文件编号。'} />
           {above.map(c => choiceButton(c, 'secondary'))}
           <ButtonPair>
             {choiceButton(main, 'primary')}
@@ -198,13 +198,13 @@ export function DuplicateChoices({ hit, plan, request, headers, blocked, checkin
         </>
       ) : (
         <>
-          <Banner tone="danger" title={step === 'mismatch' ? "Couldn't verify the same file" : 'Replace ' + hit.name + '?'}
-            body={step === 'mismatch' ? 'Your saved progress is unchanged.'
-              : 'This discards the saved progress and starts the new download from zero.'} />
+          <Banner tone="danger" title={step === 'mismatch' ? "无法确认是同一文件" : '替换 ' + hit.name + '?'}
+            body={step === 'mismatch' ? '已保存的进度不变。'
+              : '这会丢弃已保存的进度，从头开始新的下载。'} />
           <ButtonPair>
-            {available.includes('replace') ? <Button label={step === 'mismatch' ? 'Start over…' : 'Replace'} fullWidth guardKey={step}
+            {available.includes('replace') ? <Button label={step === 'mismatch' ? '重新开始…' : '替换'} fullWidth guardKey={step}
               variant="dangerFilled" disabled={blocked || slow} held={checking} onPress={() => void act('replace')} /> : null}
-            <Button label={step === 'mismatch' ? 'Keep old link' : 'Cancel'} fullWidth variant="secondary" onPress={() => setStep('ask')} />
+            <Button label={step === 'mismatch' ? '保留旧链接' : '取消'} fullWidth variant="secondary" onPress={() => setStep('ask')} />
           </ButtonPair>
         </>
       )}
@@ -234,7 +234,7 @@ export function ExistingAfterError({ url, name, target, onView }: {
   };
   return (
     <View style={{ gap: spacing.sm }}>
-      <Banner tone="info" title={open ? 'File already exists' : 'Already in Transfers'} body={hit.name} />
+      <Banner tone="info" title={open ? '文件已存在' : '已在「传输」中'} body={hit.name} />
       {failed ? <Banner tone="danger" title={notices.inline.openFileFailed} /> : null}
       <Button fullWidth variant="secondary" label={open ? labels.open : labels.transfer} disabled={slow} held={checking} onPress={() => void view()} />
     </View>

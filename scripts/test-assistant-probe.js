@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Provider setup helpers: the "Test model" probe (utils/assistantApp/probe.ts) and the pure parts of
+// Provider setup helpers: the "测试模型" probe (utils/assistantApp/probe.ts) and the pure parts of
 // Sign in with OpenRouter (utils/assistantApp/openrouterAuth.ts), with a fake fetch.
 // Needs Node 22.18+ (runs the TypeScript source directly via type stripping).
 

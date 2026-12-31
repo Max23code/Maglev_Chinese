@@ -47,14 +47,14 @@ const torrent = { id: 'torrent', transferInstance: 'instance-torrent', name: 'Bu
     const toggle = (item) => app.run(() => card(item.id).onPress(item.id, item));
 
     await app.run(() => card(archive.id).onLongPress(archive.id, archive));
-    assert.equal(action('Share')?.disabled, false, 'Share is available for a finished ZIP');
-    assert.ok(['Pause', 'Resume', 'Delete'].every((label) => action(label)));
+    assert.equal(action('分享')?.disabled, false, 'Share is available for a finished ZIP');
+    assert.ok(['暂停', '继续', '删除'].every((label) => action(label)));
     await app.run(() => {
-      action('Share').onPress();
-      action('Share').onPress();
+      action('分享').onPress();
+      action('分享').onPress();
     });
     assert.deepEqual(shareCalls(), [[{ id: archive.id, name: archive.name }]]);
-    assert.equal(action('Share').disabled, true, 'Share is disabled while the handoff is pending');
+    assert.equal(action('分享').disabled, true, 'Share is disabled while the handoff is pending');
     await toggle(video);
     await app.run(() => settle({ ok: true }));
     assert.equal(card(archive.id).selected, true, 'Chooser launch keeps the selection');
@@ -62,8 +62,8 @@ const torrent = { id: 'torrent', transferInstance: 'instance-torrent', name: 'Bu
     assert.equal(card(video.id).selected, true, 'Changing selection while the call is pending leaves the original request intact');
     for (const invalid of [unfinished, moving, missing]) {
       await toggle(invalid);
-      assert.equal(action('Share').disabled, true, invalid.id + ' gates the whole selection');
-      await app.run(() => action('Share').onPress());
+      assert.equal(action('分享').disabled, true, invalid.id + ' gates the whole selection');
+      await app.run(() => action('分享').onPress());
       assert.equal(shareCalls().length, 1);
       assert.equal(card(invalid.id).selected, true);
       await toggle(invalid);
@@ -71,19 +71,19 @@ const torrent = { id: 'torrent', transferInstance: 'instance-torrent', name: 'Bu
     for (const [type, id] of [['TransferCard', torrent.id], ['DebridCard', job.id]]) {
       const select = () => app.run(() => app.find(type).onPress(id, type === 'TransferCard' ? torrent : app.find(type).row));
       await select();
-      assert.equal(action('Share').disabled, true, type + ' gates the whole selection');
+      assert.equal(action('分享').disabled, true, type + ' gates the whole selection');
       assert.match(app.text, /Select only individual downloads to share/);
-      await app.run(() => action('Share').onPress());
+      await app.run(() => action('分享').onPress());
       assert.equal(shareCalls().length, 1);
       await select();
     }
 
-    await app.run(() => action('Share').onPress());
+    await app.run(() => action('分享').onPress());
     await app.run(() => settle({ ok: false, code: 'NOT_FOUND' }));
     assert.deepEqual(shareCalls()[1], [{ id: archive.id, name: archive.name }, { id: video.id, name: video.name }]);
     assert.equal(card(archive.id).selected, true);
     assert.equal(card(video.id).selected, true);
-    assert.equal(action('Share').disabled, false, 'A rejected handoff can be retried');
+    assert.equal(action('分享').disabled, false, 'A rejected handoff can be retried');
     assert.match(app.find('TestNotice').message, /Couldn't share/);
   } finally {
     await app.unmount();

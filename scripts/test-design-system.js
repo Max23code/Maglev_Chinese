@@ -601,8 +601,8 @@ function judgeFooterList(allow, found) {
   check('a sheet\'s main button has Cancel or Close beside it, or a reason not to', [
     ...Object.entries(lone).filter(([r]) => !LONE_ALLOW[r]).flatMap(([r, hits]) => hits.map((p) => `${r}:${p.line}  ${p.what}`)),
     ...Object.keys(LONE_ALLOW).filter((r) => !lone[r]).map((r) => `${r}  has a way out now: take it off the list`),
-    ...(findFooterProblems('const x = () => <Sheet><Button label="Add" /></Sheet>;', 'x.tsx', { lone: true }).length === 1 ? [] : ['the check misses a lone main button']),
-    ...(findFooterProblems('const x = () => <Sheet><ButtonPair><Button label="Add" /><Button label="Cancel" variant="secondary" /></ButtonPair></Sheet>;', 'x.tsx', { lone: true }).length ? ['the check fails a good pair'] : []),
+    ...(findFooterProblems('const x = () => <Sheet><Button label="添加" /></Sheet>;', 'x.tsx', { lone: true }).length === 1 ? [] : ['the check misses a lone main button']),
+    ...(findFooterProblems('const x = () => <Sheet><ButtonPair><Button label="添加" /><Button label="取消" variant="secondary" /></ButtonPair></Sheet>;', 'x.tsx', { lone: true }).length ? ['the check fails a good pair'] : []),
   ]);
 
   const below = { line: 1, what: 'a button below the main action' };
@@ -621,17 +621,17 @@ function judgeFooterList(allow, found) {
 
 // The footer check must catch broken footers and pass good ones, or a silent parser change would turn it off.
 {
-  const primary = '<Button label="Start" />';
-  const quiet = '<Button label="Cancel" variant="ghost" />';
+  const primary = '<Button label="开始" />';
+  const quiet = '<Button label="取消" variant="ghost" />';
   const samples = [
     ['a button below the main one in a sheet', `<Sheet>${primary}${quiet}</Sheet>`, 'a button below the main action'],
     ['a button below the main one in a dialog\'s actions', `<Dialog actions={<>${primary}${quiet}</>} />`, 'a button below the main action'],
     ['a button below the pair', `<View style={styles.footer}><ButtonPair>${primary}${quiet}</ButtonPair>${quiet}</View>`, 'a button below the main action'],
     ['a filled button on the Cancel side', `<Sheet><ButtonPair>${quiet}${primary}</ButtonPair></Sheet>`, 'a button below the main action'],
-    ['a button below a delete confirm', `<Sheet><Button label="Delete" variant="danger" />${quiet}</Sheet>`, 'a button below the main action'],
+    ['a button below a delete confirm', `<Sheet><Button label="删除" variant="danger" />${quiet}</Sheet>`, 'a button below the main action'],
     ['two filled buttons', `<Sheet>${primary}<ButtonPair>${primary}${quiet}</ButtonPair></Sheet>`, 'two filled buttons'],
     ['quiet buttons above the pair', `<Sheet>${quiet}<ButtonPair>${primary}${quiet}</ButtonPair></Sheet>`, null],
-    ['either of two main buttons', `<Sheet>{a ? ${primary} : <MorphButton label="Start" />}</Sheet>`, null],
+    ['either of two main buttons', `<Sheet>{a ? ${primary} : <MorphButton label="开始" />}</Sheet>`, null],
     ['one main button per state', `<Sheet>{s === 'a' && ${primary}}{(s === 'b' || s === 'c') && ${primary}}</Sheet>`, null],
     ['a red button on the Cancel side', `<Sheet><ButtonPair>${quiet}<Button label="Remove" variant="danger" /></ButtonPair></Sheet>`, 'a button below the main action'],
     ['keepOrder with the main button first', `<Sheet><ButtonPair keepOrder>${primary}${quiet}</ButtonPair></Sheet>`, 'a button below the main action'],
@@ -669,11 +669,11 @@ function judgeFooterList(allow, found) {
     }
   }
   const samples = [
-    ['<ButtonPair><Button label="Remove" variant="danger" /><Button label="Cancel" variant="secondary" /></ButtonPair>', 'a red main button without a fill'],
-    ['<ButtonPair><Button label="Save" /><Button label="Cancel" variant="ghost" /></ButtonPair>', 'a quiet button without an outline'],
-    ['<ButtonPair keepOrder><Button label="Cancel" variant="ghost" /><Button label="Save" /></ButtonPair>', 'a quiet button without an outline'],
+    ['<ButtonPair><Button label="Remove" variant="danger" /><Button label="取消" variant="secondary" /></ButtonPair>', 'a red main button without a fill'],
+    ['<ButtonPair><Button label="保存" /><Button label="取消" variant="ghost" /></ButtonPair>', 'a quiet button without an outline'],
+    ['<ButtonPair keepOrder><Button label="取消" variant="ghost" /><Button label="保存" /></ButtonPair>', 'a quiet button without an outline'],
     ["<ButtonPair><Button label=\"Go\" variant={bad ? 'danger' : 'primary'} /><Button label=\"Cancel\" variant=\"secondary\" /></ButtonPair>", 'a red main button without a fill'],
-    ['<ButtonPair><Button label="Delete" variant="dangerFilled" /><Button label="Cancel" variant="secondary" /></ButtonPair>', null],
+    ['<ButtonPair><Button label="删除" variant="dangerFilled" /><Button label="取消" variant="secondary" /></ButtonPair>', null],
   ];
   for (const [jsx, want] of samples) {
     const got = findPairLooks(`const x = () => ${jsx};`).map((p) => p.what).join();
@@ -693,7 +693,7 @@ function judgeFooterList(allow, found) {
   const draw = (stacked, keepOrder, { hug, row, fontScale = 1, window = 360 } = {}) => {
     const stubs = {
       react: { ...React, useState: (v) => [v === null ? (stacked ? 1 : null) : row ?? v, () => {}], useRef: (v) => ({ current: v }) },
-      'react-native': { View: 'View', StyleSheet: { create: (s) => s }, useWindowDimensions: () => ({ fontScale, width: window }) },
+      'react-native': { View: '查看', StyleSheet: { create: (s) => s }, useWindowDimensions: () => ({ fontScale, width: window }) },
       '../../constants/theme': { spacing: { sm: 8 } },
     };
     const module = { exports: {} };
@@ -768,7 +768,7 @@ function judgeFooterList(allow, found) {
   let reader = false;
   const { Button } = load('components/ui/Button.tsx', {
     react: { ...hooks, default: hooks, __esModule: true },
-    'react-native': { Animated: { Value: class {} }, StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View', useWindowDimensions: () => ({ fontScale: 1 }) },
+    'react-native': { Animated: { Value: class {} }, StyleSheet: { create: (s) => s }, Text: 'Text', View: '查看', useWindowDimensions: () => ({ fontScale: 1 }) },
     '../../context/ThemeContext': { useTheme: () => ({ colors: {} }) },
     '../../constants/theme': { motion: { loop: {}, duration: {} }, radius: {}, spacing: {}, type: { size: {} }, touch: {} },
     '../../constants/perTheme': load('constants/perTheme.ts', {}),
@@ -783,7 +783,7 @@ function judgeFooterList(allow, found) {
   const draw = (props) => {
     at = 0;
     effects = [];
-    const el = Button({ label: 'Delete', onPress: () => pressed++, ...props });
+    const el = Button({ label: '删除', onPress: () => pressed++, ...props });
     effects.forEach((f) => f());
     return el.props;
   };
@@ -825,8 +825,8 @@ function judgeFooterList(allow, found) {
   const hooks = { ...React, useMemo: (f) => f(), useEffect: () => {}, useState: (v) => { const i = at++; if (!(i in cells)) cells[i] = v; return [cells[i], (n) => { cells[i] = n; }]; } };
   const stubs = {
     react: { ...hooks, default: hooks, __esModule: true },
-    'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: (s) => s } },
-    '../../constants/copy': { storageCopy: { someMayStay: 'Some may stay.' }, banners: { detail: { deleteFailed: { title: 'Failed' } } } },
+    'react-native': { View: '查看', Text: 'Text', StyleSheet: { create: (s) => s } },
+    '../../constants/copy': { storageCopy: { someMayStay: 'Some may stay.' }, banners: { detail: { deleteFailed: { title: '失败' } } } },
     '../../constants/theme': { spacing: {}, type: { size: {} } },
     '../../constants/format': { formatBytes: () => '2.9 GB' },
     '../../constants/haptics': { haptic: () => {} },
@@ -866,14 +866,14 @@ function judgeFooterList(allow, found) {
   // Sliding out: a third quick tap does nothing now, and the next sheet starts at the first question.
   red(draw({ visible: false }))[0]?.onPress();
   if (said.join() !== 'delete') problems.push('a tap on the closing sheet deletes again');
-  if (!labels(draw()).startsWith('Keep files')) problems.push('opened again, the sheet does not ask the first question');
+  if (!labels(draw()).startsWith('保留文件')) problems.push('opened again, the sheet does not ask the first question');
   red(draw())[0]?.onPress();
   const restricted = draw({ count: 2, keepOnly: true });
   if (labels(restricted) !== 'Keep files*, Cancel*') problems.push('an inaccessible member must restrict the whole selection');
   restricted[0]?.onPress();
   if (said.join() !== 'delete,keep') problems.push('a restricted confirmation can only keep files');
   const unknown = draw({ bytes: 0 });
-  if (labels(unknown).includes('Delete files')) problems.push('with no known size the second button reads like the first');
+  if (labels(unknown).includes('删除文件')) problems.push('with no known size the second button reads like the first');
   check('the delete sheet asks twice, in one place, with a second button that reads differently', problems);
 
   const own = [];
@@ -916,7 +916,7 @@ function judgeFooterList(allow, found) {
 
   const signIn = button(src('components/settings/SignInSiteSheet.tsx'), 'onPress={signIn}');
   check('the signed-in site sheet says Sign in, short enough to sit beside Close, and TalkBack still hears the site',
-    /\slabel=\{signInCopy\.signIn\}/.test(signIn) && /accessibilityLabel=\{signInCopy\.signInTo\(shown\)\}/.test(signIn) && /\n  signIn: 'Sign in',/.test(src('constants/copy.ts').split('export const signInCopy = {')[1] || '') ? [] : ['components/settings/SignInSiteSheet.tsx']);
+    /\slabel=\{signInCopy\.signIn\}/.test(signIn) && /accessibilityLabel=\{signInCopy\.signInTo\(shown\)\}/.test(signIn) && /\n  signIn: '登录',/.test(src('constants/copy.ts').split('export const signInCopy = {')[1] || '') ? [] : ['components/settings/SignInSiteSheet.tsx']);
 }
 
 console.log(failed === 0 ? '\ndesign-system: all checks passed' : `\ndesign-system: ${failed} check(s) failed`);

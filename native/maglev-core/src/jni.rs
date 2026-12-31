@@ -42,7 +42,7 @@ fn read_str(env: &mut JNIEnv, s: &JString) -> Option<String> {
 }
 
 fn bad_argument() -> String {
-    EngineError::internal("The app sent the engine something it couldn't read").to_json()
+    EngineError::internal("应用向引擎发送了无法读取的内容").to_json()
 }
 
 fn reply(env: &mut JNIEnv, out: &str) -> jstring {
@@ -214,7 +214,7 @@ pub extern "system" fn Java_com_maglev_engine_NativeCore_nativeSetDebridToken(
             return bad_argument();
         };
         if !token.trim().is_empty() || validated != 0 {
-            return EngineError::new(crate::error::ErrorCode::InvalidArgument, "Restore the saved debrid account with its account ID").to_json();
+            return EngineError::new(crate::error::ErrorCode::InvalidArgument, "请使用账户 ID 恢复已保存的 Debrid 账户").to_json();
         }
         let _init = INIT_LOCK.lock();
         match crate::debrid::Service::parse(&service) {
@@ -227,7 +227,7 @@ pub extern "system" fn Java_com_maglev_engine_NativeCore_nativeSetDebridToken(
                 }
                 ok_empty()
             }
-            None => EngineError::new(crate::error::ErrorCode::InvalidArgument, "Unknown debrid service").to_json(),
+            None => EngineError::new(crate::error::ErrorCode::InvalidArgument, "未知的 Debrid 服务").to_json(),
         }
     });
     reply(&mut env, &out)

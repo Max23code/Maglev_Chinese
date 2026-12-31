@@ -64,7 +64,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
         style={styles.mainInner}
         accessibilityRole="button"
         accessibilityLabel={`${provider.name}${unsafe ? ', unsafe' : ''}${position !== undefined ? `, priority ${position}` : ''}, ${note}`}
-        accessibilityHint="Opens details"
+        accessibilityHint="打开详情"
       >
         <Monogram abbr={provider.abbr} dashed={!enabled} tint={enabled} />
         <View style={styles.texts}>
@@ -74,7 +74,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
             </Text>
             {unsafe ? (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>Unsafe</Text>
+                <Text style={styles.badgeText}>不安全</Text>
               </View>
             ) : null}
           </View>
@@ -89,7 +89,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
           onPress={onCheck}
           style={styles.check}
           accessibilityRole="button"
-          accessibilityLabel={`Open ${provider.name} once to pass its check`}
+          accessibilityLabel={`打开一次 ${provider.name} 以通过其检查`}
         >
           <Text style={styles.checkText}>?</Text>
         </PressableScale>
@@ -105,7 +105,7 @@ export function ProviderRow({ provider, enabled, position, note, noteTone = 'nor
           <PixelIcon name="network" size={20} color={colors.text} />
         </PressableScale>
       ) : null}
-      <Toggle value={enabled} onValueChange={onToggle} disabled={locked} accessibilityLabel={toggleLabel ?? `Use ${provider.name} for search`} />
+      <Toggle value={enabled} onValueChange={onToggle} disabled={locked} accessibilityLabel={toggleLabel ?? `使用 ${provider.name} 搜索`} />
     </View>
   );
 }

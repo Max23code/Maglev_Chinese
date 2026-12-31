@@ -129,7 +129,7 @@ function screen({ storedStats = false, restore } = {}) {
     [['browser'], 'This backup has browser preferences.'],
     [['bookmarks'], 'This backup has 1 bookmark.'],
     [['browser', 'bookmarks'], 'This backup has 1 bookmark and browser preferences.'],
-    [[], 'This backup is empty.'],
+    [[], '此备份是空的。'],
   ]) {
     const file = require('../utils/backup/migrate.ts').parseBackup(JSON.stringify({
       format: 'maglev-backup', v: 2, parts, prefs: {
@@ -190,7 +190,7 @@ function screen({ storedStats = false, restore } = {}) {
   }
   for (const { omittedDownloadLinks, tone, expected } of [
     { omittedDownloadLinks: undefined, tone: 'success' },
-    { omittedDownloadLinks: 1, tone: 'warning', expected: '1 download link was left out of this backup.' },
+    { omittedDownloadLinks: 1, tone: 'warning', expected: '此备份中排除了 1 条下载链接。' },
     { omittedDownloadLinks: 2, tone: 'warning', expected: '2 download links were left out of this backup.' },
   ]) {
     const complete = screen();
@@ -411,7 +411,7 @@ function screen({ storedStats = false, restore } = {}) {
       assert.deepEqual(calls, expected === 'review' ? [] : [['torrent',target],['file',target],['video',target]], label);
       const text = ui.rows('Text').flatMap(n => n.props.children).join(' ');
       if (expected === 'review') {
-        assert(ui.find('Banner', p => p.title === 'Restore incomplete'), label);
+        assert(ui.find('Banner', p => p.title === '恢复未完成'), label);
         assert.match(text, /pick.*folder/i, label);
         assert(!ui.find('Button', p => p.label === copy.startAll), label);
       } else {
@@ -431,7 +431,7 @@ function screen({ storedStats = false, restore } = {}) {
       addedDownloads: [], addedQueueIds: [], historyAdded: 0, historyFailed: false, statsFailed: false });
     await browser.press(browser.find('ListRow', (p) => p.title === copy.restore.title));
     await browser.press(browser.button(copy.restoreAction));
-    assert(browser.find('Banner', (p) => p.title === 'Restore incomplete'), 'skipped browser choices are not reported as a complete restore');
+    assert(browser.find('Banner', (p) => p.title === '恢复未完成'), 'skipped browser choices are not reported as a complete restore');
     assert(browser.find('Text', (p) => p.children.some((v) => typeof v === 'string' && /Browser preferences.*couldn't be fully restored/.test(v))));
   }
   {
@@ -483,7 +483,7 @@ function screen({ storedStats = false, restore } = {}) {
       const ui = await setup();
       const pending = { ...emptyPending, addedDownloads: ['refused'].map(id => ({ id, transferInstance: 'a'.repeat(32) })), addedQueueIds: ['failed'] };
       ui.setStart({ started: 1, torrentsNotStarted: 0, pending, downloadsHeld: 1, torrentsHeld: 1, queuesMissing: 1, torrentsMissing: 1, individualResume: true });
-      const manual = () => ui.find('Caption', (p) => p.children.includes('Check restored downloads in Transfers. Resume them individually if needed.'));
+      const manual = () => ui.find('Caption', (p) => p.children.includes('请在传输中检查已恢复的下载，必要时逐个继续。'));
       const old = ui.button(copy.startAll).props.onPress;
       await ui.press(ui.button(copy.startAll));
       assert(ui.find('Caption', (p) => p.children.includes('Waiting for space at Start all: 2.')));
@@ -492,14 +492,14 @@ function screen({ storedStats = false, restore } = {}) {
       await old();
       assert.equal(ui.calls.starts.length, 1, 'old start callback cannot replay a successful action');
       ui.setStart({ started: 2, torrentsNotStarted: 0, pending: emptyPending, queuesMissing: 0 });
-      await ui.press(ui.button('Try again'));
+      await ui.press(ui.button('重试'));
       assert.deepEqual(ui.calls.starts[1], pending);
       assert(ui.find('Caption', (p) => p.children.includes(copy.started(3))));
       assert(ui.find('Caption', (p) => p.children.includes('Waiting for space at Start all: 2.')));
       assert(ui.find('Caption', (p) => p.children.includes('Queues no longer available: 1.')));
       assert(ui.find('Caption', (p) => p.children.includes(copy.restoredTorrentsNotStarted(1))),
         'a retired torrent is still reported after retrying other targets');
-      assert(!ui.find('Button', (p) => p.label === 'Try again'));
+      assert(!ui.find('Button', (p) => p.label === '重试'));
       assert(manual(), 'retrying other items preserves the individual resume hint');
       await ui.press(ui.button(copy.done));
       await ui.press(ui.find('ListRow', (p) => p.title === copy.restore.title));
@@ -518,7 +518,7 @@ function screen({ storedStats = false, restore } = {}) {
       oldAction(); await new Promise(setImmediate); ui.render();
       assert.equal(ui.calls.starts.length, 0, 'a closed result cannot start items from an old callback');
       assert(ui.find('Button', (p) => p.label === copy.restoreAction), 'old action cannot replace a new preview');
-      await ui.press(ui.button('Cancel'));
+      await ui.press(ui.button('取消'));
       oldAction(); await new Promise(setImmediate); ui.render();
       assert.equal(ui.calls.starts.length, 0, 'old action remains invalid after cancelling the new preview');
     }
@@ -601,7 +601,7 @@ function screen({ storedStats = false, restore } = {}) {
     expired.setApply({ ...result, downloadsExpired: 1 });
     await expired.press(expired.find('ListRow', (p) => p.title === copy.restore.title));
     await expired.press(expired.button(copy.restoreAction));
-    assert(expired.find('Banner', (p) => p.tone === 'warning' && p.title === 'Restore incomplete'));
+    assert(expired.find('Banner', (p) => p.tone === 'warning' && p.title === '恢复未完成'));
     assert.match(expired.rows('Text').flatMap((n) => n.props.children).join(' '), /link expired/i);
 
     const complete = screen();
@@ -622,7 +622,7 @@ function screen({ storedStats = false, restore } = {}) {
     const receipt = skipped.rows('Text').flatMap((n) => n.props.children).join(' ');
     assert.doesNotMatch(receipt, /already here/i);
     assert.match(receipt, /history.*2.*added.*1.*skipped.*visit/i);
-    assert(skipped.find('Banner', (p) => p.tone === 'warning' && p.title === 'Restore incomplete'));
+    assert(skipped.find('Banner', (p) => p.tone === 'warning' && p.title === '恢复未完成'));
     const { parseBackup } = require('../utils/backup/migrate.ts');
     for (const prefs of [{ [format.PREF_KEYS.clipboard]: { on: true } }, {}]) {
       const incomplete = screen();
@@ -635,7 +635,7 @@ function screen({ storedStats = false, restore } = {}) {
       await incomplete.press(incomplete.find('ListRow', (p) => p.title === copy.restore.title));
       await incomplete.press(incomplete.button(copy.restoreAction));
       await incomplete.press(incomplete.button(copy.settingsConfirm.action));
-      assert(incomplete.find('Banner', (p) => p.tone === 'warning' && p.title === 'Restore incomplete'));
+      assert(incomplete.find('Banner', (p) => p.tone === 'warning' && p.title === '恢复未完成'));
       assert.match(incomplete.rows('Text').flatMap((n) => n.props.children).join(' '), /settings.*couldn.t.*restore/i);
     }
     const malformedPref = screen();
@@ -649,7 +649,7 @@ function screen({ storedStats = false, restore } = {}) {
     await malformedPref.press(malformedPref.find('ListRow', (p) => p.title === copy.restore.title));
     await malformedPref.press(malformedPref.button(copy.restoreAction));
     await malformedPref.press(malformedPref.button(copy.settingsConfirm.action));
-    assert(malformedPref.find('Banner', (p) => p.tone === 'warning' && p.title === 'Restore incomplete'));
+    assert(malformedPref.find('Banner', (p) => p.tone === 'warning' && p.title === '恢复未完成'));
     const prefsFailure = screen();
     const bookmarksOnly = { ...backup, settings: null, parts: ['bookmarks'], stats: undefined };
     prefsFailure.setPick({ ok: true, result: { ok: true, backup: bookmarksOnly } });
@@ -678,7 +678,7 @@ function screen({ storedStats = false, restore } = {}) {
   assert.match(statsNote(s), /even (?:when|if) .*downloads.*off/i);
   assert(!s.find('Toggle', (p) => p.accessibilityLabel === copy.parts.browser), 'missing parts are not offered');
   s.change(copy.parts.history, true);
-  await s.press(s.button('Cancel'));
+  await s.press(s.button('取消'));
   await s.press(s.find('ListRow', (p) => p.title === copy.restore.title));
   assert.equal(s.toggle(copy.parts.history).props.value, false, 'cancelled restore forgets history consent');
   s.change(copy.parts.history, true);
@@ -720,7 +720,7 @@ function screen({ storedStats = false, restore } = {}) {
     pending.setPick({ ok: true, result: { ok: true, backup: historyOnly } });
     await pending.press(pending.find('ListRow', (p) => p.title === copy.restore.title));
     pending.change(copy.parts.history, true);
-    const staleCancel = pending.button('Cancel').props.onPress;
+    const staleCancel = pending.button('取消').props.onPress;
     let release;
     pending.setApply(new Promise((resolve) => { release = resolve; }));
     pending.button(copy.restoreAction).props.onPress(); pending.render();

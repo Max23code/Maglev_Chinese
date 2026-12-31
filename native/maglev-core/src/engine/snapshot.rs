@@ -504,7 +504,7 @@ impl MaglevEngine {
                     {
                         return Err(EngineError::new(
                             ErrorCode::Unsupported,
-                            "This torrent is changing. Try again in a moment.",
+                            "该种子正在变化。请稍后重试。",
                         ));
                     }
                     return Err(EngineError::not_found());
@@ -728,7 +728,7 @@ impl MaglevEngine {
         if padding || !included {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "This file is skipped. Include it to play it.",
+                "该文件已跳过。请包含它以播放。",
             ));
         }
         Ok(serde_json::json!({ "url": self.stream.url(&id, idx as u32), "mime": mime }))

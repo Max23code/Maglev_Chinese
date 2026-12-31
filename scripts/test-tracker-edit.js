@@ -46,7 +46,7 @@ async function main() {
   // adding
   expectStep('adding + TEXT stays adding', adding(), { type: 'TEXT', value: 'http://a.example.com/x' }, 'adding', []);
   expectStep('adding + SUBMIT with nothing valid asks for an address', adding(), { type: 'SUBMIT' }, 'adding', [
-    { type: 'show', message: 'Paste at least one tracker address.' },
+    { type: 'show', message: '请粘贴至少一个追踪器地址。' },
   ]);
   expectStep('adding + SUBMIT with an invalid line names it', withText('ftp://t.example.com/a'), { type: 'SUBMIT' }, 'adding', [
     { type: 'show', message: 'Not a tracker address: ftp://t.example.com/a' },
@@ -82,7 +82,7 @@ async function main() {
   const removing = { ...confirm, kind: 'removing' };
   expectStep('removing + OK notices removal', removing, { type: 'OK' }, 'idle', [
     { type: 'closeSheet' },
-    { type: 'notice', text: 'Tracker removed.', tone: 'info' },
+    { type: 'notice', text: '追踪器已移除。', tone: 'info' },
   ]);
   expectStep('removing + ERR shows the danger notice', removing, { type: 'ERR', message: 'Nope' }, 'idle', [
     { type: 'closeSheet' },

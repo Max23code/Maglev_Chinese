@@ -201,7 +201,7 @@ impl EngineError {
     pub fn duplicate(id: impl Into<String>) -> Self {
         Self {
             code: ErrorCode::Duplicate,
-            message: "This torrent is already in your list".to_string(),
+            message: "该种子已在你的列表中".to_string(),
             id: Some(id.into()),
             retry_after_secs: None,
             merged_trackers: None,
@@ -212,7 +212,7 @@ impl EngineError {
     /// The torrent is already fetched through a debrid service.
     pub fn duplicate_in_debrid(id: impl Into<String>) -> Self {
         Self {
-            message: "This torrent is already downloading through a debrid service".to_string(),
+            message: "该种子已通过 Debrid 服务下载".to_string(),
             ..Self::duplicate(id)
         }
     }
@@ -220,7 +220,7 @@ impl EngineError {
     /// The torrent is already in Maglev's own engine, so a debrid job would fetch it twice.
     pub fn duplicate_in_maglev(id: impl Into<String>) -> Self {
         Self {
-            message: "This torrent is already in Maglev.".to_string(),
+            message: "该种子已在 Maglev 中。".to_string(),
             ..Self::duplicate(id)
         }
     }
@@ -279,7 +279,7 @@ impl std::error::Error for EngineError {}
 
 /// Shown when a Rust panic is caught at the JNI boundary.
 pub fn panic_envelope() -> String {
-    EngineError::internal("Something went wrong inside the download engine").to_json()
+    EngineError::internal("下载引擎内部出错").to_json()
 }
 
 /// `{"ok":true}` with the fields of `payload` merged in. A payload that is not a
@@ -298,7 +298,7 @@ pub fn ok_envelope<T: Serialize>(payload: &T) -> String {
             m.insert("value".into(), other);
         }
         Err(_) => {
-            return EngineError::internal("Couldn't encode the engine's answer").to_json();
+            return EngineError::internal("无法编码引擎的返回结果").to_json();
         }
     }
     Value::Object(m).to_string()
@@ -349,7 +349,7 @@ pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     {
         return (
             ErrorCode::FilesMissing,
-            "Some downloaded files are missing. Recheck to download them again.".to_string(),
+            "部分已下载文件缺失。重新检查以再次下载。".to_string(),
         );
     }
     if t.contains("tracker") {
@@ -376,7 +376,7 @@ pub fn classify_add_error(raw: &str) -> EngineError {
     {
         return EngineError::new(
             ErrorCode::InvalidSource,
-            "That doesn't look like a valid torrent",
+            "这看起来不是一个有效的种子",
         );
     }
     let (code, message) = classify_runtime_error(raw);
@@ -400,12 +400,12 @@ pub fn classify_add_error(raw: &str) -> EngineError {
     if NETWORK_HINTS.iter().any(|h| t.contains(h)) {
         return EngineError::new(
             ErrorCode::Network,
-            "Couldn't reach the torrent. Check your connection and try again.",
+            "无法连接该种子。请检查网络后重试。",
         );
     }
     let first = raw.lines().next().unwrap_or("").trim();
     let detail: String = first.chars().take(200).collect();
-    EngineError::internal(format!("Couldn't add this torrent: {detail}"))
+    EngineError::internal(format!("无法添加该种子：{detail}"))
 }
 
 #[cfg(test)]

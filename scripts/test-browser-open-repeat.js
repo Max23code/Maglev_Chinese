@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Opening the same address twice must work (the Browse tab stays mounted), and "Open in new tab" must really open a tab.
+// Opening the same address twice must work (the Browse tab stays mounted), and "在新标签页打开" must really open a tab.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

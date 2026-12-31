@@ -56,7 +56,7 @@ class MalformedListPrefs extends Error {
   readonly raw: string;
 
   constructor(raw: string) {
-    super('Saved list preferences are malformed');
+    super('保存的列表偏好设置格式有误');
     this.raw = raw;
   }
 }

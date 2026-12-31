@@ -51,7 +51,7 @@ async function readReport(): Promise<VideoSitesReport> {
   return { version: r.version, lastCheckAt: r.lastCheckAt, result: null, error: null, errorKind: null, builtIn: false };
 }
 
-const VIDEO_SITES_CAPTION = 'Sites change often, so Maglev gets the newest video reader from GitHub.';
+const VIDEO_SITES_CAPTION = '网站经常变动，因此 Maglev 会从 GitHub 获取最新的视频解析器。';
 
 /** "Video support": the reader behind video page links changes often, so the app keeps it current. */
 export function VideoSiteUpdates() {
@@ -110,32 +110,32 @@ export function VideoSiteUpdates() {
     : ' ';
   return (
     <>
-      <SectionHeader title="Video support" />
+      <SectionHeader title="视频支持" />
       <Caption>{VIDEO_SITES_CAPTION}</Caption>
       <Card>
         <ListRow
-          title="Update automatically"
-          subtitle={prefs.videoSitesMobile ? 'Once a day.' : 'Once a day on Wi-Fi.'}
+          title="自动更新"
+          subtitle={prefs.videoSitesMobile ? '每天一次。' : '每天一次，仅 Wi-Fi。'}
           accessory={
             <Toggle
               value={prefs.videoSitesAuto}
               onValueChange={(videoSitesAuto) => setPrefs({ videoSitesAuto })}
-              accessibilityLabel="Update the video reader automatically"
+              accessibilityLabel="自动更新视频解析器"
             />
           }
         />
         <ListRow
-          title="Update on mobile data"
+          title="在移动数据下更新"
           accessory={
             <Toggle
               value={prefs.videoSitesMobile}
               onValueChange={(videoSitesMobile) => setPrefs({ videoSitesMobile })}
-              accessibilityLabel="Update on mobile data"
+              accessibilityLabel="在移动数据下更新"
             />
           }
         />
         <ListRow
-          title="Video reader"
+          title="视频解析器"
           subtitle={waitMessage ?? subtitle}
           accessory={
             <Button
@@ -143,7 +143,7 @@ export function VideoSiteUpdates() {
               variant="secondary"
               loading={checking}
               onPress={() => void check()}
-              accessibilityLabel="Check now: Video reader"
+              accessibilityLabel="立即检查：视频解析器"
             />
           }
         />

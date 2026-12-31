@@ -79,7 +79,7 @@ impl MaglevEngine {
     pub fn set_torrent_stop_when_done(&self, id: &str, json: &str) -> Result<(), EngineError> {
         let (id, hash) = Self::parse_id(id)?;
         let value: Option<bool> = serde_json::from_str(json.trim())
-            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "The choice couldn't be read"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "无法读取该选项"))?;
         let handle = self.find(hash);
         {
             let mut meta = self.meta.lock();

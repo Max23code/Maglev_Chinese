@@ -352,7 +352,7 @@ export interface Bucket {
   label: string;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /** "Nov 16". */
@@ -369,7 +369,7 @@ export function spanLabelOf(a: number, b: number): string {
   return `${MONTHS[x.m]} ${x.d}–${x.m === z.m ? '' : `${MONTHS[z.m]} `}${z.d}`;
 }
 
-const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_FULL = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 /**
  * An All-time building, from its first day [a] to its last [b]: one month reads "December" in this year and "December 2025"
@@ -415,8 +415,8 @@ export function bucketsFor(r: StatsRange, daily: readonly DailyRow[], today: num
     b.weekend = b.noun === 'day' && (wd === 0 || wd === 6);
     if (b.noun === 'week') {
       const mon = mondayOf(start);
-      b.label = mon === thisMon ? 'This week' : mon === thisMon - 7 ? 'Last week' : spanLabelOf(start, end);
-    } else b.label = b.current ? 'Today' : dayLabelOf(start);
+      b.label = mon === thisMon ? '本周' : mon === thisMon - 7 ? '上周' : spanLabelOf(start, end);
+    } else b.label = b.current ? '今天' : dayLabelOf(start);
     return b;
   });
 }
@@ -557,7 +557,7 @@ export interface CategorySlice {
 
 /** Search categories with a name of their own. Anything else ('other', 'all', none) is Unsorted. */
 export const CATEGORY_LABELS: Record<string, string> = {
-  movies: 'Movies', tv: 'TV', anime: 'Anime', music: 'Music', apps: 'Apps', games: 'Games', books: 'Books', adult: 'Adult',
+  movies: '电影', tv: 'TV', anime: '动画', music: '音乐', apps: '应用', games: '游戏', books: '书籍', adult: '成人',
 };
 const UNSORTED = 'unsorted';
 
@@ -578,11 +578,11 @@ export function categoryRollup(records: readonly StatsRecord[]): { top: Category
   const top = named.slice(0, 3);
   const otherBytes = named.slice(3).reduce((a, [, b]) => a + b, 0) + unsorted;
   const rows = [...top.map(([k, b]) => ({ key: k, label: CATEGORY_LABELS[k], bytes: b }))];
-  if (otherBytes > 0) rows.push({ key: 'other', label: 'Other', bytes: otherBytes });
+  if (otherBytes > 0) rows.push({ key: 'other', label: '其他', bytes: otherBytes });
   const pcts = largestRemainder(rows.map((x) => x.bytes), 100);
   const slices = rows.map((x, i) => ({ ...x, pct: pcts[i] }));
   const allRows = [...named.map(([k, b]) => ({ key: k, label: CATEGORY_LABELS[k], bytes: b }))];
-  if (unsorted > 0) allRows.push({ key: UNSORTED, label: 'Unsorted', bytes: unsorted });
+  if (unsorted > 0) allRows.push({ key: UNSORTED, label: '未分类', bytes: unsorted });
   const allPcts = largestRemainder(allRows.map((x) => x.bytes), 100);
   return {
     top: slices.filter((x) => x.key !== 'other'),

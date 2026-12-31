@@ -645,12 +645,12 @@ fn session_start_error(raw: &str) -> EngineError {
     if is_addr_in_use(raw) {
         EngineError::new(
             ErrorCode::EngineUnavailable,
-            "The connection port is already in use. Pick another port in Settings.",
+            "连接端口已被占用。请在设置中选择其他端口。",
         )
     } else {
         EngineError::new(
             ErrorCode::EngineUnavailable,
-            "The download engine couldn't start",
+            "下载引擎无法启动",
         )
     }
 }
@@ -918,7 +918,7 @@ fn picked_dir(dir: &str) -> Result<PathBuf, EngineError> {
     let d = dir.trim();
     let p = PathBuf::from(d);
     if d.is_empty() || !p.is_absolute() {
-        return Err(EngineError::new(ErrorCode::InvalidArgument, "Pick a folder"));
+        return Err(EngineError::new(ErrorCode::InvalidArgument, "选择文件夹"));
     }
     Ok(p)
 }
@@ -927,7 +927,7 @@ fn picked_dir(dir: &str) -> Result<PathBuf, EngineError> {
 fn foreign_folder_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "Files from an earlier install are in that folder. Maglev can't write to them.",
+        "该文件夹中有之前安装留下的文件。Maglev 无法写入。",
     )
 }
 
@@ -935,7 +935,7 @@ fn foreign_folder_error() -> EngineError {
 /// `.torrent`. "Included" is worked out as `add_resolved` does: per-file choices win over `only_files`, so files
 /// the user skipped are never counted (they are never opened, so they can't make a folder unusable).
 fn torrent_files(bytes: &[u8], pending: &PendingAdd) -> Result<(String, usize, Vec<(String, u64)>), EngineError> {
-    let bad = || EngineError::internal("This torrent's info couldn't be read. Remove it and add it again.");
+    let bad = || EngineError::internal("无法读取该种子的信息。请移除后重新添加。");
     let t = librqbit::torrent_from_bytes(bytes).map_err(|_| bad())?;
     let info = t.info.data.validate().map_err(|_| bad())?;
     let name = info.name().map(|n| n.into_owned()).unwrap_or_default();
@@ -989,11 +989,11 @@ fn missing_of(m: &TorrentMeta) -> u32 {
 fn longer_folder_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "A file with the same name is in that folder and is bigger than this one. Pick another folder.",
+        "该文件夹中已有同名文件且比这个大。请选择其他文件夹。",
     )
 }
 
-/// The old folder a "Pick a folder" answer left behind, while it is still there.
+/// The old folder a "选择文件夹" answer left behind, while it is still there.
 fn old_folder_of(m: &TorrentMeta) -> Option<String> {
     m.old_folder.clone().filter(|f| Path::new(f).is_dir())
 }
@@ -1028,7 +1028,7 @@ impl MaglevEngine {
         std::fs::create_dir_all(&session_dir).map_err(|_| {
             EngineError::new(
                 ErrorCode::EngineUnavailable,
-                "Maglev can't use its data folder",
+                "Maglev 无法使用其数据文件夹",
             )
         })?;
         // The default folder may be unavailable (permission not granted yet); torrents carry their own folder.
@@ -1109,7 +1109,7 @@ impl MaglevEngine {
 
         let workers = worker_count(std::thread::available_parallelism(), crate::http_dl::stream::low_memory());
         let runtime = shared_runtime(workers).map_err(|_| {
-            EngineError::new(ErrorCode::EngineUnavailable, "The download engine couldn't start")
+            EngineError::new(ErrorCode::EngineUnavailable, "下载引擎无法启动")
         })?;
         let handle = runtime.handle().clone();
         // librqbit may add extra peers over mobile data through Boost's relay while Boost holds it.
@@ -1193,7 +1193,7 @@ impl MaglevEngine {
             .map_err(|_| {
                 EngineError::new(
                     ErrorCode::EngineUnavailable,
-                    "The video streaming helper couldn't start",
+                    "视频流辅助程序无法启动",
                 )
             })?;
 
@@ -1219,7 +1219,7 @@ impl MaglevEngine {
 
         let debrid_host = Arc::new(EngineHost::new(downloads.clone()));
         let debrid_client = Arc::new(DebridClient::new(Arc::new(ReqwestTransport::new().map_err(|_| {
-            EngineError::new(ErrorCode::EngineUnavailable, "The download engine couldn't start")
+            EngineError::new(ErrorCode::EngineUnavailable, "下载引擎无法启动")
         })?)));
         let debrid = DebridJobs::load(
             &session_dir,
@@ -1312,7 +1312,7 @@ impl MaglevEngine {
         }
         self.handle
             .block_on(async { tokio::time::timeout(limit, fut).await })
-            .map_err(|_| EngineError::internal("That took too long. Try again."))
+            .map_err(|_| EngineError::internal("耗时过长。请重试。"))
     }
 
     fn handles(&self) -> Vec<Handle20> {

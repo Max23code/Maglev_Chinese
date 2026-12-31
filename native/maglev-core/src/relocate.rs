@@ -76,19 +76,19 @@ pub fn check_destination(
     if !dest_dir.is_absolute() {
         return Err(EngineError::new(
             ErrorCode::InvalidSource,
-            "Pick a folder to move this torrent to",
+            "选择要移动此种子的目标文件夹",
         ));
     }
     if new_folder == old_folder {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "This torrent is already in that folder",
+            "该种子已在该文件夹中",
         ));
     }
     if own_folder && new_folder.starts_with(old_folder) {
         return Err(EngineError::new(
             ErrorCode::Unsupported,
-            "Pick a folder outside this torrent's own folder",
+            "请选择此种子自身文件夹之外的文件夹",
         ));
     }
     Ok(())

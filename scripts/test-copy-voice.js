@@ -93,8 +93,12 @@ async function main() {
   check('copy.ts exports strings to lint', items.length > 60, String(items.length));
 
   const problems = [];
+  const hasCjk = (t) => /[\u4e00-\u9fff]/.test(t);
   for (const it of items) {
-    // Stats labels are fragments ("of finished bytes", "1080p") and can start in lower case or with a space; unit names, months and the board's platform names are fine.
+    // Translated copy is Simplified Chinese: the English voice rules (capital start,
+    // word counts, trailing period) do not apply. Keep the structural checks only.
+    if (hasCjk(it.text)) continue;
+    // Stats labels are fragments ("占已完成字节", "1080p") and can start in lower case or with a space; unit names, months and the board's platform names are fine.
     const frag = it.kind.startsWith('fragment');
     const prob = universalProblems(frag ? it.text.trim() : it.text, frag ? [...ACRONYMS, 'MB', 'KB', 'GB', 'TB', 'MAGLEV'] : ACRONYMS, PROPER_WORDS, glossary).filter((x) => !(frag && /^(does not start with a capital|Title Case word)/.test(x)));
     const n = words(it.text).length;

@@ -75,18 +75,18 @@ export function TorznabSheet({
   );
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Connect an indexer" subtitle="Jackett or Prowlarr, on your network or hosted.">
-      {field('Name', name, setName, { returnKeyType: 'next' }, 'My Jackett')}
-      {field('Address', url, setUrl, { keyboardType: 'url', returnKeyType: 'next', error: url.length > 0 && !validUrl(cleanUrl) ? 'The address must start with http:// or https://' : undefined }, 'http://192.168.1.20:9117/api/v2.0/indexers/all/results/torznab')}
-      {field('API key', apiKey, setApiKey, { secureTextEntry: true, returnKeyType: 'done', onSubmitEditing: submit }, 'Paste from your server')}
+    <Sheet visible={visible} onClose={onClose} title="连接索引器" subtitle="Jackett 或 Prowlarr，可在你的网络中或托管使用。">
+      {field('名称', name, setName, { returnKeyType: 'next' }, '我的 Jackett')}
+      {field('地址', url, setUrl, { keyboardType: 'url', returnKeyType: 'next', error: url.length > 0 && !validUrl(cleanUrl) ? 'The address must start with http:// or https://' : undefined }, 'http://192.168.1.20:9117/api/v2.0/indexers/all/results/torznab')}
+      {field('API 密钥', apiKey, setApiKey, { secureTextEntry: true, returnKeyType: 'done', onSubmitEditing: submit }, '粘贴你服务器上的地址')}
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
       <ButtonPair>
-        <Button label="Add" fullWidth onPress={submit} disabled={!ready} loading={busy} />
-        <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+        <Button label="添加" fullWidth onPress={submit} disabled={!ready} loading={busy} />
+        <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
       </ButtonPair>
     </Sheet>
   );

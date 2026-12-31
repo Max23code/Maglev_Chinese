@@ -32,7 +32,7 @@ function categoryFromPath(seg: string | undefined): Category | undefined {
  * (`ext:<torrent id>`) until then, so rows never merge with other sources.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const at = body.search(/<table[^>]*search-table/i);
@@ -44,7 +44,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
     const name = stripTags(link[2]);
     if (!name) continue;
     const cell = (label: string) => new RegExp(`add-block">${label}</span>\\s*<span([^>]*)>([\\s\\S]*?)</span>`, 'i').exec(row);
-    const age = cell('Age');
+    const age = cell('时间');
     const category = categoryFromPath(/\bin\s*<a[^>]*href="\/([a-z-]+)\/"/i.exec(row)?.[1]) ?? (ctx.category !== 'all' ? ctx.category : undefined);
     if (ctx.hideAdult && category === 'adult') continue;
     out.push({
@@ -52,9 +52,9 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
       name,
       infoHash: `${ID}:${id}`,
       magnet: '',
-      sizeBytes: parseSize(stripTags(cell('Size')?.[2] ?? '')),
-      seeders: toInt(stripTags(cell('Seeds')?.[2] ?? '').replace(/,/g, '')),
-      leechers: toInt(stripTags(cell('Leechs')?.[2] ?? '').replace(/,/g, '')),
+      sizeBytes: parseSize(stripTags(cell('大小')?.[2] ?? '')),
+      seeders: toInt(stripTags(cell('做种数')?.[2] ?? '').replace(/,/g, '')),
+      leechers: toInt(stripTags(cell('下载数')?.[2] ?? '').replace(/,/g, '')),
       publishedAt: parseDayMonthYear(/title="([^"]*)"/i.exec(age?.[1] ?? '')?.[1]),
       category,
       detailUrl: base + decodeEntities(link[1]),
@@ -75,7 +75,7 @@ export function parseDetailPage(body: string): ExtMagnetForm {
   const torrentId = /<a[^>]*detail-magnet-link[^>]*data-id="(\d+)"/i.exec(body)?.[1] ?? /<a[^>]*data-id="(\d+)"[^>]*detail-magnet-link/i.exec(body)?.[1];
   const sessionId = /<meta\s+name="csrf-token"\s+content="([^"]*)"/i.exec(body)?.[1] ?? /<meta\s+content="([^"]*)"\s+name="csrf-token"/i.exec(body)?.[1];
   const pageToken = /window\.pageToken\s*=\s*'([^']*)'/.exec(body)?.[1];
-  if (!torrentId || !sessionId || !pageToken) throw new ProviderError('parse', 'No magnet on the page');
+  if (!torrentId || !sessionId || !pageToken) throw new ProviderError('parse', '页面上没有磁力链接');
   return { torrentId, sessionId, pageToken };
 }
 
@@ -96,7 +96,7 @@ export function magnetFormBody(f: ExtMagnetForm, timestampSec: number): string {
 export function parseMagnetResponse(body: string): { magnet: string; infoHash: string } {
   const magnet = String(parseJson(body)?.url ?? '');
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link in the answer');
+  if (!hash) throw new ProviderError('parse', '响应中没有磁力链接');
   return { magnet, infoHash: hash };
 }
 
@@ -123,7 +123,7 @@ export const ext: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     const origin = new URL(result.detailUrl).origin;
     const form = parseDetailPage(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
     const answer = await httpText(`${origin}/ajax/getTorrentMagnet.php`, {

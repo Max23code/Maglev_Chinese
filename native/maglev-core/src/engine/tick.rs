@@ -159,7 +159,7 @@ impl MaglevEngine {
             if let Err(e) = self.session.pause(h).await {
                 warn!("pause failed: {e:#}");
                 if is_running(rq_state(&h.stats())) {
-                    return Err(EngineError::internal("Couldn't pause this torrent. Try again."));
+                    return Err(EngineError::internal("无法暂停该种子。请重试。"));
                 }
             }
         }

@@ -392,7 +392,7 @@ async function main() {
     const j = parse(out);
     check('all rows old: empty result', j.ok && j.data.count === 0 && out.results.length === 0, j.data);
     check('all rows old: a note says nothing new in that period', j.data.notes.some((n) => /^Nothing new in that period/.test(n)), j.data.notes);
-    check('detail says no titles', out.detail === 'No titles', out.detail);
+    check('detail says no titles', out.detail === '没有标题', out.detail);
   }
   {
     resetHealth();
@@ -418,7 +418,7 @@ async function main() {
     const out = await run(runner, 'search_torrents', { query: 'latest movies', category: 'movies', sort: 'newest' });
     const j = parse(out);
     check('ran browse, not search', w.searchCalls === 0 && j.ok && j.data.kind === 'movies' && j.data.order === 'new' && j.data.period === 'week', j.data);
-    check('adds the note', j.data.notes.includes('Treated as a browse request.'), j.data.notes);
+    check('adds the note', j.data.notes.includes('已按浏览请求处理。'), j.data.notes);
     check('cards come back', out.results.length === 3);
     const p = parse(await run(runner, 'search_torrents', { query: 'popular movies', category: 'movies' }));
     check('"popular movies" → order popular', p.data.order === 'popular', p.data);

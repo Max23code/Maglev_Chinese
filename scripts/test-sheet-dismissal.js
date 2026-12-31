@@ -39,7 +39,7 @@ function mount(available = true, passed = true) {
     useEffect: effect, useLayoutEffect: effect,
   };
   const deps = {
-    '../../constants/copy': { noWebView: { solver: 'Unavailable' }, sourceCheckCopy: { noCheck: s => 'No check at ' + s }, refusedSourceCopy: { open: s => 'Open ' + s } },
+    '../../constants/copy': { noWebView: { solver: '不可用' }, sourceCheckCopy: { noCheck: s => 'No check at ' + s }, refusedSourceCopy: { open: s => 'Open ' + s } },
     react, 'react-native': { StyleSheet: { create: x => x } },
     'react-native-webview': { WebView: 'web' },
     'maglev-engine': { useWebViewAvailable: () => available, getCookies: () => readResult() },
@@ -135,19 +135,19 @@ async function outOfTime(shown) {
   {
     // A site may ask only Maglev's own request for a check: the web page then has none, and no pass will ever come.
     const none = await outOfTime(false);
-    assert.deepEqual(none.labels, ['Try again', 'Open first', 'Close']);
+    assert.deepEqual(none.labels, ['重试', 'Open first', '关闭']);
     assert.deepEqual(none.filled, ['Open first']);
     // The pair is last, and draws its first button on the right or at the bottom.
     assert.equal(buttons(none.tree).children.filter(Boolean)[0].label, 'Open first');
     none.tap('Open first');
-    none.tap('Close');
+    none.tap('关闭');
     assert.deepEqual(none.ui.calls, ['opened']);
     const again = await outOfTime(false);
-    again.tap('Try again');
+    again.tap('重试');
     again.ui.render();
     assert.deepEqual([again.ui.calls, again.ui.render().footer.children.filter(Boolean).length], [[], 1]);
     // With a check on the page the person may only have been slow, so the browser is not the way out.
-    assert.deepEqual((await outOfTime(true)).labels, ['Try again', 'Close']);
+    assert.deepEqual((await outOfTime(true)).labels, ['重试', '关闭']);
     console.log('PASS out of time with and without a check on the page');
   }
   const unavailable = mount(false);

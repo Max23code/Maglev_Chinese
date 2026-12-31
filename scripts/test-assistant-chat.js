@@ -106,8 +106,8 @@ async function main() {
     fit: 'fits', fitText: '9 GB left after', reasons: [], tier: 'good',
   });
   const cardView = (cardId) => ({
-    cardId, tool: 'propose_change', title: 'Pause this download?', facts: ['Show.S01'], confirmLabel: 'Pause',
-    dismissLabel: 'Not now', danger: false, risky: false,
+    cardId, tool: 'propose_change', title: '暂停此下载？', facts: ['Show.S01'], confirmLabel: '暂停',
+    dismissLabel: '以后再说', danger: false, risky: false,
   });
 
   /** Build a controller with fakes. */
@@ -130,7 +130,7 @@ async function main() {
         },
         prepare: async (cardId) => cardView(cardId),
         revalidate: async () => ({ ok: true }),
-        execute: async () => ({ ok: true, summary: 'Paused.' }),
+        execute: async () => ({ ok: true, summary: '已暂停。' }),
       },
       run: (call, ctx) => {
         calls.run.push({ call, ctx });
@@ -178,7 +178,7 @@ async function main() {
   {
     const p = buildSystemPrompt();
     check('system prompt: sharing wording, no year rule, cards need a tap, no setting tool', p.includes('sharing') && p.includes("Never add a year") && p.includes('Every change is a card the user taps') && !p.includes('propose_setting_change') && !p.includes('propose_url_download'), p.length);
-    const q = buildSystemPrompt({ profile: 'tv', maxSizeGb: 5, language: 'English', glossaryKeys: ['x265'] });
+    const q = buildSystemPrompt({ profile: 'tv', maxSizeGb: 5, language: '英语', glossaryKeys: ['x265'] });
     check('system prompt: profile lines added only when set', q.includes('on a tv') && q.includes('5 GB') && q.includes('x265') && !p.includes('About this user'));
   }
 
@@ -247,7 +247,7 @@ async function main() {
   {
     const s = setup();
     s.fetch.queue.push({ chunks: sseTools([{ id: 'k1', name: 'search_torrents', args: { query: 'Dune', year: 2021, category: 'Film', max_size_gb: '5 GB' } }]) });
-    s.fetch.queue.push({ chunks: sseText(['Done.']) });
+    s.fetch.queue.push({ chunks: sseText(['完成。']) });
     s.chat().send('find Dune');
     await settle();
     await s.timers.advance(60);
@@ -309,7 +309,7 @@ async function main() {
       return { content: JSON.stringify({ ok: true, data: { count: 1 } }), results: [resultView()], detail: '23 results from 4 sources, newest first' };
     };
     s.fetch.queue.push({ chunks: sseTools([{ id: 'k1', name: 'search_torrents', args: { query: 'The Last Harbor' } }]) });
-    s.fetch.queue.push({ chunks: sseText(['Done.']) });
+    s.fetch.queue.push({ chunks: sseText(['完成。']) });
     s.chat().send('find it');
     await settle();
     await s.timers.advance(60);
@@ -318,8 +318,8 @@ async function main() {
   }
   {
     const s = setup();
-    s.runner.handlers.run = async () => ({ content: JSON.stringify({ ok: true, data: { status: 'asked' } }), question: { question: 'Which size?', options: ['Small', 'Big'] } });
-    s.fetch.queue.push({ chunks: sseTools([{ id: 'k1', name: 'ask_user', args: { question: 'Which size?', options: ['Small', 'Big'] } }]) });
+    s.runner.handlers.run = async () => ({ content: JSON.stringify({ ok: true, data: { status: 'asked' } }), question: { question: 'Which size?', options: ['小', 'Big'] } });
+    s.fetch.queue.push({ chunks: sseTools([{ id: 'k1', name: 'ask_user', args: { question: 'Which size?', options: ['小', 'Big'] } }]) });
     s.fetch.queue.push({ chunks: sseText(['Waiting.']) });
     s.chat().send('get me something');
     await settle();
@@ -328,19 +328,19 @@ async function main() {
     check('ask_user shows a question item with options, not yet answered', q && q.question === 'Which size?' && q.options.join() === 'Small,Big' && q.answered === undefined, q);
     const before = s.fetch.requests.length;
     s.fetch.queue.push({ chunks: sseText(['Small it is.']) });
-    s.chat().answer(q.id, 'Small');
+    s.chat().answer(q.id, '小');
     await settle();
     await s.timers.advance(60);
     const after = s.chat();
-    check('answer() locks the question with the chosen option', after.items.find((i) => i.kind === 'question').answered === 'Small');
-    check('answer() sends the option as the next user message', s.fetch.requests.length === before + 1 && s.fetch.requests.at(-1).body.messages.some((m) => m.role === 'user' && m.content === 'Small'));
-    check('the answer shows as a user bubble', after.items.some((i) => i.kind === 'user' && i.text === 'Small'));
+    check('answer() locks the question with the chosen option', after.items.find((i) => i.kind === 'question').answered === '小');
+    check('answer() sends the option as the next user message', s.fetch.requests.length === before + 1 && s.fetch.requests.at(-1).body.messages.some((m) => m.role === 'user' && m.content === '小'));
+    check('the answer shows as a user bubble', after.items.some((i) => i.kind === 'user' && i.text === '小'));
     const n = s.fetch.requests.length;
     s.chat().answer(q.id, 'Big');
     await settle();
-    check('a second tap on a locked question does nothing', s.fetch.requests.length === n && s.chat().items.find((i) => i.kind === 'question').answered === 'Small');
+    check('a second tap on a locked question does nothing', s.fetch.requests.length === n && s.chat().items.find((i) => i.kind === 'question').answered === '小');
     s.chat().answer(q.id, 'Not an option');
-    s.chat().answer('nope', 'Small');
+    s.chat().answer('nope', '小');
     await settle();
     check('an option that was not offered, or an unknown item, does nothing', s.fetch.requests.length === n);
   }
@@ -381,7 +381,7 @@ async function main() {
     await settle();
     const c = s.chat();
     const done = c.items.find((i) => i.kind === 'card');
-    check('confirm: revalidate then execute, card done, note added', s.calls.revalidate.length === 1 && s.calls.execute.length === 1 && done.state.kind === 'done' && c.items.at(-1).kind === 'note' && c.items.at(-1).text === 'Paused.', done.state);
+    check('confirm: revalidate then execute, card done, note added', s.calls.revalidate.length === 1 && s.calls.execute.length === 1 && done.state.kind === 'done' && c.items.at(-1).kind === 'note' && c.items.at(-1).text === '已暂停。', done.state);
   }
   {
     const s = setup();
@@ -393,11 +393,11 @@ async function main() {
   {
     const s = setup();
     const card = await proposalTurn(s);
-    s.runner.handlers.revalidate = async () => ({ ok: false, reason: 'That download is gone.' });
+    s.runner.handlers.revalidate = async () => ({ ok: false, reason: '该下载已不存在。' });
     s.chat().confirm(card.id);
     await settle();
     const st = s.chat().items.find((i) => i.kind === 'card').state;
-    check('revalidate failure: card stays proposed with the reason, no execute', st.kind === 'proposed' && st.reason === 'That download is gone.' && s.calls.execute.length === 0, st);
+    check('revalidate failure: card stays proposed with the reason, no execute', st.kind === 'proposed' && st.reason === '该下载已不存在。' && s.calls.execute.length === 0, st);
   }
   {
     const s = setup();
@@ -406,11 +406,11 @@ async function main() {
     s.chat().confirm(card.id);
     await settle();
     check('execute failure: card failed with the message', s.chat().items.find((i) => i.kind === 'card').state.kind === 'failed' && s.chat().items.find((i) => i.kind === 'card').state.error === 'Could not pause it.');
-    s.runner.handlers.execute = async () => ({ ok: true, summary: 'Paused.' });
-    s.chat().confirm(card.id); // the UI's "Try again"
+    s.runner.handlers.execute = async () => ({ ok: true, summary: '已暂停。' });
+    s.chat().confirm(card.id); // the UI's "重试"
     await settle();
     const c = s.chat();
-    check('confirm on a failed card is RETRY: revalidates again, executes, done', s.calls.revalidate.length === 2 && s.calls.execute.length === 2 && c.items.find((i) => i.kind === 'card').state.kind === 'done' && c.items.at(-1).text === 'Paused.', c.items.find((i) => i.kind === 'card').state);
+    check('confirm on a failed card is RETRY: revalidates again, executes, done', s.calls.revalidate.length === 2 && s.calls.execute.length === 2 && c.items.find((i) => i.kind === 'card').state.kind === 'done' && c.items.at(-1).text === '已暂停。', c.items.find((i) => i.kind === 'card').state);
   }
   {
     // The runner refuses the card after the machine said "proposed": the model must see the refusal.
@@ -447,7 +447,7 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('429: the turn does not retry it; error item "Rate limited." with action retry', s.fetch.requests.length === 1 && e.message === 'Rate limited. Try again in a minute.' && e.action === 'retry', e);
+    check('429: the turn does not retry it; error item "Rate limited." with action retry', s.fetch.requests.length === 1 && e.message === '请求过于频繁，请一分钟后再试。' && e.action === 'retry', e);
   }
   {
     // A free model's 429 (OpenRouter JSON body, no Retry-After): rate-limited copy with Retry, never "couldn't reach".
@@ -456,12 +456,12 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('429 JSON body: "Rate limited. Try again in a minute." with Retry, one request', e.message === 'Rate limited. Try again in a minute.' && e.action === 'retry' && s.fetch.requests.length === 1 && !/reach/.test(e.message), e);
+    check('429 JSON body: "请求过于频繁，请一分钟后再试。" with Retry, one request', e.message === '请求过于频繁，请一分钟后再试。' && e.action === 'retry' && s.fetch.requests.length === 1 && !/reach/.test(e.message), e);
     const t = setup();
     t.fetch.queue.push({ status: 429, headers: { 'x-ratelimit-reset': String(Date.now() + 6 * 3600_000) }, chunks: [] });
     t.chat().send('hi');
     await settle();
-    check('429 with X-RateLimit-Reset hours away: "limit for now" copy', t.chat().items.at(-1).message === "You've hit this model's limit for now. Try again later, or pick another model.", t.chat().items.at(-1));
+    check('429 with X-RateLimit-Reset hours away: "limit for now" copy', t.chat().items.at(-1).message === "你已达到该模型当前的使用限制。请稍后再试，或选择其他模型。", t.chat().items.at(-1));
     check('readWaitMs: Retry-After first, reset header next, throwing headers ignored', readWaitMs({ get: (n) => (n === 'retry-after' ? '2' : null) }, 0) === 2000 && readWaitMs({ get: (n) => (n === 'x-ratelimit-reset' ? '5000000000000' : null) }, 4999999999000) === 1000 && readWaitMs({ get: () => { throw new Error('x'); } }, 0) === undefined && readWaitMs(undefined, 0) === undefined);
   }
   {
@@ -485,17 +485,17 @@ async function main() {
     await settle();
     await s.timers.advance(1000 + 250);
     const e = s.chat().items.at(-1);
-    check('5xx twice: one retry (1 s plus jitter), then "The provider is having trouble."', s.fetch.requests.length === 2 && e.kind === 'error' && e.message === 'The provider is having trouble. Try again later.' && e.action === 'retry', e);
+    check('5xx twice: one retry (1 s plus jitter), then "The provider is having trouble."', s.fetch.requests.length === 2 && e.kind === 'error' && e.message === '服务商出现问题。请稍后再试。' && e.action === 'retry', e);
   }
 
   // ---- errors with a way forward (R1: no dead ends) ------------------------------------------------------
   {
     const cases = [
-      [400, 'This model does not support tools', "This model can't use Maglev's tools. Pick another model in Settings → Assistant.", 'settings'],
-      [404, '{"error":{"message":"No endpoints found"}}', "That model isn't available any more. Pick another in Settings → Assistant.", 'settings'],
-      [413, '', 'That was too much for this model. Clear the chat or ask a shorter question.', 'retry'],
-      [422, 'nope', 'The AI service refused this message. Try again, or pick another model in Settings.', 'retry'],
-      [429, '', 'Rate limited. Try again in a minute.', 'retry'],
+      [400, 'This model does not support tools', "该模型无法使用 Maglev 的工具。请在 设置 → 助手 中选择其他模型。", 'settings'],
+      [404, '{"error":{"message":"No endpoints found"}}', "该模型已不可用。请在 设置 → 助手 中选择其他模型。", 'settings'],
+      [413, '', '内容对该模型来说太长了。请清空对话，或问一个更短的问题。', 'retry'],
+      [422, 'nope', 'AI 服务拒绝了这条消息。请重试，或在设置中选择其他模型。', 'retry'],
+      [429, '', '请求过于频繁，请一分钟后再试。', 'retry'],
     ];
     for (const [status, body, msg, action] of cases) {
       const s = setup();
@@ -520,7 +520,7 @@ async function main() {
     await settle();
     await s2.timers.advance(1000 + 250);
     const e2 = s2.chat().items.at(-1);
-    check('tool_use_failed twice: "The model sent a broken request." with retry', s2.fetch.requests.length === 2 && e2.message === 'The model sent a broken request. Try again.' && e2.action === 'retry', e2);
+    check('tool_use_failed twice: "The model sent a broken request." with retry', s2.fetch.requests.length === 2 && e2.message === '模型发送了有问题的请求。请重试。' && e2.action === 'retry', e2);
     const s3 = setup();
     s3.fetch.queue.push({ chunks: [`data: ${JSON.stringify({ error: { code: 'tool_use_failed', message: 'Failed to call a function' } })}\n\n`] });
     s3.fetch.queue.push({ chunks: sseText(['Fine now.']) });
@@ -554,7 +554,7 @@ async function main() {
     s3.chat().send('hi');
     await settle();
     const e3 = s3.chat().items.at(-1);
-    check('200 HTML: public Wi-Fi copy with retry, not retried automatically', e3.kind === 'error' && e3.message === "Couldn't reach the AI service. If you're on public Wi-Fi, open your browser to sign in to it." && e3.action === 'retry' && s3.fetch.requests.length === 1, e3);
+    check('200 HTML: public Wi-Fi copy with retry, not retried automatically', e3.kind === 'error' && e3.message === "无法访问 AI 服务。如果你在公共 Wi-Fi 上，请用浏览器打开登录页面完成登录。" && e3.action === 'retry' && s3.fetch.requests.length === 1, e3);
     const s4 = setup();
     s4.fetch.queue.push({ headers: { 'content-type': 'text/event-stream' }, chunks: sseText(['Hello.']) });
     s4.chat().send('hi');
@@ -586,7 +586,7 @@ async function main() {
     await s2.timers.advance(1_500);
     await s2.timers.advance(45_000);
     const e2 = s2.chat().items.at(-1);
-    check('idle twice: "The answer was cut off." (no third try), not busy', s2.fetch.requests.length === 2 && e2.kind === 'error' && e2.message === 'The answer was cut off.' && !s2.chat().busy, e2);
+    check('idle twice: "回答被截断了。" (no third try), not busy', s2.fetch.requests.length === 2 && e2.kind === 'error' && e2.message === '回答被截断了。' && !s2.chat().busy, e2);
     const s3 = setup();
     s3.fetch.queue.push({ chunks: [chunk({ content: 'A' })], hang: true });
     s3.chat().send('hi');
@@ -613,7 +613,7 @@ async function main() {
     s.chat().send('hi');
     await settle();
     const e = s.chat().items.at(-1);
-    check('empty answer: "The model didn\'t answer." with retry', e.kind === 'error' && e.message === "The model didn't answer. Try again." && e.action === 'retry' && !s.chat().busy, e);
+    check('empty answer: "The model didn\'t answer." with retry', e.kind === 'error' && e.message === "模型没有回答。请重试。" && e.action === 'retry' && !s.chat().busy, e);
     const b = setup();
     b.fetch.queue.push({ chunks: [chunk({ content: 'Partial ' })], hang: true });
     b.chat().send('hi');
@@ -635,7 +635,7 @@ async function main() {
     s.chat().stop();
     await settle();
     const c = s.chat();
-    check('Stop: fetch signal aborted, not busy, item closed, "Stopped." note', s.fetch.requests[0].signal.aborted && !c.busy && c.items.find((i) => i.kind === 'assistant').streaming === false && c.items.at(-1).text === 'Stopped.', c.items);
+    check('Stop: fetch signal aborted, not busy, item closed, "已停止。" note', s.fetch.requests[0].signal.aborted && !c.busy && c.items.find((i) => i.kind === 'assistant').streaming === false && c.items.at(-1).text === '已停止。', c.items);
   }
   {
     // Stop while a read tool runs: the tool's signal aborts and the model later sees "cancelled".
@@ -672,7 +672,7 @@ async function main() {
     await settle();
     await s.timers.advance(TOOL_TIMEOUT_MS);
     await s.timers.advance(60);
-    check('60 s tool timeout: answered "That took too long." and the turn goes on', s.calls.run[0].ctx.signal.aborted && toolMsg(lastReqMsgs(s.fetch), 'k1').content.includes('That took too long.') && s.chat().items.at(-1).text === 'I could not finish that search.', toolMsg(lastReqMsgs(s.fetch), 'k1'));
+    check('60 s tool timeout: answered "耗时太长。" and the turn goes on', s.calls.run[0].ctx.signal.aborted && toolMsg(lastReqMsgs(s.fetch), 'k1').content.includes('耗时太长。') && s.chat().items.at(-1).text === 'I could not finish that search.', toolMsg(lastReqMsgs(s.fetch), 'k1'));
   }
   {
     // Review fix: one call finishes, the other times out. The turn must go on with both answers.
@@ -692,7 +692,7 @@ async function main() {
     await s.timers.advance(60);
     const msgs = lastReqMsgs(s.fetch);
     check('one call done + one timed out: second request carries both answers and the turn ends',
-      s.fetch.requests.length === 2 && toolMsg(msgs, 'k1')?.content.includes('"ok":true') && toolMsg(msgs, 'k2')?.content.includes('That took too long.') && !s.chat().busy,
+      s.fetch.requests.length === 2 && toolMsg(msgs, 'k1')?.content.includes('"ok":true') && toolMsg(msgs, 'k2')?.content.includes('耗时太长。') && !s.chat().busy,
       { reqs: s.fetch.requests.length, busy: s.chat().busy });
   }
 
@@ -730,7 +730,7 @@ async function main() {
     c.chat().send('hi');
     await settle();
     const err = c.chat().items[0];
-    check('send without a key: no request, error item with action settings', c.fetch.requests.length === 0 && err.kind === 'error' && err.message === 'Add an API key in Settings → Assistant.' && err.action === 'settings', c.chat().items);
+    check('send without a key: no request, error item with action settings', c.fetch.requests.length === 0 && err.kind === 'error' && err.message === '请在设置 → 助手中添加 API 密钥。' && err.action === 'settings', c.chat().items);
     check('providerName comes from the preset', d.chat().providerName === 'OpenRouter');
   }
   {
@@ -791,10 +791,10 @@ async function main() {
     const cards = () => s.chat().items.filter((i) => i.kind === 'card');
     const c2 = cards().find((c) => c.id !== c1.id);
     check('setup: c1 is executing, c2 is proposed', cards().find((c) => c.id === c1.id).state.kind === 'executing' && c2 && c2.state.kind === 'proposed', cards().map((c) => c.state.kind));
-    finish({ ok: false, code: 'DISK_FULL', message: 'Storage full.' });
+    finish({ ok: false, code: 'DISK_FULL', message: '存储空间已满。' });
     await settle();
     const old = cards().find((c) => c.id === c1.id).state;
-    check('the superseded card that fails ends as expired with the plain caption', old.kind === 'expired' && old.caption === 'A newer card replaced this one.', old);
+    check('the superseded card that fails ends as expired with the plain caption', old.kind === 'expired' && old.caption === '有更新的卡片替换了这张。', old);
     s.chat().dismiss(c2.id);
     await settle();
     check('the newer card still works', cards().find((c) => c.id === c2.id).state.kind === 'dismissed');
@@ -810,7 +810,7 @@ async function main() {
     s.env.prefs = { ...s.env.prefs, enabled: false };
     s.controller.refresh();
     await settle();
-    finish({ ok: false, code: 'DISK_FULL', message: 'Storage full.' });
+    finish({ ok: false, code: 'DISK_FULL', message: '存储空间已满。' });
     await settle();
     check('Disabled while executing: the card that then fails ends expired', s.chat().items.find((i) => i.kind === 'card').state.kind === 'expired', s.chat().items.find((i) => i.kind === 'card').state);
   }
@@ -827,7 +827,7 @@ async function main() {
     s.chat().send('resume instead');
     await settle();
     await s.timers.advance(60);
-    release({ ok: false, reason: 'That download is gone.' });
+    release({ ok: false, reason: '该下载已不存在。' });
     await settle();
     check('a superseded card whose recheck fails expires instead of going back to proposed', s.chat().items.find((i) => i.id === c1.id).state.kind === 'expired', s.chat().items.find((i) => i.id === c1.id).state);
   }
@@ -996,7 +996,7 @@ async function main() {
     const card = await proposalTurn(s);
     s.chat().confirm(card.id);
     await settle();
-    s.fetch.queue.push({ chunks: sseText(['Done.']) });
+    s.fetch.queue.push({ chunks: sseText(['完成。']) });
     s.chat().send('thanks');
     await settle();
     await s.timers.advance(60);
@@ -1021,7 +1021,7 @@ async function main() {
   {
     const s = setup();
     const card = await proposalTurn(s);
-    s.runner.handlers.execute = async () => ({ ok: false, code: 'DISK_FULL', message: 'Storage full.' });
+    s.runner.handlers.execute = async () => ({ ok: false, code: 'DISK_FULL', message: '存储空间已满。' });
     s.chat().confirm(card.id);
     await settle();
     s.fetch.queue.push({ chunks: sseText(['Ok.']) });
@@ -1052,7 +1052,7 @@ async function main() {
     // Round 1 gets cut off after its usage chunk (a stall), the retry runs the tool, round 2 answers.
     s.fetch.queue.push({ chunks: [chunk({ content: 'Hmm' }), usageChunk(40, 4)], hang: true });
     s.fetch.queue.push({ chunks: sseTools([{ id: 'k1', name: 'search_torrents', args: { query: 'x' } }], [100, 10]) });
-    s.fetch.queue.push({ chunks: sseText(['Done.'], [200, 20]) });
+    s.fetch.queue.push({ chunks: sseText(['完成。'], [200, 20]) });
     s.chat().send('find x');
     await settle();
     await s.timers.advance(45_000);

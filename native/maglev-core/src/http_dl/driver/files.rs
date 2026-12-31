@@ -526,7 +526,7 @@ pub(super) fn delete_current_file(rec: &DlRecord) -> Result<(), EngineError> {
             _ => {}
         }
     }
-    Err(EngineError::new(ErrorCode::Permission, "Couldn't delete the file. Check the folder and try again."))
+    Err(EngineError::new(ErrorCode::Permission, "无法删除文件。请检查文件夹后重试。"))
 }
 
 /// An unfinished part needs its resume record. A finished row kept in storage needs no cleanup.

@@ -383,13 +383,13 @@ export async function restoreBackup(backup: Backup, parts: ReadonlySet<RestorePa
         ? overlaySettings(deps.currentSettings, backup.settingsPatch)
         : backup.settings;
       if (backup.settingsPatch && sanitizeSortByType(incoming.storage.sortByType).resetCategories.length > 0) {
-        throw new Error('Restored type-folder names would replace a local name');
+        throw new Error('恢复的类型文件夹名称会替换本地名称');
       }
       const patch = backup.settingsPatch;
       if (patch && Object.keys(patch).length === 1 && isPlainObject(patch.network) &&
           Object.keys(patch.network).length === 1 && Object.hasOwn(patch.network, 'proxy') &&
           proxyLoginMoves(incoming, deps.currentSettings)) {
-        throw new Error('A different proxy would receive the local login');
+        throw new Error('其他代理会收到本地登录信息');
       }
       deps.applySettings(mergeDeviceBound(incoming, deps.currentSettings));
       result.settingsApplied = true;
@@ -433,7 +433,7 @@ export async function restoreBackup(backup: Backup, parts: ReadonlySet<RestorePa
       const confirmation = await deps.syncNative();
       if (confirmation === undefined) {
         result.prefsApplied = result.prefsApplied.filter((key) => key !== PREF_KEYS.schedule);
-      } else if (confirmation.ok !== true) throw new Error('Native sync failed');
+      } else if (confirmation.ok !== true) throw new Error('原生同步失败');
     } catch {
       result.prefsApplied = result.prefsApplied.filter((key) => !needsSync(key));
     }
@@ -441,7 +441,7 @@ export async function restoreBackup(backup: Backup, parts: ReadonlySet<RestorePa
 
   if (parts.has('stats') && backup.stats) {
     try {
-      if (!deps.applyStats) throw new Error('Stats are unavailable');
+      if (!deps.applyStats) throw new Error('统计不可用');
       const verified = backup.v === 2 && backup.stats.v === 2 && backup.statsRedacted === true;
       await deps.applyStats(safeStats(backup.stats, verified ? backup : undefined));
     } catch {
@@ -451,7 +451,7 @@ export async function restoreBackup(backup: Backup, parts: ReadonlySet<RestorePa
 
   if (parts.has('history') && backup.history) {
     try {
-      if (!deps.applyHistory) throw new Error('History is unavailable');
+      if (!deps.applyHistory) throw new Error('历史记录不可用');
       const receipt = await deps.applyHistory(sanitizeHistory(backup.history));
       result.historyAdded = receipt.added;
       result.historySkipped = receipt.skipped;

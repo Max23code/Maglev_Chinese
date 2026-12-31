@@ -97,7 +97,7 @@ export function CloudflareSolverSheet({
       if (active.current !== session) return;
       const why = solveVerdict(cookies, before.current, onCheckPage.current);
       if (!why) {
-        log(`staying open: clearance ${clearanceValue(cookies) ? (clearanceValue(cookies) === before.current ? 'is the old one' : 'found, page still checking') : 'not set yet'}`);
+        log(`保持打开：通行凭证 ${clearanceValue(cookies) ? (clearanceValue(cookies) === before.current ? 'is the old one' : 'found, page still checking') : 'not set yet'}`);
         return;
       }
       if (!ua.current) return; // the message handler retries once the User-Agent arrives
@@ -133,13 +133,13 @@ export function CloudflareSolverSheet({
         const remaining = await getCookies(solverUrl);
         if (!current()) return;
         if (clearanceValue(remaining) === null) before.current = null;
-        log('removed an old clearance before loading');
+        log('加载前已移除旧的通行凭证');
       }
       setReady(session);
     })();
     const t = setTimeout(() => {
       if (current()) {
-        log('timed out');
+        log('已超时');
         setTimedOut(true);
       }
     }, SOLVE_TIMEOUT_MS);
@@ -175,24 +175,24 @@ export function CloudflareSolverSheet({
       visible={visible}
       onClose={close}
       title={`Check ${providerName}`}
-      subtitle={hasWebView ? "Cloudflare is checking that you're a person. If a box appears, tick it." : undefined}
+      subtitle={hasWebView ? "Cloudflare 正在确认你是真人。如果出现方框，请勾选它。" : undefined}
       returnFocusRef={returnFocusRef}
       testID="cloudflare-solver-sheet"
       footer={
         <View style={styles.foot}>
-          {stuck ? <Text style={styles.error}>{noCheck ? sourceCheckCopy.noCheck(providerName) : "Didn't finish. Try again or close."}</Text> : null}
-          {stuck && noCheck ? <Button label="Try again" variant="secondary" fullWidth onPress={retry} /> : null}
+          {stuck ? <Text style={styles.error}>{noCheck ? sourceCheckCopy.noCheck(providerName) : "未完成。请重试或关闭。"}</Text> : null}
+          {stuck && noCheck ? <Button label="重试" variant="secondary" fullWidth onPress={retry} /> : null}
           {stuck ? (
             <ButtonPair>
               {noCheck ? (
                 <Button label={refusedSourceCopy.open(providerName)} fullWidth onPress={openSite} />
               ) : (
-                <Button label="Try again" variant="secondary" onPress={retry} />
+                <Button label="重试" variant="secondary" onPress={retry} />
               )}
-              <Button label="Close" variant="secondary" onPress={close} />
+              <Button label="关闭" variant="secondary" onPress={close} />
             </ButtonPair>
           ) : (
-            <Button label="Close" variant={!hasWebView ? 'primary' : 'secondary'} onPress={close} />
+            <Button label="关闭" variant={!hasWebView ? 'primary' : 'secondary'} onPress={close} />
           )}
         </View>
       }

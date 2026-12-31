@@ -34,7 +34,7 @@ const MAX_CALL_EXTRA_CHARS = 16 * 1024;
 export const MAX_DETAIL_CHARS = 500;
 
 /** Message of an error the provider sent inside the stream, with no status. */
-export const PROVIDER_STOPPED = 'The provider stopped mid-answer.';
+export const PROVIDER_STOPPED = '服务商在回答中途停止了。';
 
 /** A short single-line snippet of provider text for matching. Control characters go, spaces collapse. */
 export function sanitizeSnippet(raw: unknown, max: number = MAX_DETAIL_CHARS): string {
@@ -149,10 +149,10 @@ function mergeExtra(dst: Record<string, unknown>, src: Record<string, unknown>, 
 
 /** Messages of the stream failures. The chat controller offers Retry for the ones where trying again can help. */
 export const STREAM_COPY = {
-  cutOff: 'The answer was cut off.',
-  badResponse: 'Bad response from the provider.',
-  badArgs: 'The assistant sent a tool request I could not read.',
-  tooLong: 'The answer was too long to handle. Ask a narrower question.',
+  cutOff: '回答被截断了。',
+  badResponse: '服务商返回了异常的响应。',
+  badArgs: '助手发出的工具请求无法读取。',
+  tooLong: '回答太长，无法处理。请把问题问得具体些。',
 } as const;
 
 const BAD_RESPONSE: StreamFailure = {
@@ -162,7 +162,7 @@ const BAD_RESPONSE: StreamFailure = {
 
 const TRUNCATED: StreamFailure = {
   code: 'truncated',
-  message: 'The answer hit the length limit before it was finished.',
+  message: '回答还没写完就达到了长度上限。',
 };
 
 const TOO_LONG: StreamFailure = {
@@ -178,9 +178,9 @@ const BAD_ARGS: StreamFailure = {
 /** Maps a provider error status to plain English. */
 function providerFailure(status: number | undefined, err?: Record<string, unknown>): StreamFailure {
   let message = PROVIDER_STOPPED;
-  if (status === 401 || status === 403) message = 'Check your key.';
-  else if (status === 402) message = 'Out of credits.';
-  else if (status === 429) message = 'Rate limited. Try again in a minute.';
+  if (status === 401 || status === 403) message = '请检查你的密钥。';
+  else if (status === 402) message = '额度已用完。';
+  else if (status === 429) message = '请求过于频繁，请一分钟后再试。';
   const f: StreamFailure = status === undefined ? { code: 'provider', message } : { code: 'provider', message, status };
   if (err) {
     if (typeof err.code === 'string' && status === undefined) {

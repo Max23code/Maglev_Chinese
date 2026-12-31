@@ -109,24 +109,24 @@ async function verifyAccessibleRow({ width, height, fontScale, inline }) {
     assert.equal(row().accessibilityRole, 'checkbox');
     assert.equal(row().accessibilityState.checked, true);
     assert.equal(row().accessibilityActions, undefined);
-    const share = () => app.find('Pressable', (props) => props.accessibilityLabel === 'Share selected files');
+    const share = () => app.find('Pressable', (props) => props.accessibilityLabel === '分享所选文件');
     const unfinishedRow = () => app.find('Pressable', (props) => props.accessibilityLabel?.startsWith(unfinished.path + ','));
     const actions = [
-      ['First', 'Download these first'],
-      ['Normal', 'Download these normally'],
-      ['Skip', "Don't download these"],
-      ['Remove', 'Delete these files from your phone'],
+      ['优先', '优先下载这些'],
+      ['普通', '正常下载这些'],
+      ['跳过', "不下载这些"],
+      ['Remove', '从手机中删除这些文件'],
     ];
-    const toolbar = () => app.find('View', (props) => props.accessibilityRole === 'toolbar');
+    const toolbar = () => app.find('查看', (props) => props.accessibilityRole === 'toolbar');
     const actionRows = () => toolbar().children.map((row) => row.props.children.length);
     const action = (name) => app.find('Pressable', (props) => props.accessibilityLabel === name);
     const dock = () => app.find('ScrollView', (props) => props.testID === 'selected-files-dock');
-    const selectAll = () => app.find('Pressable', (props) => props.accessibilityLabel === 'Select all files' && props.style?.[0]?.alignSelf === 'stretch');
+    const selectAll = () => app.find('Pressable', (props) => props.accessibilityLabel === '选择所有文件' && props.style?.[0]?.alignSelf === 'stretch');
     const { buildColors, DEFAULT_MODE, DEFAULT_ACCENT } = app.use('constants/theme.ts');
     const colors = buildColors(DEFAULT_MODE, DEFAULT_ACCENT);
     const innerStyle = (pressable) => pressable.children.props.style[0];
     const edgeBorders = (style) => Object.keys(style ?? {}).filter((key) => /^border.*(?:Color|Width)$/.test(key));
-    const dockSurface = app.find('View', (props) => props.children?.props?.testID === 'selected-files-dock');
+    const dockSurface = app.find('查看', (props) => props.children?.props?.testID === 'selected-files-dock');
     assert.equal(dockSurface.style[0].backgroundColor, colors.surface);
     assert.deepEqual(edgeBorders(dockSurface.style[0]), []);
     assert.deepEqual(edgeBorders(toolbar().style), []);
@@ -141,7 +141,7 @@ async function verifyAccessibleRow({ width, height, fontScale, inline }) {
     const [shareIcon] = share().children.props.children;
     assert.equal(shareIcon.props.name, 'share');
     assert.equal(shareIcon.props.color, colors.accentText);
-    const shareLabel = app.find('Text', (props) => props.children === 'Share');
+    const shareLabel = app.find('Text', (props) => props.children === '分享');
     assert.equal(shareLabel.style.at(-1).color, colors.accentText);
     assert.deepEqual(actionRows(), inline ? [4] : [2, 2]);
     for (const [label, name] of actions) {
@@ -164,10 +164,10 @@ async function verifyAccessibleRow({ width, height, fontScale, inline }) {
     assert.equal(allFill(), 1, 'Released Select all still fills the row');
     const otherBefore = actions.map(([, name]) => ({ ...action(name).style[0] }));
     const wraps = { nativeEvent: { lines: [{}, {}] } };
-    const selectLabel = () => app.find('Text', (props) => props.children === 'Select all');
-    const headerPair = () => app.find('View', (props) =>
+    const selectLabel = () => app.find('Text', (props) => props.children === '全选');
+    const headerPair = () => app.find('查看', (props) =>
       Array.isArray(props.children) && props.children.length === 2 &&
-      props.children[1]?.props?.children?.props?.accessibilityLabel === 'Share selected files');
+      props.children[1]?.props?.children?.props?.accessibilityLabel === '分享所选文件');
     const pair = headerPair();
     assert.equal(pair.style[1]?.flexBasis, inline ? '60%' : undefined);
     assert.deepEqual(pair.children[0].props.style, pair.children[1].props.style);
@@ -175,7 +175,7 @@ async function verifyAccessibleRow({ width, height, fontScale, inline }) {
     if (inline) {
       await app.run(() => selectLabel().onTextLayout(wraps));
       assert.equal(headerPair().style[1], false, 'A wrapped header label moves the pair below the count');
-      await app.run(() => app.find('Text', (props) => props.children === 'Normal').onTextLayout(wraps));
+      await app.run(() => app.find('Text', (props) => props.children === '普通').onTextLayout(wraps));
       assert.deepEqual(actionRows(), [2, 2]);
     }
     // A second wrap moves the header pair to a column; do not grow there.
@@ -199,7 +199,7 @@ async function verifyAccessibleRow({ width, height, fontScale, inline }) {
     assert.equal(share().disabled, false);
     await app.run(() => selectAll().onPress());
     assert.equal(unfinishedRow().accessibilityState.checked, true);
-    assert.ok(action('Deselect all files'));
+    assert.ok(action('取消选择所有文件'));
     assert.equal(share().disabled, true);
     assert.match(app.text, /Deselect unfinished files/);
     await app.run(() => unfinishedRow().onPress());
@@ -232,25 +232,25 @@ async function verifyCompletedTorrentShare() {
   await app.mount(app.React.createElement(Screen));
   try {
     const button = (label) => app.find('Pressable', (props) => props.accessibilityLabel === label);
-    const shareButtons = () => app.all('Pressable').filter((props) => props.accessibilityLabel === 'Share');
+    const shareButtons = () => app.all('Pressable').filter((props) => props.accessibilityLabel === '分享');
     const shareCalls = () => app.calls.filter(([method]) => method === 'shareFile' || method === 'shareFiles');
     assert.equal(shareButtons().length, 1);
-    const normalRowHeight = button('Open folder').style[0].minHeight;
-    await app.run(() => button('Share').onPress());
+    const normalRowHeight = button('打开文件夹').style[0].minHeight;
+    await app.run(() => button('分享').onPress());
     assert.deepEqual(shareCalls(), [['shareFile', torrent.id, mainFile.index]]);
     const row = app.find('Pressable', (props) => props.accessibilityLabel?.startsWith(selectedFile.path + ','));
     await app.run(() => row.onAccessibilityAction({ nativeEvent: { actionName: 'selectFile' } }));
 
     assert.equal(shareButtons().length, 0, 'The main-file Share is removed during selection');
-    assert.equal(button('Open folder').style[0].minHeight, normalRowHeight);
-    assert.equal(button('Open folder').style[0].alignSelf, 'stretch');
-    assert.ok(button('Open folder').onPress, 'Open folder stays available');
-    assert.ok(button('Open').onPress, 'Open stays available');
-    await app.run(() => button('Share selected files').onPress());
+    assert.equal(button('打开文件夹').style[0].minHeight, normalRowHeight);
+    assert.equal(button('打开文件夹').style[0].alignSelf, 'stretch');
+    assert.ok(button('打开文件夹').onPress, 'Open folder stays available');
+    assert.ok(button('打开').onPress, 'Open stays available');
+    await app.run(() => button('分享所选文件').onPress());
 
-    await app.run(() => button('Stop selecting').onPress());
+    await app.run(() => button('停止选择').onPress());
     assert.equal(shareButtons().length, 1);
-    await app.run(() => button('Share').onPress());
+    await app.run(() => button('分享').onPress());
     assert.deepEqual(shareCalls(), [
       ['shareFile', torrent.id, mainFile.index],
       ['shareFiles', torrent.id, [{ index: selectedFile.index, path: selectedFile.path, length: selectedFile.length }]],
@@ -280,16 +280,16 @@ async function verifyVideoChooser() {
   try {
     const sheet = () => app.find('Sheet');
     const button = (label) => app.find('Pressable', (props) => props.accessibilityLabel === label);
-    await app.run(() => button('Share').onPress());
-    assert.equal(sheet().title, 'Share which file?');
+    await app.run(() => button('分享').onPress());
+    assert.equal(sheet().title, '要分享哪个文件？');
     assert.equal(sheet().visible, true);
     await app.show(actions(true));
     assert.equal(sheet().visible, false, 'Starting selection dismisses the video Share chooser');
     await app.show(actions(false));
     assert.equal(sheet().visible, false, 'Stopping selection does not restore the old Share chooser');
     await app.show(actions(true));
-    await app.run(() => button('Open').onPress());
-    assert.equal(sheet().title, 'Open which file?');
+    await app.run(() => button('打开').onPress());
+    assert.equal(sheet().title, '要打开哪个文件？');
     assert.equal(sheet().visible, true, 'Open stays available during selection');
     assert.equal(app.calls.some(([method]) => method === 'shareFile'), false);
   } finally {
@@ -300,11 +300,11 @@ async function verifyVideoChooser() {
 /** Exercise the mounted selection controls through to the engine boundary, including both Skip refusals. */
 async function verifySelectionActions(fontScale) {
   const { createApp } = require('./lib/render-screen');
-  const skip = "Don't download these";
-  const remove = 'Delete these files from your phone';
+  const skip = "不下载这些";
+  const remove = '从手机中删除这些文件';
   const cases = [
-    { label: 'Download these first', initial: 'normal', expected: 'first' },
-    { label: 'Download these normally', initial: 'first', expected: 'normal' },
+    { label: '优先下载这些', initial: 'normal', expected: 'first' },
+    { label: '正常下载这些', initial: 'first', expected: 'normal' },
     { label: skip, initial: 'normal', expected: 'skip' },
     { label: skip, initial: 'normal', last: true },
     { label: skip, initial: 'normal', finished: true },
@@ -351,12 +351,12 @@ async function verifySelectionActions(fontScale) {
         assert.match(app.text, last ? /Keep at least one file/ : /Finished files can't be skipped/);
         if (last) {
           assert.equal(row(chosen).accessibilityState.checked, true);
-          await press('Stop selecting');
+          await press('停止选择');
         }
       } else {
         assert.deepEqual(writes(), [], 'Opening Remove must not delete anything');
         assert.ok(confirm());
-        await press('Cancel');
+        await press('取消');
         assert.equal(confirm(), undefined);
         assert.deepEqual(writes(), []);
         assert.equal(row(chosen).accessibilityState.checked, true);
@@ -368,7 +368,7 @@ async function verifySelectionActions(fontScale) {
         assert.deepEqual(writes(), [['removeFiles', snapshot.id, [{ index: 0, path: chosen.path }, { index: 2, path: second.path }], snapshot.transferInstance]]);
         assert.equal(confirm(), undefined);
       }
-      assert.equal(button('Stop selecting'), undefined);
+      assert.equal(button('停止选择'), undefined);
       assert.equal(row(chosen).accessibilityRole, 'button');
     } finally {
       await app.unmount();

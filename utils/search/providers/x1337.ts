@@ -7,14 +7,14 @@ export const ID = 'x1337';
 
 // Maglev category -> 1337x category-search segment. Books live under "Other" on 1337x.
 const SEGMENT: Partial<Record<Category, string>> = {
-  movies: 'Movies',
+  movies: '电影',
   tv: 'TV',
-  anime: 'Anime',
-  music: 'Music',
-  apps: 'Apps',
-  games: 'Games',
-  books: 'Other',
-  other: 'Other',
+  anime: '动画',
+  music: '音乐',
+  apps: '应用',
+  games: '游戏',
+  books: '其他',
+  other: '其他',
 };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -41,7 +41,7 @@ export function parseDate(s: string, now = Date.now()): number | undefined {
  * `infoHash` is a stand-in key (`x1337:<torrent id>`) until then, so rows never merge with other sources.
  */
 export function parse(body: string, ctx: ParseContext, now = Date.now()): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   for (const row of body.split(/<tr[\s>]/i).slice(1)) {
@@ -76,7 +76,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const m = /href="(magnet:\?[^"]+)"/i.exec(body);
   const magnet = m ? decodeEntities(m[1]) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', '页面上没有磁力链接');
   return { magnet, infoHash: hash };
 }
 
@@ -95,7 +95,7 @@ export const x1337: SearchProvider = {
   mirrors: ['https://1337x.to', 'https://1337x.st', 'https://x1337x.ws'],
   categories: ['movies', 'tv', 'anime', 'music', 'apps', 'games', 'books', 'other'],
   nsfw: false,
-  unsafeReason: 'Some uploads are fake or carry malware. Check the comments and the file list before opening anything.',
+  unsafeReason: '有些上传内容要么是假的，要么带恶意软件。打开任何东西之前，先检查评论和文件列表。',
   enabledByDefault: false,
   method: 'html',
   canPage: true,
@@ -105,7 +105,7 @@ export const x1337: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     return parseMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
   },
 };

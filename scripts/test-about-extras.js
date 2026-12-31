@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// About extras: Website link, open-source licence page with a generated "Built with" list, and What's new
+// About extras: Website link, open-source licence page with a generated "技术栈" list, and What's new
 // for the installed version (bundled notes, no network).
 // Needs Node 22.18+ (runs the TypeScript source directly via type stripping).
 process.removeAllListeners('warning');

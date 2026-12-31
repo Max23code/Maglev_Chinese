@@ -393,7 +393,7 @@ function PickerView({ url, playlistRead, privateOpen, onClose, leave, inFront }:
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={onClose} />
+          <Button label="取消" variant="ghost" onPress={onClose} />
         </View>
       </Screen>
     );
@@ -526,7 +526,7 @@ function PickerView({ url, playlistRead, privateOpen, onClose, leave, inFront }:
         <Text style={styles.picked}>{count === 0 ? C.pickAtLeastOne : C.toDownload(Math.min(count, C.addLimit))}</Text>
         <ButtonPair>
           <MorphButton label={C.download} morphed={starting} disabled={count === 0} onPress={() => void start()} />
-          <Button label="Cancel" variant="secondary" size="lg" fullWidth disabled={starting} onPress={onClose} />
+          <Button label="取消" variant="secondary" size="lg" fullWidth disabled={starting} onPress={onClose} />
         </ButtonPair>
       </View>
       <Sheet visible={rangeOpen} onClose={() => setRangeOpen(false)} title={C.rangeTitle} subtitle={C.rangeHelper}>
@@ -545,7 +545,7 @@ function PickerView({ url, playlistRead, privateOpen, onClose, leave, inFront }:
           />
           <ButtonPair>
             <Button label={C.pickThese} fullWidth disabled={!rangeIdx} onPress={applyRange} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setRangeOpen(false)} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => setRangeOpen(false)} />
           </ButtonPair>
         </View>
       </Sheet>

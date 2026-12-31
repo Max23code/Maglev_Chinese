@@ -41,9 +41,9 @@ export default function AboutSettings() {
       .version()
       .then((v) => {
         if (!alive) return;
-        setEngine(v.engine === 'unavailable' || !v.version ? 'Unavailable' : `${v.engine} ${v.version}`);
+        setEngine(v.engine === 'unavailable' || !v.version ? '不可用' : `${v.engine} ${v.version}`);
       })
-      .catch(() => alive && setEngine('Unavailable'));
+      .catch(() => alive && setEngine('不可用'));
     return () => {
       alive = false;
     };
@@ -80,7 +80,7 @@ export default function AboutSettings() {
   const external = <PixelIcon name="external" size={16} color={colors.textFaint} />;
 
   return (
-    <SettingsPage title="About">
+    <SettingsPage title="关于">
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.brand}>
         <MaglevMark height={64} cruising tappable />
@@ -183,11 +183,11 @@ export default function AboutSettings() {
             accessibilityHint={aboutExtrasCopy.reddit.hint}
           />
           <ListRow
-            title="Built by Kaos"
-            subtitle="Source code on GitHub"
+            title="由 Kaos 打造"
+            subtitle="GitHub 上的源代码"
             icon="code"
             onPress={() => openLink(REPO_URL)}
-            accessibilityHint="Opens the Maglev source code on GitHub"
+            accessibilityHint="打开 GitHub 上的 Maglev 源代码"
           />
         </Card>
       </Section>
@@ -215,7 +215,7 @@ export default function AboutSettings() {
         onPress={openUpdates}
         style={s.footer}
         accessibilityRole="button"
-        accessibilityLabel={`Version ${appVersion}. Opens Updates`}
+        accessibilityLabel={`版本 ${appVersion}。打开更新`}
       >
         <Text style={s.footerText}>{`Version ${appVersion} · ${engine}`}</Text>
       </PressableScale>

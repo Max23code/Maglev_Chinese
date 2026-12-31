@@ -16,8 +16,8 @@ export default function EngineErrorScreen() {
   const { retryEngine } = useEngineActions();
   const failure = engineFailureAction(engineStatus.kind === 'unavailable' ? engineStatus.code : undefined);
   const message = engineStatus.kind === 'starting'
-    ? 'The downloader took too long to start.'
-    : engineStatus.message || "The downloader didn't say why.";
+    ? '下载器启动超时。'
+    : engineStatus.message || "下载器未说明原因。";
 
   const copyDetails = useCallback(async () => {
     const details = [
@@ -56,7 +56,7 @@ export default function EngineErrorScreen() {
           secondary={
             failure.action === 'pickFolder'
               ? { label: START_ENGINE_LABEL, onPress: () => void retryEngine() }
-              : { label: 'Copy details', onPress: copyDetails }
+              : { label: '复制详情', onPress: copyDetails }
           }
         />
       </View>

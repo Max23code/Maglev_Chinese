@@ -139,7 +139,7 @@ async function open(first, engine, debrid = {}) {
     /** Everything both of them still had in mind has happened. */
     async settle() { for (let i = 0; i < 14; i++) await app.run(async () => { nav.land(); await wait(100); }); },
     start: () => press(() => app.find('MorphButton')?.onPress),
-    queue: () => press(() => app.find('Button', (b) => b.label === 'Add to queue')?.onPress),
+    queue: () => press(() => app.find('Button', (b) => b.label === '加入队列')?.onPress),
     startNow: () => press(() => app.find('ResolveProgress')?.onStartNow),
     back: () => press(() => app.find('Screen')?.onBack),
     /** The button can't be used: it is gone, it is off, or it has become the bar. */
@@ -174,7 +174,7 @@ const VIDEO_A = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 const FIRST = {
   'a stream': { name: 'add-download', params: { url: 'https://files.test/one.m3u8', from: 'share' } },
   'a file': { name: 'add-download', params: { url: LINK_A, from: 'share' } },
-  'a video': { name: 'add-download', params: { url: VIDEO_A, from: 'share' } },
+  '视频': { name: 'add-download', params: { url: VIDEO_A, from: 'share' } },
   'a video on Download options': { name: 'download-options', params: { url: VIDEO_A, from: 'add-link' } },
   'a torrent': { name: 'add-torrent', params: { source: magnet('a'), from: 'share' } },
   'several links': { name: 'add-links', params: { file: 'a'.repeat(32) } },
@@ -242,7 +242,7 @@ if (require.main === module) (async () => {
       check('  and a link that never shows does not hold the screen open', s.nav.top.name === end && s.linkOf() !== own, s.nav.state.routes);
       await s.app.unmount();
     }
-    for (const [when, waits] of [['at once', false], ['while a link is on its way that never shows', true]]) {
+    for (const [when, waits] of [['同时', false], ['while a link is on its way that never shows', true]]) {
       const s = await open(first, engine);
       if (waits) s.shareNothing();
       await s.back();
@@ -445,7 +445,7 @@ if (require.main === module) (async () => {
     check('  and the second magnet stays on screen', s.linkOf() === magnet('b') && !s.busy(), s.nav.state.routes);
     await s.app.unmount();
   }
-  console.log('Start now, choose files later');
+  console.log('立即开始，稍后选择文件');
   const lookingFor = { ...engine, resolveMetadata: () => new Promise(() => {}), cancelResolve: async () => ({ ok: true }) };
   const magnetA = FIRST['a torrent'];
   for (const [link, what] of [[null, 'no link'], [LINK_B, 'a link for another screen'], [magnet('b'), 'a second magnet']]) {

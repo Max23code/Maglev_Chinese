@@ -42,7 +42,7 @@ export function Composer({ busy, onSend, onStop, modelText, onOpenModel, context
         onPress={onOpenModel}
         style={(pressed) => [styles.model, pressed && styles.pressed]}
         accessibilityRole="button"
-        accessibilityLabel={`Model: ${modelText}. Open Assistant settings`}
+        accessibilityLabel={`模型：${modelText}。打开助手设置`}
       >
         <PixelIcon name="assistant" size={16} color={colors.textMuted} />
         <Text style={styles.modelText} numberOfLines={1}>
@@ -58,13 +58,13 @@ export function Composer({ busy, onSend, onStop, modelText, onOpenModel, context
         <TextField
           value={text}
           onChangeText={setText}
-          placeholder="Ask about a download"
+          placeholder="询问下载内容"
           multiline
           minLines={1}
           maxLines={Math.round(5 * Math.max(1, Math.min(fontScale, 2)))}
           size="lg"
           maxLength={4000}
-          accessibilityLabel="Message"
+          accessibilityLabel="消息"
         />
       </View>
       {busy ? (

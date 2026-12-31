@@ -33,7 +33,7 @@ function getKv(): SyncKv | null {
 function durableKv(): SyncKv {
   if (kv) return kv;
   const store = recoveredKv ?? openKv();
-  if (!store) throw new Error('The preferences store is unavailable');
+  if (!store) throw new Error('偏好设置存储不可用');
   // Other preference modules may already have cached defaults after a failed probe.
   // Keep their writes on the session fallback so they cannot overwrite saved records.
   recoveredKv = store;

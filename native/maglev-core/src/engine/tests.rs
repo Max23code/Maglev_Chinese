@@ -1870,7 +1870,7 @@ fn handover_after_poll(engine: &MaglevEngine, id: &str) -> String {
     loop {
         match engine.debrid.hand_to_torrent(id) {
             Ok(hash) => return hash,
-            Err(e) if e.code == ErrorCode::InvalidState && e.message == "Try again when the transfer stops" => {
+            Err(e) if e.code == ErrorCode::InvalidState && e.message == "请在传输停止后重试" => {
                 assert!(start.elapsed() < Duration::from_secs(2), "poll did not release {id}");
                 std::thread::sleep(Duration::from_millis(1));
             }
@@ -2327,7 +2327,7 @@ fn a_second_folder_answer_says_the_torrent_already_has_one() {
         .insert(&id, TorrentMeta { added_at: now_secs(), pending: Some(pending), ..Default::default() });
     let err = engine.resolve_files(&id, "folder", "[]", &base.to_string_lossy()).unwrap_err();
     assert_eq!(err.code, ErrorCode::InvalidState);
-    assert_eq!(err.message, "This torrent already has a folder.");
+    assert_eq!(err.message, "该种子已有文件夹。");
     let _ = engine.shutdown();
     let _ = std::fs::remove_dir_all(&base);
 }

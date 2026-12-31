@@ -124,11 +124,11 @@ function check(name, cond) {
   check('links count as video by their name; every search uses effectiveLanguages', /linkNameKind\(d\.name\)/.test(runner) && /effectiveLanguages\(sub\)/.test(runner));
 
   console.log('[copy and settings]');
-  check('the settings line', copy.AUTO_NEW_VIDEOS_SUBTITLE === 'In your languages, while Maglev is open');
+  check('the settings line', copy.AUTO_NEW_VIDEOS_SUBTITLE === '在 Maglev 打开期间使用你的语言');
   const page = read('app/settings/subtitles.tsx');
-  check('the Settings switch', /title="Get subtitles for new videos"/.test(page) && /AUTO_NEW_VIDEOS_SUBTITLE/.test(page) && /autoNewVideos/.test(page) && /useSubtitleConsent/.test(page));
+  check('the Settings switch', /title="为新视频获取字幕"/.test(page) && /AUTO_NEW_VIDEOS_SUBTITLE/.test(page) && /autoNewVideos/.test(page) && /useSubtitleConsent/.test(page));
   const { SETTINGS_INDEX } = await import('../utils/settingsIndex.ts');
-  check('searchable in Settings search', SETTINGS_INDEX.some((e) => e.page === 'subtitles' && e.title === 'Get subtitles for new videos'));
+  check('searchable in Settings search', SETTINGS_INDEX.some((e) => e.page === 'subtitles' && e.title === '为新视频获取字幕'));
   check('autoNewVideos defaults off', types.DEFAULT_SETTINGS.subtitles.autoNewVideos === false);
   check(
     'it round-trips and bad values fall back',
@@ -141,10 +141,10 @@ function check(name, cond) {
   console.log('[card icon by shape]');
   check(
     'labels say the state in words',
-    F.cardIconLabel({ state: 'getting', lang: 'en' }).startsWith('Getting subtitles') &&
-      F.cardIconLabel({ state: 'saved', lang: 'en' }).startsWith('Subtitles saved') &&
-      F.cardIconLabel({ state: 'needs-look', lang: 'en' }).startsWith('Subtitles: pick one') &&
-      F.cardIconLabel({ state: 'none', lang: 'en' }).startsWith('No subtitles found'),
+    F.cardIconLabel({ state: 'getting', lang: 'en' }).startsWith('正在获取字幕') &&
+      F.cardIconLabel({ state: 'saved', lang: 'en' }).startsWith('字幕已保存') &&
+      F.cardIconLabel({ state: 'needs-look', lang: 'en' }).startsWith('字幕：请选择') &&
+      F.cardIconLabel({ state: 'none', lang: 'en' }).startsWith('未找到字幕'),
   );
   const icon = read('components/subtitles/SubtitleCardIcon.tsx');
   check('no warning colour, no hex, theme roles only', !/colors\.warning/.test(icon) && !/#[0-9A-Fa-f]{3,6}\b/.test(icon) && /colors\.accentText/.test(icon) && /colors\.textMuted/.test(icon));
@@ -154,14 +154,14 @@ function check(name, cond) {
   check('a "none" state shows for 24 h like the others', prefs.stateVisible({ lang: 'en', file: '', savedAt: t0, state: 'none' }, t0 + 23 * 3600e3) && !prefs.stateVisible({ lang: 'en', file: '', savedAt: t0, state: 'none' }, t0 + 25 * 3600e3));
 
   console.log('[multi-video sheet]');
-  check('title and button copy', copy.multiTitle(3) === 'Subtitles for 3 videos' && copy.multiButton(2) === 'Get subtitles for 2' && copy.multiButton(0) === 'Get subtitles' && copy.USES_YOUR_LANGUAGES === 'Uses your subtitle languages');
+  check('title and button copy', copy.multiTitle(3) === 'Subtitles for 3 videos' && copy.multiButton(2) === 'Get subtitles for 2' && copy.multiButton(0) === '获取字幕' && copy.USES_YOUR_LANGUAGES === '使用你的字幕语言');
   const a = { key: 'a', title: 'Show S01', detail: '1080p', addedAt: new Date(2026, 0, 1, 9, 5).getTime() };
   const b = { key: 'b', title: 'Show S01', detail: '1080p', addedAt: new Date(2026, 0, 1, 14, 30).getTime() };
-  const c = { key: 'c', title: 'Other', detail: '720p', addedAt: a.addedAt };
+  const c = { key: 'c', title: '其他', detail: '720p', addedAt: a.addedAt };
   const t = R.rowTitles([a, b, c]);
-  check('identical rows get " · 2nd", the first and others stay', t[0] === 'Show S01' && t[1] === 'Show S01 · 2nd' && t[2] === 'Other');
+  check('identical rows get " · 2nd", the first and others stay', t[0] === 'Show S01' && t[1] === 'Show S01 · 2nd' && t[2] === '其他');
   check('footnotes', copy.nonVideoOne('Abbey Road') === 'Abbey Road is music, so it gets no subtitles.' && copy.nonVideoMany(3) === '3 other adds are not videos, so they get no subtitles.');
-  check('status words and summary', copy.PHASE_WORDS.queued === 'Waiting for the file' && copy.PHASE_WORDS['needs-pick'] === 'Close match · pick' && copy.statusSummary({ saved: 2, needsYou: 1, waiting: 0 }) === '2 saved · 1 needs you');
+  check('status words and summary', copy.PHASE_WORDS.queued === '等待文件' && copy.PHASE_WORDS['needs-pick'] === '接近匹配 · 选择' && copy.statusSummary({ saved: 2, needsYou: 1, waiting: 0 }) === '2 saved · 1 needs you');
   const sheet = read('components/subtitles/MultiSubtitleSheet.tsx');
   check('sheet: pencil, 44 dp checkbox, skip, no hex', /icon="pencil"/.test(sheet) && /width: (?:44|touch\.min), height: (?:44|touch\.min)/.test(sheet) && /skipSubtitles/.test(sheet) && !/#[0-9A-Fa-f]{6}\b/.test(sheet));
   check('the runner is mounted once in the layout', (read('app/_layout.tsx').match(/<SubtitleRequestRunner \/>/g) || []).length === 1);
@@ -245,7 +245,7 @@ function check(name, cond) {
     check('the roll-up is written whenever an episode run changes', /packCardState/.test(runner) && /recordOwnerState/.test(runner));
     const packFacts = RM.torrentRowFacts({ finished: false, folder: '/x' }, [{ index: 0, path: 'a.mkv', length: 10, progressBytes: 5, included: true }, { index: 1, path: 'b.mkv', length: 10, progressBytes: 0, included: true }], { master: true, sourcesOn: 1 }, false);
     const packRow = RM.rowModel({ fileListKnown: false, started: true, canOpenSheet: false, canAskPack: packFacts.canAskPack });
-    check('a pack page row with no request says "Not asked yet" with Get subtitles', packRow.line === 'Not asked yet' && packRow.button.label === 'Get subtitles' && packRow.button.action === 'ask-pack');
+    check('a pack page row with no request says "尚未请求" with Get subtitles', packRow.line === '尚未请求' && packRow.button.label === '获取字幕' && packRow.button.action === 'ask-pack');
 
     console.log('[failures are not offline]');
     const T0 = 1_000_000;
@@ -259,7 +259,7 @@ function check(name, cond) {
     check('offline never counts an attempt and has no timer', R.afterFailure('offline', { phase: 'searching', tries: 1, fails: 1 }, T0).fails === 1 && R.retryAt(R.afterFailure('offline', { phase: 'searching', tries: 0 }, T0)) === null);
     check('a retry time in the future holds the run', R.planRun(r1, { started: true, complete: false, typed: false, now: T0 + 1000 }) === null && R.planRun(r1, { started: true, complete: false, typed: false, now: T0 + 120_000 }) === 'name');
     const failedRow = RM.rowModel({ phase: 'failed', fileListKnown: true, started: true, canOpenSheet: true });
-    check('failed reads "Sources didn\'t answer" with Try again', failedRow.line === "Sources didn't answer" && failedRow.button.label === 'Try again' && failedRow.button.action === 'try-again');
+    check('failed reads "Sources didn\'t answer" with Try again', failedRow.line === "源无响应" && failedRow.button.label === '重试' && failedRow.button.action === 'try-again');
     R.resetRequestsForTests();
     R.askSubtitles([askOf('d:f1')], { auto: false });
     R.setRun('d:f1', null, { phase: 'failed', tries: 1, fails: 3 });
@@ -269,7 +269,7 @@ function check(name, cond) {
 
     console.log('[cannot save here]');
     const unavailable = RM.rowModel({ phase: 'unavailable', fileListKnown: true, started: true, canOpenSheet: true });
-    check('unavailable has its line and no button', unavailable.line === "Can't save subtitles in this folder" && unavailable.button === null);
+    check('unavailable has its line and no button', unavailable.line === "无法在此文件夹保存字幕" && unavailable.button === null);
     check('it is settled (the runner stops polling) and not "none"', R.runSettled({ phase: 'unavailable', tries: 0 }, { typed: false }) && R.rollUp(['unavailable']) === 'unavailable' && /phase: 'unavailable'/.test(runner));
 
     console.log('[consent before asking]');
@@ -278,12 +278,12 @@ function check(name, cond) {
     check('the runner never shows a notice', !/showNotice|privacyNotice|consentShown/.test(runner));
     check('the runner makes no automatic request before the OK', /sub\.autoNewVideos && sub\.privacyAck/.test(runner));
     const heldRow = RM.rowModel({ phase: 'queued', needsOk: true, fileListKnown: true, started: true, canOpenSheet: true });
-    check('a held request reads "Needs your OK" with Review', heldRow.line === 'Needs your OK' && heldRow.button.label === 'Review' && heldRow.button.action === 'review');
+    check('a held request reads "需要你确认" with Review', heldRow.line === '需要你确认' && heldRow.button.label === '查看' && heldRow.button.action === 'review');
     check('the notice is shown at opt-in: Settings switch, Add switch, row', /consent\.require/.test(read('app/settings/subtitles.tsx')) && /consent\.require/.test(read('components/search/SubtitlesAutoRow.tsx')) && /consent\.require/.test(read('components/subtitles/SubtitlesRow.tsx')));
     check('it reuses the existing notice text and the single sheet accepts the same way', /privacyNotice\(names\)/.test(read('components/subtitles/useSubtitleConsent.tsx')) && /acceptPrivacy\(\)/.test(read('components/subtitles/SubtitleSheet.tsx')));
 
     console.log('[confirm before automatic mode turns on]');
-    check('copy: title, body and buttons', copy.AUTO_CONFIRM_TITLE === 'Get subtitles for new videos?' && copy.AUTO_CONFIRM_BODY === 'While Maglev is open, it sends the names of new videos you add to your subtitle sources, and saves a subtitle when one fits. Close matches wait for you.' && copy.AUTO_CONFIRM_TURN_ON === 'Turn on' && copy.AUTO_CONFIRM_NOT_NOW === 'Not now');
+    check('copy: title, body and buttons', copy.AUTO_CONFIRM_TITLE === '为新视频获取字幕？' && copy.AUTO_CONFIRM_BODY === 'Maglev 打开期间，会把新增视频的名称发送给字幕源，并在找到合适字幕时自动保存。接近匹配的字幕会等你确认。' && copy.AUTO_CONFIRM_TURN_ON === '开启' && copy.AUTO_CONFIRM_NOT_NOW === '以后再说');
     check('notice already accepted: the sheet says only the confirm text', copy.autoConfirmBody(false, ['A']) === copy.AUTO_CONFIRM_BODY);
     check('notice never accepted: the privacy text comes first in the same sheet', copy.autoConfirmBody(true, ['A', 'B']) === `${copy.privacyNotice(['A', 'B'])}\n\n${copy.AUTO_CONFIRM_BODY}`);
     const hook = read('components/subtitles/useSubtitleConsent.tsx');
@@ -313,8 +313,8 @@ function check(name, cond) {
 
     console.log('[one video test]');
     check('release tokens count even with no year', MK.isVideoResult({ name: 'Some.Show.WEB.x265' }) && MK.isVideoResult({ name: 'Thing.HDR.2160p' }) && MK.isVideoResult({ name: 'Movie.REMUX' }));
-    check('category Movies/TV/Anime count; music, books, apps and games never', MK.isVideoResult({ category: 'Movies', name: 'x' }) && !MK.isVideoResult({ category: 'Music', name: 'Album 2014 1080p' }) && !MK.isVideoResult({ name: 'Artist - Album 2014 FLAC' }) && !MK.isVideoResult({ name: 'Some Game REPACK 2020' }));
-    check('a link with no extension yet is unknown, not skipped', R.linkNameKind('download') === 'unknown' && R.linkNameKind('movie.mkv') === 'video' && R.linkNameKind('a.zip') === 'not-video');
+    check('category Movies/TV/Anime count; music, books, apps and games never', MK.isVideoResult({ category: '电影', name: 'x' }) && !MK.isVideoResult({ category: '音乐', name: 'Album 2014 1080p' }) && !MK.isVideoResult({ name: 'Artist - Album 2014 FLAC' }) && !MK.isVideoResult({ name: 'Some Game REPACK 2020' }));
+    check('a link with no extension yet is unknown, not skipped', R.linkNameKind('download') === '未知' && R.linkNameKind('movie.mkv') === 'video' && R.linkNameKind('a.zip') === 'not-video');
 
     console.log('[getDetail backoff]');
     check('5 s, doubling, up to 60 s', [0, 1, 2, 3, 4, 5, 9].map(R.detailBackoffMs).join() === '0,5000,10000,20000,40000,60000,60000');

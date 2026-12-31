@@ -15,13 +15,13 @@ function check(name, cond) {
   const copy = await import(path.join(root, 'constants/clipboardCopy.ts'));
   const prefs = await import(path.join(root, 'utils/prefs/clipboard.ts'));
 
-  check('title', copy.clipboardCopy.title === 'Download the copied link?');
-  check('buttons', copy.clipboardCopy.download === 'Download' && copy.clipboardCopy.notNow === 'Not now');
-  check('setting title', copy.clipboardCopy.settingTitle === 'Ask about copied links');
+  check('title', copy.clipboardCopy.title === '下载复制的链接？');
+  check('buttons', copy.clipboardCopy.download === '下载' && copy.clipboardCopy.notNow === '以后再说');
+  check('setting title', copy.clipboardCopy.settingTitle === '询问复制的链接');
   check('setting subtitle', /reads the clipboard when you open it/i.test(copy.clipboardCopy.settingSubtitle) && /Android 12\+ shows a notice/.test(copy.clipboardCopy.settingSubtitle) && copy.clipboardCopy.settingSubtitle.length <= 90);
 
   const hash = 'magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567';
-  check('magnet without name never shows the hash', copy.clipboardLabel(hash) === 'Torrent from your clipboard');
+  check('magnet without name never shows the hash', copy.clipboardLabel(hash) === '剪贴板中的种子');
   check('magnet dn name', copy.clipboardLabel(hash + '&dn=Big+Buck%20Bunny&tr=x') === 'Big Buck Bunny');
   check('http file name', copy.clipboardLabel('https://www.example.com/a/movie.mp4?x=1') === 'movie.mp4');
   check('http host when no file', copy.clipboardLabel('https://www.example.com/watch') === 'example.com');

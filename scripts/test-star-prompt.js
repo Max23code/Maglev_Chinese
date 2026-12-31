@@ -80,8 +80,8 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
     }));
   }
   const screen = read('app/settings/notifications.tsx');
-  check('reminders use a searchable row with a single full-size switch', /<ListRow[\s\S]*?title="Reminders"/.test(screen) && /accessibilityRole="switch"/.test(screen) && /importantForAccessibility="no-hide-descendants"/.test(screen) && /pointerEvents="none"/.test(screen));
-  check('blocked channel has a separate action', screen.includes("openNotificationSettings('news')") && screen.includes('Open reminder settings'));
+  check('reminders use a searchable row with a single full-size switch', /<ListRow[\s\S]*?title="提醒"/.test(screen) && /accessibilityRole="switch"/.test(screen) && /importantForAccessibility="no-hide-descendants"/.test(screen) && /pointerEvents="none"/.test(screen));
+  check('blocked channel has a separate action', screen.includes("openNotificationSettings('news')") && screen.includes('打开提醒设置'));
   check('setup keeps the reminder switch separate from permission', read('app/onboarding.tsx').includes("step === 'news'") && read('app/onboarding.tsx').includes('setNewsEnabled(enabled)') && read('app/onboarding.tsx').includes('saveReminders(remind)') && read('app/onboarding.tsx').includes('[remind, setRemind] = useState(true)') && read('app/onboarding.tsx').includes('maglevEngine.newsState()'));
   for (const file of ['MaglevEngine.types', 'MaglevNativeBridge', 'MaglevMockEngine']) {
     const api = read('modules/maglev-engine/src/' + file + '.ts');
@@ -97,13 +97,13 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   console.log('[copy]');
   const copy = await import('../constants/copy.ts');
   const c = copy.remindersCopy;
-  check('setup copy', c?.title === 'Want occasional reminders?' && c.choose === 'Occasional reminders');
+  check('setup copy', c?.title === '想偶尔收到提醒吗？' && c.choose === '偶尔提醒');
   // Render setup with the actual saved reminder state, including an interrupted setup.
   const ts = require('typescript');
   const js = ts.transpileModule(read('app/onboarding.tsx') + '\nexport { STEPS };', {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React },
   }).outputText;
-  async function setup(initial, label = 'Continue', choose) {
+  async function setup(initial, label = '继续', choose) {
     const buttons = new Map(), state = [], writes = [], effects = [];
     let toggle, at = 0, finished = false, first = true;
     const react = {
@@ -114,7 +114,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
       useCallback: fn => fn, useEffect: fn => { if (first) effects.push(fn); }, useMemo: () => ({}), useRef: current => ({ current }),
       useState: initial => {
         const i = at++;
-        if (!(i in state)) state[i] = initial === 0 && label !== 'Skip setup' ? exports.STEPS.indexOf('news') : initial;
+        if (!(i in state)) state[i] = initial === 0 && label !== '跳过设置' ? exports.STEPS.indexOf('news') : initial;
         return [state[i], next => { state[i] = next; }];
       },
     };
@@ -149,14 +149,14 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   check('interrupted setup preserves an explicit opt-out', !off.checked && off.finished && off.writes.join() === 'false');
   const lock = await setup({enabled:false, locked:true});
   check('permanent lock stays off and disabled', !lock.checked && lock.disabled && lock.finished && lock.writes.length === 0);
-  const changed = await setup({enabled:true, locked:false}, 'Continue', false);
+  const changed = await setup({enabled:true, locked:false}, '继续', false);
   check('onboarding can opt out', changed.finished && changed.writes.join() === 'false');
-  const failedOptOut = await setup({ enabled: true, writeError: true }, 'Continue', false);
+  const failedOptOut = await setup({ enabled: true, writeError: true }, '继续', false);
   check('a failed opt-out offers retry and an explicit way out', !failedOptOut.finished &&
-    failedOptOut.buttons.has('Retry') && failedOptOut.buttons.has('Continue without saving'));
+    failedOptOut.buttons.has('Retry') && failedOptOut.buttons.has('不保存并继续'));
   const unavailable = await setup({error:true});
   check('an unavailable store lets setup finish without changing the choice', unavailable.finished && unavailable.disabled && unavailable.writes.length === 0);
-  const skipped = await setup({enabled:false, locked:false}, 'Skip setup');
+  const skipped = await setup({enabled:false, locked:false}, '跳过设置');
   check('skipping setup does not overwrite a saved choice', skipped.finished && skipped.writes.length === 0);
   const { newsHistory, reminderRow } = await import('../utils/news.ts');
   const sample = (star, watches = null, browser = false, video = false) =>
@@ -178,7 +178,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   check('missing state is unavailable', reminderRow(null).disabled && !reminderRow(null).checked);
   check('ordinary off is reversible', !reminderRow({...state,enabled:false}).disabled);
   check('on and off use the same short settings description', reminderRow({...state, channelBlocked:false}).body === reminderRow({...state, enabled:false, channelBlocked:false}).body && reminderRow({...state, channelBlocked:false}).body === c.settingsBody && c.settingsBody.length < 90);
-  check('the onboarding reminder description is unchanged', c.body === 'Tips, updates and ways to support Maglev. At most once every 14 days. Download alerts stay the same.' && c.stop === 'Choose “Not now” twice in a row to stop reminders for good.');
+  check('the onboarding reminder description is unchanged', c.body === '小技巧、更新消息和支持 Maglev 的方式。最多每 14 天一次。下载提醒保持不变。' && c.stop === '连续两次选择「暂不」，即可永久停止提醒。');
 
   // Render the real settings component with the native calls controlled by this test.
   const React = require('react');
@@ -199,7 +199,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
       };
     };
     const renderComponent = require('vm').runInNewContext(component, {
-      React, Pressable: 'Pressable', Card: 'Card', ListRow: 'ListRow', Toggle: 'Toggle', Button: 'Button', View: 'View', Text: 'Text',
+      React, Pressable: 'Pressable', Card: 'Card', ListRow: 'ListRow', Toggle: 'Toggle', Button: 'Button', View: '查看', Text: 'Text',
       useTheme: () => ({ colors: { danger: 'danger' } }), spacing: { lg: 16, md: 12 }, type: { body: {} }, remindersCopy: c, reminderRow,
       useState: (value) => { const i = index++; if (!(i in values)) values[i] = value; return [values[i], (next) => { values[i] = next; }]; },
       useRef: (value) => { const i = index++; if (!(i in values)) values[i] = { current: value }; return values[i]; },
@@ -220,20 +220,20 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   live.render(); live.focus(); await live.flush();
   let view = live.render();
   let rowView = live.collect(view, 'ListRow')[0]; let switches = live.collect(view, 'Toggle');
-  check('settings row shows the standard title, description and one accessible off switch', rowView.props.title === 'Reminders' && rowView.props.subtitle === c.settingsBody && switches.length === 1 && !switches[0].props.value && switches[0].props.accessibilityLabel.includes(c.settingsBody));
+  check('settings row shows the standard title, description and one accessible off switch', rowView.props.title === '提醒' && rowView.props.subtitle === c.settingsBody && switches.length === 1 && !switches[0].props.value && switches[0].props.accessibilityLabel.includes(c.settingsBody));
   const toggleSource = read('components/ui/Toggle.tsx');
   const toggleComponent = ts.transpileModule(toggleSource.slice(toggleSource.indexOf('const W ='), toggleSource.indexOf('const makeStyles =')).replace('export function', 'function') + '\nToggle;', {
     compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
   }).outputText;
   const drawToggle = require('vm').runInNewContext(toggleComponent, {
-    React, Pressable: 'Pressable', View: 'View',
+    React, Pressable: 'Pressable', View: '查看',
     Animated: { View: 'Knob', Value: class { interpolate() {} } },
     useTheme: () => ({ colors: {} }), useMemo: () => ({}), useReduceMotion: () => false,
     useRef: (value) => ({ current: value }), useFocusRing: () => ({}),
     useDebugSwitch: () => {}, useEffect: () => {},
   });
   const visual = drawToggle(switches[0].props);
-  check('the Reminder accessory has no competing switch role or press handler', visual.type === 'View' && !visual.props.accessibilityRole && !visual.props.onPress);
+  check('the Reminder accessory has no competing switch role or press handler', visual.type === '查看' && !visual.props.accessibilityRole && !visual.props.onPress);
   const ordinary = drawToggle({ ...switches[0].props, decorative: false });
   check('standalone toggles still expose their own switch and handler', ordinary.type === 'Pressable' && ordinary.props.accessibilityRole === 'switch' && typeof ordinary.props.onPress === 'function');
   const target = live.collect(view, 'Pressable')[0];
@@ -274,9 +274,9 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
     && lockedTarget.accessibilityLabel.includes(c.locked));
   const blockedView = reminderScreen({ enabled: true, locked: false, channelBlocked: true });
   blockedView.render(); blockedView.focus(); await blockedView.flush(); view = blockedView.render();
-  check('blocked reminders retain consent and offer Android settings', blockedView.collect(view, 'Toggle')[0].props.value && blockedView.collect(view, 'ListRow')[0].props.subtitle.includes(c.blocked) && blockedView.collect(view, 'Button').some((n) => n.props.label === 'Open reminder settings'));
-  blockedView.setSettingsFail(true); blockedView.collect(view, 'Button').find((n) => n.props.label === 'Open reminder settings').props.onPress(); await blockedView.flush();
-  check('a failed Android settings action reports an error and keeps consent', blockedView.opened().join() === 'news' && blockedView.collect(blockedView.render(), 'Text').some((n) => n.props.children === 'Couldn’t open Android settings. Try again.') && blockedView.collect(blockedView.render(), 'Toggle')[0].props.value);
+  check('blocked reminders retain consent and offer Android settings', blockedView.collect(view, 'Toggle')[0].props.value && blockedView.collect(view, 'ListRow')[0].props.subtitle.includes(c.blocked) && blockedView.collect(view, 'Button').some((n) => n.props.label === '打开提醒设置'));
+  blockedView.setSettingsFail(true); blockedView.collect(view, 'Button').find((n) => n.props.label === '打开提醒设置').props.onPress(); await blockedView.flush();
+  check('a failed Android settings action reports an error and keeps consent', blockedView.opened().join() === 'news' && blockedView.collect(blockedView.render(), 'Text').some((n) => n.props.children === '无法打开 Android 设置，请重试。') && blockedView.collect(blockedView.render(), 'Toggle')[0].props.value);
   const failedView = reminderScreen({ enabled: false, locked: false, channelBlocked: false });
   failedView.setReadFails(true); failedView.render(); failedView.focus(); await failedView.flush(); view = failedView.render();
   check('unavailable state offers Retry without a misleading toggle', !failedView.collect(view, 'Toggle').length && failedView.collect(view, 'Button').some((n) => n.props.label === 'Retry'));

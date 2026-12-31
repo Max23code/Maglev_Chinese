@@ -65,25 +65,25 @@ async function main() {
   const pa = fs.readFileSync(path.join(root, 'components/detail/playActions.ts'), 'utf8');
   check('playActions uses the storage message for a storage block', /storageFull/.test(pa));
 
-  // Card status for "Storage full": same for a torrent and a link download.
+  // Card status for "存储已满": same for a torrent and a link download.
   const model = await import('../components/transfers/model.ts');
   const dcopy = await import('../utils/downloadCopy.ts');
   const tor = { id: 'aa', name: 'x', state: 'PAUSED', pausedBy: 'storage_full', totalSizeBytes: 100, includedBytes: 100, downloadedBytes: 40, progressPercent: 40, etaSeconds: -1 };
   const ts = model.torrentStatus(tor, '—');
   const dl = { id: 'dl:1', name: 'f.pdf', urlDisplay: 'https://a.example/f.pdf', state: 'paused', pausedBy: 'storage_full', size: 13000, downloaded: 5000, downBps: 0, eta: -1, error: null };
   const ds = dcopy.downloadStatus(dl);
-  check('torrent Storage full: red, phrase and percent, amount on the right, no sub-line', ts.lead === 'Storage full' && ts.pct === '40%' && ts.tone === 'danger' && ts.value === '40 B of 100 B' && !('sub' in ts), JSON.stringify(ts));
-  check('download Storage full: same as the torrent', ds.lead === 'Storage full' && ds.pct === '38%' && ds.tone === 'danger' && /^\d.* of ~?\d/.test(ds.value) && !('sub' in ds), JSON.stringify(ds));
+  check('torrent Storage full: red, phrase and percent, amount on the right, no sub-line', ts.lead === '存储已满' && ts.pct === '40%' && ts.tone === 'danger' && ts.value === '40 B of 100 B' && !('sub' in ts), JSON.stringify(ts));
+  check('download Storage full: same as the torrent', ds.lead === '存储已满' && ds.pct === '38%' && ds.tone === 'danger' && /^\d.* of ~?\d/.test(ds.value) && !('sub' in ds), JSON.stringify(ds));
   const da = dcopy.downloadActions(dl)[0];
   const ta = model.torrentCardAction(tor);
   const dfree = dcopy.downloadActions(dl)[1];
-  check('Storage full offers Resume first on both, the download also Free up space', da.kind === 'resume' && ta.kind === 'resume' && da.icon === ta.icon && dfree && dfree.kind === 'freeSpace' && dfree.label === 'Free up space', JSON.stringify([da, dfree]));
+  check('Storage full offers Resume first on both, the download also Free up space', da.kind === 'resume' && ta.kind === 'resume' && da.icon === ta.icon && dfree && dfree.kind === 'freeSpace' && dfree.label === '清理空间', JSON.stringify([da, dfree]));
   check('freeSpace routes to /free-space', dcopy.actionRoute('freeSpace') === '/free-space');
 
   // Screen-reader progress for a link download uses the known size.
   const fmt = (await import('../constants/format.ts')).formatBytes;
   const fin = { ...dl, state: 'finished', pausedBy: null, downloaded: 13000 };
-  check('finished download label names its size, not "size unknown"', dcopy.downloadProgressLabel(fin).includes(fmt(13000)) && !/unknown/i.test(dcopy.downloadProgressLabel(fin)), dcopy.downloadProgressLabel(fin));
+  check('finished download label names its size, not "大小未知"', dcopy.downloadProgressLabel(fin).includes(fmt(13000)) && !/unknown/i.test(dcopy.downloadProgressLabel(fin)), dcopy.downloadProgressLabel(fin));
   const finNoSize = { ...fin, size: null };
   check('finished download with only downloaded bytes uses them', !/unknown/i.test(dcopy.downloadProgressLabel(finNoSize)) && dcopy.downloadProgressLabel(finNoSize).includes(fmt(13000)), dcopy.downloadProgressLabel(finNoSize));
 
@@ -100,10 +100,10 @@ async function main() {
 
   // Free space list ordering.
   const torrents = [
-    { id: 't1', name: 'Small', state: 'COMPLETED', finished: true, includedBytes: 100, totalSizeBytes: 100, downloadedBytes: 100, progressPercent: 100 },
+    { id: 't1', name: '小', state: 'COMPLETED', finished: true, includedBytes: 100, totalSizeBytes: 100, downloadedBytes: 100, progressPercent: 100 },
     { id: 't2', name: 'Huge', state: 'SEEDING', finished: true, includedBytes: 9000, totalSizeBytes: 9000, downloadedBytes: 9000, progressPercent: 100 },
     { id: 't3', name: 'Busy', state: 'DOWNLOADING', finished: false, includedBytes: 99999, totalSizeBytes: 99999, downloadedBytes: 5, progressPercent: 0 },
-    { id: 't4', name: 'Unknown', state: 'COMPLETED', finished: true, includedBytes: 0, totalSizeBytes: 0, downloadedBytes: 0, progressPercent: 100 },
+    { id: 't4', name: '未知', state: 'COMPLETED', finished: true, includedBytes: 0, totalSizeBytes: 0, downloadedBytes: 0, progressPercent: 100 },
   ];
   const downloads = [
     { id: 'dl_a', name: 'Link big', state: 'finished', size: 5000, downloaded: 5000, pausedBy: null },
@@ -118,9 +118,9 @@ async function main() {
   check('selected bytes add known sizes only', selectedBytes(rows, new Set(rows.filter((row) => ['t2', 'dl_c', 'dl_a'].includes(row.id)).map((row) => row.key))) === 14000);
 
   // Copy strings.
-  check('paused title matches the notification', copy.storageCopy.pausedTitle === 'Paused: phone storage is almost full');
-  check('free up space action', copy.storageCopy.freeUp === 'Free up space' && copy.storageCopy.removeAction === 'Remove and delete files');
-  check('play label', copy.playCopy.label === 'Play');
+  check('paused title matches the notification', copy.storageCopy.pausedTitle === '已暂停：手机存储将满');
+  check('free up space action', copy.storageCopy.freeUp === '清理空间' && copy.storageCopy.removeAction === '移除并删除文件');
+  check('play label', copy.playCopy.label === '播放');
   {
     const card = fs.readFileSync(path.join(__dirname, '..', 'components', 'TransferCard.tsx'), 'utf8');
     check('row Play uses the video icon, not the Resume triangle', /<IconButton icon="file-video"[^>]*playCopy\.a11y/.test(card) && !/<IconButton icon="play"[^>]*playCopy\.a11y/.test(card));

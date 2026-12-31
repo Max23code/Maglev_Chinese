@@ -189,11 +189,11 @@ impl MaglevEngine {
                 let bytes = std::fs::read(path).map_err(|e| match e.kind() {
                     std::io::ErrorKind::PermissionDenied => EngineError::new(
                         ErrorCode::Permission,
-                        "Maglev can't open that file. Check the file permission.",
+                        "Maglev 无法打开该文件。请检查文件权限。",
                     ),
                     _ => EngineError::new(
                         ErrorCode::InvalidSource,
-                        "Couldn't open that .torrent file",
+                        "无法打开该 .torrent 文件",
                     ),
                 })?;
                 AddTorrent::from_bytes(bytes)
@@ -250,7 +250,7 @@ impl MaglevEngine {
             Some(d) => tokio::time::timeout(d, fut).await.map_err(|_| {
                 EngineError::new(
                     ErrorCode::MetadataTimeout,
-                    "Couldn't find this torrent's info in time",
+                    "未能及时获取该种子的信息",
                 )
             })?,
             None => fut.await,
@@ -287,7 +287,7 @@ impl MaglevEngine {
                     web_seeds: Vec::new(),
                 })
             }
-            Ok(_) => Err(EngineError::internal("Unexpected answer while reading the torrent")),
+            Ok(_) => Err(EngineError::internal("读取种子时收到意外响应")),
             Err(e) => Err(classify_add_error(&format!("{e:#}"))),
         }
     }
@@ -295,7 +295,7 @@ impl MaglevEngine {
     /// Registers a magnet resolve and starts the side task that counts unique DHT peer addresses.
     fn begin_resolve(&self, info_hash: &str, private_discovery: bool) -> Result<ResolveGuard, EngineError> {
         let hash = Id20::from_str(info_hash)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "This magnet link has an info hash that isn't valid"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "该磁力链接的信息哈希无效"))?;
         let dht_on = !private_discovery && self.session.get_dht().is_some();
         let started = self.resolves.begin(info_hash, dht_on);
         let task = if dht_on {
@@ -582,7 +582,7 @@ impl MaglevEngine {
                 Err(EngineError::duplicate(r.info_hash.clone()))
             }
             Ok(AddTorrentResponse::ListOnly(_)) => {
-                Err(EngineError::internal("Unexpected answer while adding the torrent"))
+                Err(EngineError::internal("添加种子时收到意外响应"))
             }
             Err(e) => Err(classify_add_error(&format!("{e:#}"))),
         }
@@ -607,7 +607,7 @@ impl MaglevEngine {
         let id = r.info_hash.to_ascii_lowercase();
         let path = held_torrent_path(&self.session_dir, &id);
         write_atomic(&path, &r.torrent_bytes)
-            .map_err(|_| EngineError::internal("Maglev couldn't save this torrent. Try again."))?;
+            .map_err(|_| EngineError::internal("Maglev 无法保存该种子。请重试。"))?;
         let pending = PendingAdd {
             source: path.to_string_lossy().into_owned(),
             name: Some(r.name.clone()),
@@ -692,7 +692,7 @@ impl MaglevEngine {
             AddOptions::default()
         } else {
             serde_json::from_str(options_json)
-                .map_err(|_| EngineError::internal("The download options couldn't be read"))?
+                .map_err(|_| EngineError::internal("无法读取下载选项"))?
         };
         let pause_epoch = opts.host_pause_epoch.unwrap_or_else(torrent_pause_epoch);
         if opts.sort.is_none() {
@@ -702,7 +702,7 @@ impl MaglevEngine {
         let src = parse_source(source)?;
         let stale_repair = || EngineError::new(
             ErrorCode::InvalidState,
-            "The torrent or its file changed. Open the original .torrent file again.",
+            "种子或其文件已变化。请重新打开原始 .torrent 文件。",
         );
         if opts.repair_info_hash.is_some() && (!check_debrid || !matches!(src, Source::File(_))) {
             return Err(stale_repair());
@@ -710,7 +710,7 @@ impl MaglevEngine {
         if opts.restore_from_backup
             && (!check_debrid || !opts.paused || !matches!(src, Source::Magnet(_)))
         {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Couldn't restore this torrent."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "无法恢复该种子。"));
         }
         let now = now_secs();
         let ticket = opts.host_ticket.clone();
@@ -803,7 +803,7 @@ impl MaglevEngine {
                     if !expected.eq_ignore_ascii_case(&resolved.info_hash) {
                         return Err(EngineError::new(
                             ErrorCode::InvalidSource,
-                            "This file is for a different torrent. Try another result.",
+                            "该文件属于另一个种子。请尝试其他结果。",
                         ));
                     }
                     resolved.private = true;
@@ -894,7 +894,7 @@ impl MaglevEngine {
             warn!("could not save torrent add: {e}");
             if ticket.is_some() {
                 meta.remove(id);
-                return Err(EngineError::internal("Maglev couldn't save this torrent. Try again."));
+                return Err(EngineError::internal("Maglev 无法保存该种子。请重试。"));
             }
             meta.update(id, |m| m.transfer_instance = None);
             return Ok(None);
@@ -1054,7 +1054,7 @@ impl MaglevEngine {
         // The same worker owns session publication and metadata cleanup through completion.
         super::tick::off_workers(&self.handle, move || install)
             .await
-            .map_err(|_| EngineError::internal("Couldn't finish adding this torrent"))?
+            .map_err(|_| EngineError::internal("无法完成添加该种子"))?
     }
 
     pub(super) async fn install_fresh(
@@ -1364,7 +1364,7 @@ impl MaglevEngine {
             _ => {
                 return Err(EngineError::new(
                     ErrorCode::InvalidState,
-                    "Wait until the torrent has been checked.",
+                    "请等种子检查完成。",
                 ))
             }
         };
@@ -1397,7 +1397,7 @@ impl MaglevEngine {
         result.map_err(|e| {
             let (code, message) = classify_runtime_error(&format!("{e:#}"));
             if code == ErrorCode::Internal {
-                EngineError::internal("Couldn't change those files. Try again in a moment.")
+                EngineError::internal("无法更改这些文件。请稍后重试。")
             } else {
                 EngineError::new(code, message)
             }
@@ -1429,7 +1429,7 @@ impl MaglevEngine {
             let selection: super::control::FileRemovalSelection = serde_json::from_str(file_selection_json)
                 .map_err(|_| crate::transfer_instance::stale())?;
             let indices: HashSet<u32> = serde_json::from_str(indices_json)
-                .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "The file choices couldn't be read"))?;
+                .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "无法读取文件选项"))?;
             if selection.files.iter().map(|file| file.index).collect::<HashSet<_>>() != indices {
                 return Err(crate::transfer_instance::stale());
             }
@@ -1444,13 +1444,13 @@ impl MaglevEngine {
             return Err(busy("This torrent is moving. Wait for the move to finish."));
         }
         if matches!(rq_state(&h.stats()), RqState::Initializing { .. }) {
-            return Err(busy("Wait until the torrent has been checked."));
+            return Err(busy("请等种子检查完成。"));
         }
-        let bad_indices = || EngineError::new(ErrorCode::InvalidArgument, "The file choices couldn't be read");
+        let bad_indices = || EngineError::new(ErrorCode::InvalidArgument, "无法读取文件选项");
         let parse_indices = || -> Result<Vec<u32>, EngineError> {
             let v: Vec<u32> = serde_json::from_str(indices_json).map_err(|_| bad_indices())?;
             if v.is_empty() {
-                return Err(EngineError::new(ErrorCode::InvalidArgument, "Pick at least one file"));
+                return Err(EngineError::new(ErrorCode::InvalidArgument, "请至少选择一个文件"));
             }
             Ok(v)
         };
@@ -1513,14 +1513,14 @@ impl MaglevEngine {
                             .collect();
                         (md.file_infos.len(), rel)
                     })
-                    .map_err(|_| busy("Wait until the torrent has been checked."))?;
+                    .map_err(|_| busy("请等种子检查完成。"))?;
                 let name = h.name().unwrap_or_default();
                 let target = choose_torrent_dir(&picked, &name, file_count, &rel, &|p| p.exists());
                 if target == current {
                     if is_mismatch {
                         return Err(EngineError::new(
                             ErrorCode::Permission,
-                            "That folder holds the old files. Pick a different folder.",
+                            "该文件夹中有旧文件。请选择其他文件夹。",
                         ));
                     }
                     // The same folder helps only once the files are back; otherwise the choice stays open.
@@ -1532,7 +1532,7 @@ impl MaglevEngine {
                     if still_gone {
                         return Err(EngineError::new(
                             ErrorCode::FilesMissing,
-                            "Those files still aren't in that folder.",
+                            "这些文件仍不在该文件夹中。",
                         ));
                     }
                     self.run(DELETE_TIMEOUT, self.recheck_async(&id, hash, &h, None, None, false))??;
@@ -1543,7 +1543,7 @@ impl MaglevEngine {
                         return Err(foreign_folder_error());
                     }
                     probe_writable(&target).map_err(|_| {
-                        EngineError::new(ErrorCode::Permission, "Maglev can't write to that folder. Pick another one.")
+                        EngineError::new(ErrorCode::Permission, "Maglev 无法写入该文件夹。请选择其他文件夹。")
                     })?;
                     // Same as Move without copying: add the torrent back at the new folder and check it, so
                     // pieces already there are kept. The old files stay where they are.
@@ -1601,10 +1601,10 @@ impl MaglevEngine {
                                 .map(|(i, _)| i)
                                 .collect()
                         })
-                        .map_err(|_| busy("Wait until the torrent has been checked."))?;
+                        .map_err(|_| busy("请等种子检查完成。"))?;
                     self.run(OP_TIMEOUT, async {
                         self.session.update_only_files(&h, &keep).await.map_err(|_| {
-                            EngineError::internal("Couldn't skip those files right now. Try again in a moment.")
+                            EngineError::internal("目前无法跳过这些文件。请稍后重试。")
                         })
                     })??;
                 } else {
@@ -1615,7 +1615,7 @@ impl MaglevEngine {
                         .with_metadata(|md| {
                             set.iter().filter_map(|i| md.file_infos.get(*i)).map(|fi| fi.relative_filename.clone()).collect()
                         })
-                        .map_err(|_| busy("Wait until the torrent has been checked."))?;
+                        .map_err(|_| busy("请等种子检查完成。"))?;
                     self.run(
                         DELETE_TIMEOUT,
                         self.with_paused(&id, &h, || -> Result<(), String> {
@@ -1636,7 +1636,7 @@ impl MaglevEngine {
                         let all: HashSet<usize> = only.union(&set).copied().collect();
                         self.run(OP_TIMEOUT, async {
                             self.session.update_only_files(&h, &all).await.map_err(|_| {
-                                EngineError::internal("Couldn't add those files back right now. Try again in a moment.")
+                                EngineError::internal("目前无法恢复这些文件。请稍后重试。")
                             })
                         })??;
                     }
@@ -1657,7 +1657,7 @@ impl MaglevEngine {
             _ => {
                 return Err(EngineError::new(
                     ErrorCode::InvalidArgument,
-                    "That isn't something Maglev can do with these files",
+                    "Maglev 无法对这些文件执行此操作",
                 ))
             }
         }
@@ -1682,18 +1682,18 @@ impl MaglevEngine {
                 // Still known but no longer held: an earlier answer already gave it a folder and its add is
                 // under way (it isn't in the session yet, so it came here).
                 if m.pending.as_ref().is_some_and(|p| p.folder_exact) {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "This torrent already has a folder."));
+                    return Err(EngineError::new(ErrorCode::InvalidState, "该种子已有文件夹。"));
                 }
                 return Err(EngineError::not_found());
             }
             (m.pending.clone().ok_or_else(EngineError::not_found)?, m.hold_reason.as_deref() == Some(HOLD_LONGER))
         };
         if action != "folder" {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Pick a folder for this torrent first."));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "请先为该种子选择文件夹。"));
         }
         let picked = picked_dir(dir)?;
         let bytes = std::fs::read(&pending.source)
-            .map_err(|_| EngineError::internal("This torrent's info is gone. Remove it and add it again."))?;
+            .map_err(|_| EngineError::internal("该种子的信息已丢失。请移除后重新添加。"))?;
         let (name, file_count, files) = torrent_files(&bytes, &pending)?;
         let rel: Vec<String> = files.iter().map(|(p, _)| p.clone()).collect();
         let target = choose_torrent_dir(&picked, &name, file_count, &rel, &|p| p.exists());
@@ -1704,7 +1704,7 @@ impl MaglevEngine {
             let message = if longer {
                 "That folder holds the bigger file. Pick a different folder."
             } else {
-                "That folder holds the old files. Pick a different folder."
+                "该文件夹中有旧文件。请选择其他文件夹。"
             };
             return Err(EngineError::new(ErrorCode::Permission, message));
         }
@@ -1715,7 +1715,7 @@ impl MaglevEngine {
             return Err(longer_folder_error());
         }
         probe_writable(&target)
-            .map_err(|_| EngineError::new(ErrorCode::Permission, "Maglev can't write to that folder. Pick another one."))?;
+            .map_err(|_| EngineError::new(ErrorCode::Permission, "Maglev 无法写入该文件夹。请选择其他文件夹。"))?;
         let source = pending.source.clone();
         let mut next = pending;
         next.output_folder = Some(target.to_string_lossy().into_owned());
@@ -1740,7 +1740,7 @@ impl MaglevEngine {
             m.old_folder = (!old.is_empty()).then(|| old.clone());
         });
         if !switched {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This torrent already has a folder."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该种子已有文件夹。"));
         }
         self.save_meta();
         self.spawn_pending(id.to_string(), next);
@@ -1755,7 +1755,7 @@ impl MaglevEngine {
         if self.debrid.owns_hash(id) {
             return Err(EngineError::new(
                 ErrorCode::InvalidState,
-                "A debrid service is downloading this torrent. Its folder can't change.",
+                "Debrid 服务正在下载该种子，其文件夹无法更改。",
             ));
         }
         Ok(())
@@ -1779,7 +1779,7 @@ impl MaglevEngine {
             if !valid.contains(&idx) {
                 return Err(EngineError::new(
                     ErrorCode::InvalidArgument,
-                    "One of those files isn't in the torrent",
+                    "其中一个文件不在该种子中",
                 ));
             }
             set.insert(idx);

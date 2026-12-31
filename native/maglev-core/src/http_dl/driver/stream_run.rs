@@ -667,7 +667,7 @@ impl Downloads {
         if state != State::Verifying || !needed {
             return Err(EngineError::new(
                 ErrorCode::InvalidState,
-                "This download isn't waiting for its video and audio to be joined",
+                "该下载没有在等待音视频合并",
             ));
         }
         if ok {
@@ -697,7 +697,7 @@ impl Downloads {
         })
         .map(|_| ())
         .ok_or_else(|| {
-            EngineError::new(ErrorCode::InvalidState, "This download isn't waiting for its video and audio to be joined")
+            EngineError::new(ErrorCode::InvalidState, "该下载没有在等待音视频合并")
         })
     }
 

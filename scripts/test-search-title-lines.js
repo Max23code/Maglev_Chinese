@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Search result names: two lines by default, a "Result name lines" setting (1, 2, 3, Full name) that persists
+// Search result names: two lines by default, a "结果名称行数" setting (1, 2, 3, Full name) that persists
 // and applies live, and the full name still reachable from the result preview. Needs Node 22.18+.
 process.removeAllListeners('warning');
 
@@ -54,8 +54,8 @@ function check(name, cond, extra) {
   console.log('\n[settings screen]');
   const sp = read('app/settings/search-providers.tsx');
   const itf = read('app/settings/interface.tsx');
-  check('Search sources offers "Result name lines" in a Results section', /SectionHeader title="Results"/.test(sp) && /Result name lines/.test(sp) && /resultNameLines/.test(sp));
-  check('options 1, 2, 3 and Full name', /value: 1, label: '1'/.test(sp) && /value: 2, label: '2'/.test(sp) && /value: 3, label: '3'/.test(sp) && /value: 0, label: 'Full name'/.test(sp));
+  check('Search sources offers "结果名称行数" in a Results section', /SectionHeader title="结果"/.test(sp) && /Result name lines/.test(sp) && /resultNameLines/.test(sp));
+  check('options 1, 2, 3 and Full name', /value: 1, label: '1'/.test(sp) && /value: 2, label: '2'/.test(sp) && /value: 3, label: '3'/.test(sp) && /value: 0, label: '完整名称'/.test(sp));
   check('Appearance no longer has it', !/Result name lines|resultNameLines/.test(itf));
 
   console.log('\n[full name]');

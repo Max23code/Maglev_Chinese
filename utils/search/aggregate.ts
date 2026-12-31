@@ -71,7 +71,7 @@ function isPublicProvider(provider: SearchProvider, mirrorOverride?: string): bo
   return provider.mirrors.every((mirror) => shipped.has(mirror.replace(/\/+$/, '')));
 }
 
-const NO_PRIVATE_SOURCE = "The indexer didn't supply a private tracker or a .torrent link. Try another result.";
+const NO_PRIVATE_SOURCE = "索引站未提供私有追踪器或 .torrent 链接。请试试其他结果。";
 
 function knownResult<T extends SearchResult>(row: T): T {
   if (row.trackerPolicy === 'private') {
@@ -123,11 +123,11 @@ export function selectResolvedResult<T extends SearchResult>(
 function currentSource<T extends SearchResult>(ready: T, current: T | undefined, requested: T): T {
   if (current && restrictedTrackerPolicy(current)) return restrictedResult(current);
   if (restrictedTrackerPolicy(requested)) {
-    throw new ProviderError('cancelled', 'The search result changed. Try again.');
+    throw new ProviderError('cancelled', '搜索结果已变化。请重试。');
   }
   if (current && sameResultSource(current, requested)) return ready;
   if (current?.magnet || current?.directUrl) return knownResult(current);
-  throw new ProviderError('cancelled', 'The search result changed. Try again.');
+  throw new ProviderError('cancelled', '搜索结果已变化。请重试。');
 }
 
 function restrictedTrackerPolicy(row: Pick<SearchResult, 'trackerPolicy'>): boolean {
@@ -166,7 +166,7 @@ function verifiedMagnetHash(magnet: string): string | null {
 function matchingHash(row: SearchResult): string {
   const hash = verifiedMagnetHash(row.magnet);
   if (!hash || hash !== normalizeInfoHash(row.infoHash)) {
-    throw new ProviderError('parse', 'The indexer supplied a mismatched magnet. Try another result.');
+    throw new ProviderError('parse', '索引站提供的磁力链接不匹配。请试试其他结果。');
   }
   return hash;
 }
@@ -251,7 +251,7 @@ export async function resolveResult<T extends SearchResult>(r: T, signal: AbortS
   if (r.trackerPolicy === 'private' || r.magnet) return knownResult(r);
   if (r.directUrl) return r; // a direct file has nothing to resolve
   const p = lookup(r.providerId, extra);
-  if (!p?.resolveMagnet) throw new ProviderError('parse', 'No magnet link for this result');
+  if (!p?.resolveMagnet) throw new ProviderError('parse', '此结果没有磁力链接');
   const { magnet, infoHash } = await p.resolveMagnet(r, signal, mirrorOverride?.[r.providerId] || undefined);
   return { ...r, magnet, infoHash };
 }
@@ -509,7 +509,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
   };
 
   const left = pausedFor(p.id);
-  if (left > 0) return finish('error', [], `Paused after repeated failures. Retrying in ${Math.ceil(left / 60000)} min.`);
+  if (left > 0) return finish('error', [], `多次失败后已暂停。${Math.ceil(left / 60000)} 分钟后重试。`);
 
   const controller = new AbortController();
   let timedOut = false;
@@ -527,7 +527,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
   let gateListener: (() => void) | undefined;
   const gate = new Promise<never>((_, reject) => {
     const fire = () =>
-      reject(timedOut ? new ProviderError('timeout', `No answer in ${Math.round((a.waitMs / 1000) * 10) / 10}s`) : new ProviderError('cancelled', 'Canceled'));
+      reject(timedOut ? new ProviderError('timeout', `${Math.round((a.waitMs / 1000) * 10) / 10} 秒内无响应`) : new ProviderError('cancelled', '已取消'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -572,13 +572,13 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
     return finish(rows.length ? 'done' : 'empty', rows);
   } catch (e) {
     if (e instanceof ProviderError) {
-      if (e.kind === 'cancelled') return finish('error', [], 'Canceled');
+      if (e.kind === 'cancelled') return finish('error', [], '已取消');
       // A check page is not a failure of the source: no health penalty. Without a solver URL it stays 'blocked'.
       if (e.kind === 'challenge') {
         // The site no longer takes the pass this search used, so the check is needed again. Never a newer pass: the user
         // may have got one while this was out.
         if (e.cleared) dropClearance(e.cleared);
-        return p.cloudflare ? finish('challenge', [], 'Needs a quick check', e) : finish('blocked', [], 'Blocked by a bot check', e);
+        return p.cloudflare ? finish('challenge', [], '需要快速检查', e) : finish('blocked', [], '被机器人检测拦截', e);
       }
       const out =
         e.kind === 'timeout' ? finish('timeout', [], e.message) : e.kind === 'blocked' ? finish('blocked', [], e.message, e) : finish('error', [], e.message);
@@ -588,7 +588,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
       return out;
     }
     recordFailure(p.id);
-    return finish('error', [], e instanceof Error ? e.message : 'Unexpected error');
+    return finish('error', [], e instanceof Error ? e.message : '意外错误');
   } finally {
     clearTimeout(timer);
     a.cancel?.removeEventListener('abort', onCancel);
@@ -724,7 +724,7 @@ export async function testProvider(
   opts: TestOptions = {},
 ): Promise<{ ok: boolean; state: SourceStatus['state']; ms: number; count: number; message: string }> {
   const p = lookup(id, opts.extraProviders);
-  if (!p) return { ok: false, state: 'error', ms: 0, count: 0, message: 'Unknown source' };
+  if (!p) return { ok: false, state: 'error', ms: 0, count: 0, message: '未知源' };
   const category: Category = p.categories.every((c) => c === 'adult') ? 'adult' : 'all';
   const out = await runProvider({
     provider: p,
@@ -740,6 +740,6 @@ export async function testProvider(
   });
   const { state, count, ms, message } = out.status;
   if (state === 'done') return { ok: true, state, ms, count, message: `Working. ${count} result${count === 1 ? '' : 's'}.` };
-  if (state === 'empty') return { ok: true, state, ms, count: 0, message: 'Reachable. No results for the test search.' };
-  return { ok: false, state, ms, count: 0, message: message ?? 'Failed' };
+  if (state === 'empty') return { ok: true, state, ms, count: 0, message: '可访问。测试搜索没有结果。' };
+  return { ok: false, state, ms, count: 0, message: message ?? '失败' };
 }

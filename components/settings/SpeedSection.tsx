@@ -22,47 +22,47 @@ export function SpeedSection() {
     mb === Infinity ? setSpeedPreset(dir, 'UNLIMITED') : setSpeedPreset(dir, 'CUSTOM', Math.round(mb * BYTES_PER_MB));
   const typing = (title: string) => ({
     title,
-    subtitle: 'Enter a speed from 0.1 to 1000 MB/s. Drag the slider to the right end for No limit.',
+    subtitle: '输入 0.1 到 1000 MB/s 的速度。将滑块拖到最右端表示「无限制」。',
     unit: 'MB/s',
     decimal: true,
     toText: (mb: number) => (mb === Infinity ? '' : String(parseFloat(mb.toFixed(2)))),
     parse: parseMb,
-    error: 'Enter a number from 0.1 to 1000.',
+    error: '请输入 0.1 到 1000 之间的数字。',
   });
 
   return (
     <>
       <Card>
         <SliderSetting
-          label="Download limit"
+          label="下载限制"
           stops={SPEED_STOPS}
           value={toMb(b.downloadPreset, b.downloadLimitBytesPerSec)}
           format={formatMb}
           exactPosition
           onChange={save('download')}
-          typing={typing('Download limit')}
+          typing={typing('下载限制')}
         />
         <SliderSetting
-          label="Upload limit"
+          label="上传限制"
           stops={SPEED_STOPS}
           value={toMb(b.uploadPreset, b.uploadLimitBytesPerSec)}
           format={formatMb}
           exactPosition
           onChange={save('upload')}
-          typing={typing('Upload limit')}
+          typing={typing('上传限制')}
         />
       </Card>
       <Card>
-        <ListRow title="Connections per torrent" value={String(b.maxConnectionsPerTorrent)} onPress={() => setConns(true)} />
+        <ListRow title="每个种子的连接数" value={String(b.maxConnectionsPerTorrent)} onPress={() => setConns(true)} />
       </Card>
 
       <InputSheet
         visible={conns}
-        title="Connections per torrent"
-        subtitle="Enter a number from 10 to 500."
+        title="每个种子的连接数"
+        subtitle="请输入 10 到 500 之间的数字。"
         initial={String(b.maxConnectionsPerTorrent)}
         numeric
-        validate={(raw) => (parseIntIn(raw, 10, 500) === null ? 'Enter a whole number from 10 to 500.' : null)}
+        validate={(raw) => (parseIntIn(raw, 10, 500) === null ? '请输入 10 到 500 之间的整数。' : null)}
         onClose={() => setConns(false)}
         onSubmit={(raw) => {
           const n = parseIntIn(raw, 10, 500);

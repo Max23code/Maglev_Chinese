@@ -147,7 +147,7 @@ export default function PasswordEntry() {
           <Button fullWidth label={c.cancel} variant="secondary" disabled={busy} onPress={() => setAsking(false)} />
         </ButtonPair>
       }>
-        <Text style={styles.note}>{row ? c.entry.deleteBody(row.username || c.noName, row.host) : deletePending ? "The password was removed, but the change isn't confirmed yet. Try again." : ''}</Text>
+        <Text style={styles.note}>{row ? c.entry.deleteBody(row.username || c.noName, row.host) : deletePending ? "密码已移除，但更改尚未确认。请重试。" : ''}</Text>
       </Dialog>
     </PasswordPage>
   );

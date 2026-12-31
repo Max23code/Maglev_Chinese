@@ -72,10 +72,10 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
     r1 = range ? C.emptyRange.title(periodPhrase(range, today)) : empty.statsAll.title;
     r2 = range ? C.emptyRange.body : empty.statsAll.body;
   } else if (b) {
-    r1 = `${b.label}${b.current ? ' · so far' : ''}${sel === busiest ? ` · busiest ${b.noun}` : ''}`;
+    r1 = `${b.label}${b.current ? ' · 目前为止' : ''}${sel === busiest ? ` · busiest ${b.noun}` : ''}`;
     r2 = bucketReadout(b);
   }
-  const hint = !inert && b ? `Drag the train to read each ${unit}` : '';
+  const hint = !inert && b ? `拖动小火车查看每个${unit}` : '';
 
   const vs = useMemo(() => {
     if (off || !range) return null;
@@ -99,11 +99,11 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
           </Text>
           <View style={h.lblRow}>
             <Text style={h.lbl}>{caption}</Text>
-            <IconButton icon="about" size={16} color={colors.textMuted} accessibilityLabel="What is this?" onPress={() => setInfo((v) => !v)} />
+            <IconButton icon="about" size={16} color={colors.textMuted} accessibilityLabel="这是什么？" onPress={() => setInfo((v) => !v)} />
           </View>
           {vs ? <Text style={h.vs}>{vs}</Text> : null}
           {kind === 'all' && slice.firstDay != null ? <Text style={h.vs}>{C.hero.since(shortDate(slice.firstDay))}</Text> : null}
-          {info ? <Text style={h.cap}>{`Each building is one ${unit}. Taller means more downloaded. The train shows the ${unit}: drag it along the rail.`}</Text> : null}
+          {info ? <Text style={h.cap}>{`每栋建筑代表一个${unit}。越高表示下载越多。小火车显示${unit}：沿着轨道拖动它。`}</Text> : null}
         </View>
         <PixelCity
           kind={kind === 'all' ? 'year' : kind}
@@ -117,7 +117,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
           inert={inert}
           onPick={setSel}
           busiestLabel={`Busiest ${unit}`}
-          accessibilityLabel={`Pixel city for ${title}. Each building is one ${unit}.`}
+          accessibilityLabel={`${title} 的像素城市。每栋建筑代表一个${unit}。`}
           valueText={[r1, r2].filter(Boolean).join(', ')}
         />
         <View style={h.readRow}>
@@ -152,7 +152,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             sub={C.tiles.timeSub}
             picture={<Hourglass fraction={mostSecs > 0 ? Math.min(1, cards.activeSecs / mostSecs) : 0} ink={ink} />}
             onPress={() => onGo('speed')}
-            accessibilityLabel={`Time spent downloading: ${cards.activeSecs > 0 ? fmtDuration(cards.activeSecs) : '0 min'}`}
+            accessibilityLabel={`下载耗时：${cards.activeSecs > 0 ? fmtDuration(cards.activeSecs) : '0 min'}`}
           />
           <StatCard
             title={C.tiles.topSource}
@@ -162,7 +162,7 @@ export function OverviewSection({ slice, cards, today, kind, range, live, off, o
             icon="download"
             iconColor={places ? ink.data : ink.lineStrong}
             onPress={() => onGo('cargo')}
-            accessibilityLabel={places ? `Top place: ${C.viaShort[places.via as keyof typeof C.viaShort]}, ${C.tiles.ofBytes(places.pct)}` : `Top place: ${C.tiles.notEnough}`}
+            accessibilityLabel={places ? `最主要来源：${C.viaShort[places.via as keyof typeof C.viaShort]}，${C.tiles.ofBytes(places.pct)}` : `最主要来源：${C.tiles.notEnough}`}
           />
           <StatCard
             title={C.tiles.blocked}

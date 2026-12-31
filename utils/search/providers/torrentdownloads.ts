@@ -30,7 +30,7 @@ const ICON: Record<string, Category> = { '1': 'anime', '2': 'books', '3': 'games
  * adds it. `infoHash` is a stand-in key (`torrentdownloads:<torrent id>`) until then.
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div|<table/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const at = body.lastIndexOf('class="inner_container"');
@@ -64,7 +64,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
   const m = /href="(magnet:\?[^"]+)"/i.exec(body);
   const magnet = m ? decodeEntities(m[1]) : '';
   const hash = infoHashFromMagnet(magnet);
-  if (!hash) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!hash) throw new ProviderError('parse', '页面上没有磁力链接');
   return { magnet, infoHash: hash };
 }
 
@@ -90,7 +90,7 @@ export const torrentdownloads: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     return parseMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
   },
 };

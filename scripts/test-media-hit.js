@@ -296,7 +296,7 @@ function heldPictures(M, S) {
   };
   const HOVER = { 'a shade': { 'background-color': 'rgba(0, 0, 0, 0.5)' }, 'a dark shade': { 'background-color': 'rgba(0, 0, 0, 0.8)' }, words: {} };
   for (const [what, css] of Object.entries(HOVER)) {
-    const over = (p, found) => (found.over = p.el('div', FULL, { z: 2, css: { ...css, opacity: '0' } }, ...(what === 'words' ? [p.text('View', [50, 140, 80, 20])] : [])));
+    const over = (p, found) => (found.over = p.el('div', FULL, { z: 2, css: { ...css, opacity: '0' } }, ...(what === 'words' ? [p.text('查看', [50, 140, 80, 20])] : [])));
     const show = (found) => { found.over._css = { ...css, opacity: '1' }; };
     rests('the picture, when ' + what + ' come over it in its link while the finger rests', PIN, (p, found) => [link(p, FULL, {}, pic(p), over(p, found))], show);
     rests('the picture, when ' + what + ' come over it from beside the link while the finger rests', PIN, (p, found) => [card(p), over(p, found)], show);
@@ -548,7 +548,7 @@ function heldPictures(M, S) {
   check('direct video titles', mp4.items.map((i) => i.title).join('|') === 'Download video|Open video in new tab|Copy video address');
 
   const hls = M.buildMediaMenu(M.parseMediaHit(payload({ kind: 'video', src: 'https://a.test/m.m3u8' })));
-  check('hls goes to the stream path', ids(hls)[0] === 'download-stream' && hls.items[0].title === 'Download video', ids(hls));
+  check('hls goes to the stream path', ids(hls)[0] === 'download-stream' && hls.items[0].title === '下载视频', ids(hls));
 
   const blob = M.buildMediaMenu(M.parseMediaHit(payload({ kind: 'video', src: 'blob:https://example.com/u', poster: '/p.jpg' })));
   check('blob video: offer Found without claiming a stream is unsavable', blob.note === null && ids(blob).includes('show-found') && !ids(blob).includes('download-video') && !ids(blob).includes('copy'), ids(blob));

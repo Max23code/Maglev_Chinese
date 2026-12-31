@@ -60,7 +60,7 @@ const PAGES = [
   { name: 'download/[id]', file: 'app/download/[id].tsx', from: TRANSFERS, params: { id: 'd1' }, redraw: 0.15 },
   { name: 'torrent/[id]', file: 'app/torrent/[id].tsx', from: TRANSFERS, params: { id: ID }, redraw: 0.05 },
 ];
-const PIECES = ['View', 'Text', 'Pressable', 'ScrollView', 'Svg'];
+const PIECES = ['查看', 'Text', 'Pressable', 'ScrollView', 'Svg'];
 
 (async () => {
   for (const { name, file, from, params, redraw } of PAGES) {

@@ -88,7 +88,7 @@ async function guarded<T>(p: SubtitleProvider, waitMs: number, cancel: AbortSign
   let gateListener: (() => void) | undefined;
   // Settles when the controller aborts, even if the provider ignores the signal.
   const gate = new Promise<never>((_, reject) => {
-    const fire = () => reject(timedOut ? new ProviderError('timeout', 'No answer in time') : new ProviderError('cancelled', 'Canceled'));
+    const fire = () => reject(timedOut ? new ProviderError('timeout', '未及时响应') : new ProviderError('cancelled', '已取消'));
     if (controller.signal.aborted) fire();
     else {
       gateListener = fire;
@@ -116,9 +116,9 @@ async function guarded<T>(p: SubtitleProvider, waitMs: number, cancel: AbortSign
   try {
     return { state: 'ok', value: await Promise.race([work, gate]) };
   } catch (e) {
-    if (e instanceof ProviderError && e.kind === 'cancelled') return { state: 'cancelled', message: 'Canceled' };
+    if (e instanceof ProviderError && e.kind === 'cancelled') return { state: 'cancelled', message: '已取消' };
     const code = failureCode(e);
-    const message = e instanceof Error ? e.message : 'Unexpected error';
+    const message = e instanceof Error ? e.message : '意外错误';
     if (code === 'timeout') return { state: 'timeout', message };
     if (code === 'limit') return { state: 'limit', message };
     if (code === 'challenge') return { state: 'challenge', message };

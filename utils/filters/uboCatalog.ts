@@ -344,7 +344,7 @@ export function limitedFeed(base: FeedFetch, timeoutMs: number = FEED_TIMEOUT_MS
     const timer = setTimeout(cancel, timeoutMs);
     init?.signal?.addEventListener('abort', cancel, { once: true });
     async function read() {
-      if (init?.allowed && !await init.allowed()) throw new Error('catalog unavailable');
+      if (init?.allowed && !await init.allowed()) throw new Error('目录不可用');
       if (ctl.signal.aborted || reading) throw new Error('aborted');
       reading = true;
       try {
@@ -352,14 +352,14 @@ export function limitedFeed(base: FeedFetch, timeoutMs: number = FEED_TIMEOUT_MS
           headers: { 'User-Agent': 'Maglev', ...init?.headers },
           signal: ctl.signal,
           beforeRequest: async hop => {
-            if (hop > 0 && init?.allowed && !await init.allowed()) throw new Error('catalog unavailable');
+            if (hop > 0 && init?.allowed && !await init.allowed()) throw new Error('目录不可用');
           },
         });
         if (ctl.signal.aborted) throw new Error('aborted');
         const stated = Number(res.headers?.get('content-length'));
-        if (Number.isFinite(stated) && stated > maxBytes) throw new Error('feed too large');
+        if (Number.isFinite(stated) && stated > maxBytes) throw new Error('订阅源过大');
         const text = await res.text();
-        if (text.length > maxBytes) throw new Error('feed too large');
+        if (text.length > maxBytes) throw new Error('订阅源过大');
         return { ok: res.ok, status: res.status, text: async () => text };
       } finally {
         reading = false;

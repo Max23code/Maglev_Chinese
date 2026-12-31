@@ -32,13 +32,13 @@ const CUSTOM_PREFIX = 'custom:';
 const SAMPLE_QUERY = 'test';
 
 export const engineErrors = {
-  nameEmpty: 'Give the search engine a name.',
-  nameLong: `Use ${MAX_ENGINE_NAME} letters or fewer.`,
-  addressEmpty: 'Enter the search address.',
+  nameEmpty: '请为搜索引擎命名。',
+  nameLong: `请使用 ${MAX_ENGINE_NAME} 个或更少的字符。`,
+  addressEmpty: '请输入搜索地址。',
   noPlaceholder: 'Add %s where the search words go, like https://example.com/search?q=%s',
   notHttps: 'The address must start with https://',
-  invalid: 'That is not a web address that works. Check it and try again.',
-  tooLong: 'That address is too long.',
+  invalid: '这不是可用的网址。请检查后重试。',
+  tooLong: '该地址太长了。',
 } as const;
 
 /**

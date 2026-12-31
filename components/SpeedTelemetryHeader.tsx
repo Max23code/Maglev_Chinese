@@ -29,9 +29,9 @@ export function SpeedTelemetryHeader({ downloadBytes, uploadBytes, canPause, can
         </Text>
       </View>
       {canPause ? (
-        <Button label="Pause all" variant="secondary" icon="pause" onPress={onPauseAll} />
+        <Button label="全部暂停" variant="secondary" icon="pause" onPress={onPauseAll} />
       ) : canResume ? (
-        <Button label="Resume all" variant="secondary" icon="play" onPress={onResumeAll} />
+        <Button label="全部继续" variant="secondary" icon="play" onPress={onResumeAll} />
       ) : null}
     </View>
   );

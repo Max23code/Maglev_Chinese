@@ -51,23 +51,23 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
   const canSave = !noInclude && !badInclude && !badExclude;
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={isNew ? 'New rule' : 'Edit rule'} scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={isNew ? '新规则' : '编辑规则'} scroll={false}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Name"
+            label="名称"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder="For example, My show in 1080p"
+            placeholder="例如：我的剧 1080p"
             size="lg"
-            accessibilityLabel="Rule name"
+            accessibilityLabel="规则名称"
           />
         </View>
 
-        <Text style={styles.label}>Feeds to watch</Text>
+        <Text style={styles.label}>要监视的订阅源</Text>
         <View style={styles.wrap}>
-          <Chip label="All feeds" selected={allFeeds} onPress={() => set({ feedIds: [] })} />
+          <Chip label="全部订阅源" selected={allFeeds} onPress={() => set({ feedIds: [] })} />
           {feeds.map((f) => (
             <Chip key={f.id} label={f.name} selected={draft.feedIds.includes(f.id)} onPress={() => toggleFeed(f.id)} />
           ))}
@@ -76,88 +76,88 @@ export function RuleEditorSheet({ visible, rule, isNew, feeds, itemsByFeed, onCl
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Title must include"
+            label="标题必须包含"
             value={draft.include}
             onChangeText={(include) => set({ include })}
-            placeholder="show name 1080p"
+            placeholder="剧名 1080p"
             mono
             size="lg"
-            help="Every word must appear. Advanced: use /pattern/ for a pattern."
-            error={badInclude ? 'That pattern is not valid, so it matches nothing.' : noInclude && draft.include !== '' ? 'Enter at least one word.' : undefined}
-            accessibilityLabel="Words the title must include"
+            help="每个词都必须出现。高级：用 /pattern/ 写正则模式。"
+            error={badInclude ? '该模式无效，因此不会匹配任何内容。' : noInclude && draft.include !== '' ? '请输入至少一个词。' : undefined}
+            accessibilityLabel="标题必须包含的词"
           />
         </View>
 
         <View style={styles.field}>
           <TextField
             onSurface
-            label="Skip titles with"
+            label="跳过包含以下词的标题"
             value={draft.exclude}
             onChangeText={(exclude) => set({ exclude })}
             placeholder="cam hdts"
             mono
             size="lg"
-            help="Any one word is enough to skip."
-            error={badExclude ? 'That pattern is not valid, so it skips nothing.' : undefined}
-            accessibilityLabel="Words that skip a title"
+            help="只要出现任意一个词就跳过。"
+            error={badExclude ? '该模式无效，因此不会跳过任何内容。' : undefined}
+            accessibilityLabel="会跳过标题的词"
           />
         </View>
 
         <View style={styles.toggles}>
           <ListRow
-            title="Skip episodes I already have"
-            subtitle="Get each episode once, even when other qualities appear."
+            title="跳过已有的剧集"
+            subtitle="每集只获取一次，即使出现其他画质。"
             accessory={
               <Toggle
                 value={draft.episodes === 'new_only'}
                 onValueChange={(on) => set({ episodes: on ? 'new_only' : 'all' })}
-                accessibilityLabel="Skip episodes I already have"
+                accessibilityLabel="跳过已有的剧集"
               />
             }
           />
           <ListRow
-            title="Start paused"
-            subtitle="Added torrents wait until you resume them."
-            accessory={<Toggle value={draft.startPaused} onValueChange={(startPaused) => set({ startPaused })} accessibilityLabel="Start paused" />}
+            title="添加后暂停"
+            subtitle="添加的种子会等到你继续后才开始。"
+            accessory={<Toggle value={draft.startPaused} onValueChange={(startPaused) => set({ startPaused })} accessibilityLabel="添加后暂停" />}
           />
           <ListRow
-            title="Rule is on"
-            accessory={<Toggle value={draft.enabled} onValueChange={(enabled) => set({ enabled })} accessibilityLabel="Rule is on" />}
+            title="规则已启用"
+            accessory={<Toggle value={draft.enabled} onValueChange={(enabled) => set({ enabled })} accessibilityLabel="规则已启用" />}
           />
         </View>
 
-        <Text style={styles.label}>Preview</Text>
+        <Text style={styles.label}>预览</Text>
         {watched.length === 0 ? (
-          <Text style={styles.hint}>Add a feed in the Feeds tab to see what this rule would catch.</Text>
+          <Text style={styles.hint}>在订阅源标签页添加订阅源，即可查看此规则会抓到什么。</Text>
         ) : !loaded ? (
-          <Text style={styles.hint}>Loading feeds</Text>
+          <Text style={styles.hint}>正在加载订阅源</Text>
         ) : noInclude ? (
-          <Text style={styles.hint}>Add at least one word to see matches.</Text>
+          <Text style={styles.hint}>请添加至少一个词以查看匹配结果。</Text>
         ) : matches.length === 0 ? (
-          <Text style={styles.hint}>Nothing in your feeds right now matches.</Text>
+          <Text style={styles.hint}>你的订阅源中目前没有匹配项。</Text>
         ) : (
           <View style={styles.preview} accessibilityLiveRegion="polite">
-            <Text style={styles.previewCount}>{`${matches.length} ${matches.length === 1 ? 'item matches' : 'items match'} right now`}</Text>
+            <Text style={styles.previewCount}>{`当前匹配 ${matches.length} ${matches.length === 1 ? 'item matches' : 'items match'}`}</Text>
             {matches.slice(0, PREVIEW_MAX).map((m) => (
               <Text key={`${m.feedId}:${m.id}`} style={styles.previewItem} numberOfLines={2}>
                 {m.title}
               </Text>
             ))}
-            {matches.length > PREVIEW_MAX ? <Text style={styles.hint}>{`and ${matches.length - PREVIEW_MAX} more`}</Text> : null}
+            {matches.length > PREVIEW_MAX ? <Text style={styles.hint}>{`以及另外 ${matches.length - PREVIEW_MAX} 项`}</Text> : null}
           </View>
         )}
-        <Text style={styles.hint}>New items are added when feeds are checked. Items already in the feed now are not downloaded.</Text>
+        <Text style={styles.hint}>检查订阅源时才会添加新项目。当前订阅源中已有的项目不会被下载。</Text>
 
         <View style={styles.actions}>
-          {onDelete && !isNew ? <Button label="Delete rule" variant="danger" fullWidth onPress={onDelete} /> : null}
+          {onDelete && !isNew ? <Button label="删除规则" variant="danger" fullWidth onPress={onDelete} /> : null}
           <ButtonPair>
             <Button
-              label="Save"
+              label="保存"
               fullWidth
               disabled={!canSave}
               onPress={() => onSave({ ...draft, name: draft.name.trim() || draft.include.trim().slice(0, 40) })}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+            <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
           </ButtonPair>
         </View>
       </ScrollView>

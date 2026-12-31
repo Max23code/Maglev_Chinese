@@ -117,7 +117,7 @@ impl Downloads {
         self.waits_for_sign_in(id)?;
         let client = self.sign_in_client(id).await?;
         let sign_in = SignIn::new(&client, at, username, password)
-            .ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "A saved password needs an https address"))?;
+            .ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "已保存的密码需要 https 地址"))?;
         self.sign_in_with(id, &client, Arc::new(sign_in)).await
     }
 

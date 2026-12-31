@@ -383,7 +383,7 @@ fn remove_keeps_or_deletes_the_files() {
 
 #[test]
 fn error_copy_is_plain_english() {
-    assert_eq!(error_message(DlError::NotAFile, None), "This link opens a web page, not a file.");
+    assert_eq!(error_message(DlError::NotAFile, None), "该链接打开的是网页，不是文件。");
     assert_eq!(error_message(DlError::FileChanged, None), "That link points to a different file");
     assert_eq!(error_message(DlError::HttpStatus, Some(404)), "The file isn't there anymore (404).");
     assert_eq!(error_message(DlError::HttpStatus, Some(500)), "The server returned an error (500).");

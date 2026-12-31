@@ -74,7 +74,7 @@ pub struct Snapshot {
     pub move_progress: Option<f64>,
     /// Health tag, or null.
     pub health: Option<String>,
-    /// The folder a "Pick a folder" answer left the old files in, while it still exists; otherwise null.
+    /// The folder a "选择文件夹" answer left the old files in, while it still exists; otherwise null.
     pub old_folder: Option<String>,
     /// Why a `files_foreign` hold waits: `longer` when a file of the same name in its folder is bigger than the
     /// torrent's file. Null for an earlier install's files, and whenever the torrent isn't held.

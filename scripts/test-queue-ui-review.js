@@ -33,9 +33,9 @@ async function checkQueueUi() {
       ...P, queueAllAdded: (item) => !!item.allAdded, queuePaused: () => false,
       queueLive: (item) => item.state === 'running' || item.state === 'waitingNetwork', batchCanUndo: () => false,
       listStoppedLine: () => null,
-      C: { title: 'Videos', summary: { done: () => 'Done', full: () => 'Full', stopped: () => 'Stopped' }, tryAgain: 'Try again', tryAgainFailed: (n) => `Retry ${n}`, showDetails: 'Details', cleanupFailed: 'Could not finish stopping' },
+      C: { title: '视频', summary: { done: () => '完成', full: () => 'Full', stopped: () => 'Stopped' }, tryAgain: '重试', tryAgainFailed: (n) => `Retry ${n}`, showDetails: '详情', cleanupFailed: 'Could not finish stopping' },
       signInCopy: { queueNeedAccount: () => 'Needs account', queueTryWithAccount: 'Use account' },
-      workRowCopy: { remove: 'Remove', resume: 'Resume' }, BC: {},
+      workRowCopy: { remove: 'Remove', resume: '继续' }, BC: {},
     });
     const work = { queues: [], jobs: [], busy: {}, retryRefused: {}, tryWithAccount() {}, retryFailed() {}, dismiss() {} };
     for (const state of ['done', 'full', 'stopped', 'running']) {
@@ -47,14 +47,14 @@ async function checkQueueUi() {
     }
     const mixed = makeRows({ ...work, queues: [{ ...q, id: 'q', total: 2, entries: [account, ordinary] }] });
     assert(!mixed[0].buttons.some((b) => b.label.startsWith('Retry ')), 'Transfers does not overcount mixed failures');
-    assert(mixed[0].buttons.some((b) => b.label === 'Try again'), 'Transfers offers an unnumbered retry for the ordinary failure');
+    assert(mixed[0].buttons.some((b) => b.label === '重试'), 'Transfers offers an unnumbered retry for the ordinary failure');
     const clear = makeRows({ ...work, queues: [{ ...q, id: 'q', total: 1, entries: [ordinary] }] });
     assert(clear[0].buttons.some((b) => b.label === 'Retry 1'), 'Transfers keeps known ordinary bulk retry');
     const finished = { ...q, id: 'q', total: 1, allAdded: true, entries: [{ ...ordinary, result: 'added' }] };
     assert.equal(makeRows({ ...work, queues: [finished] }).length, 0, 'ordinary completed queue remains hidden');
     const cleanup = makeRows({ ...work, queues: [{ ...finished, cleanupPending: true }] });
     assert.equal(cleanup.length, 1, 'completed queue remains visible while cleanup needs attention');
-    assert(cleanup[0].buttons.some((b) => b.label === 'Details'), 'cleanup has an explicit recovery route');
+    assert(cleanup[0].buttons.some((b) => b.label === '详情'), 'cleanup has an explicit recovery route');
     assert(!cleanup[0].buttons.some((b) => b.label === 'Remove'), 'cleanup is not dismissible early');
     for (const batch of [true, false]) {
       for (const cleanupPending of [true, false]) {
@@ -64,16 +64,16 @@ async function checkQueueUi() {
           const [row] = makeRows({ ...work, queues: [item], undo: (...args) => calls.push(args) });
           const labels = row.buttons.map((button) => button.label);
           assert.equal(labels.includes('Remove'), !cleanupPending && !undoRetryable);
-          assert.equal(labels.includes('Try again'), undoRetryable);
-          if (cleanupPending) assert(labels.includes('Details'), 'cleanup stays accessible beside removal retry');
-          row.buttons.find((button) => button.label === 'Try again')?.onPress();
+          assert.equal(labels.includes('重试'), undoRetryable);
+          if (cleanupPending) assert(labels.includes('详情'), 'cleanup stays accessible beside removal retry');
+          row.buttons.find((button) => button.label === '重试')?.onPress();
           assert.deepEqual(calls, undoRetryable ? [['receipt', true]] : []);
         }
       }
     }
     const waiting = { ...q, id: 'q', total: 4, stoppedWhy: 'other', listStoppedBy: 'SITE_RATE_LIMITED', entries: [account,
       { ...ordinary, code: 'SITE_RATE_LIMITED' }, { id: 'c', result: 'listStopped' }, { id: 'd', result: 'listStopped' }] };
-    assert(makeRows({ ...work, queues: [waiting] })[0].buttons.some((b) => b.label === 'Resume'), 'waiting entries retain Resume when bulk count is uncertain');
+    assert(makeRows({ ...work, queues: [waiting] })[0].buttons.some((b) => b.label === '继续'), 'waiting entries retain Resume when bulk count is uncertain');
   }
   const unreadable = signInBlock({ code: 'SITE_MAY_NEED_LOGIN', details: { site: 'example.invalid' }, status: {
     known: false, browser: { available: false }, file: { covers: true, unreadable: true },

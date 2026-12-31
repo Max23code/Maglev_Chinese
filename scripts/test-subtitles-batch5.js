@@ -93,7 +93,7 @@ async function main() {
     check('an empty body is refused', (await throws(() => common.toPayload(new Uint8Array(0))))?.kind === 'parse');
     const ass = common.toPayload(new TextEncoder().encode('[Script Info]\nTitle: x\n[V4+ Styles]\n[Events]\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,Hi\n'));
     check('ASS is recognised', ass.kind === 'text' && ass.format === 'ass');
-    globalThis.fetch = fakeFetch({ 'https://a.test/limit': { status: 429, body: 'slow down' }, 'https://a.test/bot': { status: 403, body: '<html>Just a moment... cloudflare</html>' }, 'https://a.test/down': { status: 503, body: 'x', type: 'text/plain' } });
+    globalThis.fetch = fakeFetch({ 'https://a.test/limit': { status: 429, body: '减速' }, 'https://a.test/bot': { status: 403, body: '<html>Just a moment... cloudflare</html>' }, 'https://a.test/down': { status: 503, body: 'x', type: 'text/plain' } });
     const lim = await throws(() => common.httpBytes('https://a.test/limit', { signal: new AbortController().signal }));
     check('HTTP 429 is a limit (kind http, status 429)', lim?.kind === 'http' && lim.status === 429);
     const bot = await throws(() => common.httpBytes('https://a.test/bot', { signal: new AbortController().signal }));
@@ -241,7 +241,7 @@ async function main() {
     const ec = st.candidatesFor(sd, { season: 1, episode: 7, episodeConfidence: 'sure' });
     check('episode 1x07: that episode and the season pack only', ec.length === 2 && ec.some((c) => /S01E07/.test(c.releaseName)) && ec.some((c) => /All-S01$/.test(c.releaseName)), ec.map((c) => c.releaseName).join(','));
     check('a movie query ignores season zips', st.candidatesFor(sd, { episodeConfidence: 'none' }).length === 0);
-    check('queries: title and year first', JSON.stringify(st.queriesFor({ title: 'Inception', year: 2010, episodeConfidence: 'none' })) === '["Inception 2010","Inception"]' && JSON.stringify(st.queriesFor({ title: 'Show', season: 1, episode: 2, episodeConfidence: 'sure' })) === '["Show"]');
+    check('queries: title and year first', JSON.stringify(st.queriesFor({ title: 'Inception', year: 2010, episodeConfidence: 'none' })) === '["Inception 2010","Inception"]' && JSON.stringify(st.queriesFor({ title: '显示', season: 1, episode: 2, episodeConfidence: 'sure' })) === '["显示"]');
 
     globalThis.fetch = fakeFetch({
       [`${base}/?s=Inception%202010&post_type=post`]: fx('subtitlestar/search_inception.html'),

@@ -34,9 +34,9 @@ export interface AssistantChatViewProps {
 }
 
 const GATE_LINE: Record<Exclude<ChatGate, 'ready'>, string> = {
-  noKey: 'Add an API key in Settings → Assistant.',
-  disabled: 'The Assistant is turned off. Turn it on in Settings → Assistant.',
-  notAccepted: 'Read and accept the Assistant notice in Settings → Assistant to start.',
+  noKey: '请在设置 → 助手中添加 API 密钥。',
+  disabled: '助手已关闭。请在设置 → 助手中开启。',
+  notAccepted: '请先在设置 → 助手中阅读并接受助手须知，然后开始。',
 };
 
 /** The chat screen. Renders an AssistantChat and calls its methods; never talks to the model, the engine or search. */
@@ -141,7 +141,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
         feedback="sink"
         style={styles.iconBtn}
         accessibilityRole="button"
-        accessibilityLabel="What the Assistant can do"
+        accessibilityLabel="助手能做什么"
       >
         <PixelIcon name="about" size={20} color={colors.textMuted} />
       </PressableScale>
@@ -153,7 +153,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
           }}
           style={styles.clear}
           accessibilityRole="button"
-          accessibilityLabel="Clear chat"
+          accessibilityLabel="清空对话"
         >
           <Text style={styles.clearText}>Clear</Text>
         </PressableScale>
@@ -171,17 +171,17 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
       <EmptyBlock
         icon="assistant"
         title={gateLine}
-        primary={{ label: 'Open settings', onPress: onOpenSettings }}
+        primary={{ label: '打开设置', onPress: onOpenSettings }}
       />
     );
   } else if (items.length === 0) {
     body = (
       <ScrollView contentContainerStyle={styles.empty} keyboardShouldPersistTaps="handled">
         <Suggestions onPick={send} />
-        <Text style={styles.privacy}>Your messages and the names of your downloads go to {chat.providerName}.</Text>
-        <Text style={styles.privacy}>This chat is saved on your phone until you tap Clear.</Text>
+        <Text style={styles.privacy}>你的消息和下载名称会发送至{chat.providerName}.</Text>
+        <Text style={styles.privacy}>在点击「清空」之前，此对话保存在你的手机上。</Text>
         <View style={styles.link}>
-          <Button label="What can it do?" variant="ghost" onPress={() => setCapsOpen(true)} />
+          <Button label="它能做什么？" variant="ghost" onPress={() => setCapsOpen(true)} />
         </View>
       </ScrollView>
     );
@@ -219,11 +219,11 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
         ) : items.length > 0 ? (
           <View style={styles.gate}>
             <Text style={styles.gateText}>{gateLine}</Text>
-            <Button label="Open settings" variant="secondary" onPress={onOpenSettings} />
+            <Button label="打开设置" variant="secondary" onPress={onOpenSettings} />
           </View>
         ) : null}
       </View>
-      <Sheet visible={confirmClear} onClose={() => setConfirmClear(false)} title="Clear this chat?" subtitle="Messages and cards go. Downloads stay.">
+      <Sheet visible={confirmClear} onClose={() => setConfirmClear(false)} title="清空此对话？" subtitle="消息和卡片会被清除，下载内容保留。">
         <View style={styles.sheetActions}>
           <ButtonPair>
             <Button
@@ -235,7 +235,7 @@ export function AssistantChatView({ chat, onOpenSettings, onChooseFiles, onOpenT
                 chat.clear();
               }}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setConfirmClear(false)} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => setConfirmClear(false)} />
           </ButtonPair>
         </View>
       </Sheet>

@@ -57,34 +57,34 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
   const noDays = draft.days.length === 0;
   const noLimit = draft.action === 'limit' && !draft.downBps && !draft.upBps;
   const note = isAllDay(draft)
-    ? 'Start and end are the same, so this runs all day.'
+    ? '开始和结束时间相同，因此全天生效。'
     : isOvernight(draft)
-      ? `Runs overnight, from ${draft.start} until ${draft.end} the next morning. Days mean the day it starts.`
+      ? `跨夜运行，从 ${draft.start} 到次日 ${draft.end}。星期指开始的那一天。`
       : null;
 
   return (
-    <Sheet visible={visible} onClose={onClose} title={isNew ? 'New rule' : 'Edit rule'} scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={isNew ? '新规则' : '编辑规则'} scroll={false}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Days</Text>
+        <Text style={styles.label}>星期</Text>
         <View style={styles.wrap}>
           {DAY_LABELS.map((label, d) => (
             <Chip key={label} label={label} selected={draft.days.includes(d)} onPress={() => toggleDay(d)} />
           ))}
         </View>
 
-        <Text style={styles.label}>Time</Text>
+        <Text style={styles.label}>时间</Text>
         <View style={styles.timeRow}>
-          <TimeButton label="From" value={draft.start} onPress={() => setPicking('start')} />
-          <TimeButton label="Until" value={draft.end} onPress={() => setPicking('end')} />
+          <TimeButton label="开始" value={draft.start} onPress={() => setPicking('start')} />
+          <TimeButton label="结束" value={draft.end} onPress={() => setPicking('end')} />
         </View>
         {note ? <Text style={styles.note}>{note}</Text> : null}
 
-        <Text style={styles.label}>What happens</Text>
+        <Text style={styles.label}>执行内容</Text>
         <SegmentedControl
-          accessibilityLabel="Rule action"
+          accessibilityLabel="规则动作"
           options={[
-            { value: 'pause', label: 'Pause' },
-            { value: 'limit', label: 'Limit speed' },
+            { value: 'pause', label: '暂停' },
+            { value: 'limit', label: '限制速度' },
           ]}
           value={draft.action}
           onChange={setAction}
@@ -92,34 +92,34 @@ export function RuleSheet({ visible, rule, isNew, onClose, onSave, onDelete }: R
 
         {draft.action === 'limit' ? (
           <>
-            <Text style={styles.label}>Download limit</Text>
-            <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel="Download limit">
+            <Text style={styles.label}>下载限制</Text>
+            <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel="下载限制">
               {LIMIT_PRESETS.map((p) => (
                 <Chip key={p.bps} label={p.label} role="radio" selected={(draft.downBps ?? 0) === p.bps} onPress={() => setDraft((r) => ({ ...r, downBps: p.bps }))} />
               ))}
             </View>
-            <Text style={styles.label}>Upload limit</Text>
-            <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel="Upload limit">
+            <Text style={styles.label}>上传限制</Text>
+            <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel="上传限制">
               {LIMIT_PRESETS.map((p) => (
                 <Chip key={p.bps} label={p.label} role="radio" selected={(draft.upBps ?? 0) === p.bps} onPress={() => setDraft((r) => ({ ...r, upBps: p.bps }))} />
               ))}
             </View>
-            {noLimit ? <Text style={styles.error}>Pick a download or upload limit.</Text> : null}
+            {noLimit ? <Text style={styles.error}>请选择下载或上传速度限制。</Text> : null}
           </>
         ) : null}
-        {noDays ? <Text style={styles.error}>Pick at least one day.</Text> : null}
+        {noDays ? <Text style={styles.error}>请至少选择一天。</Text> : null}
 
         <View style={styles.actions}>
-          {onDelete && !isNew ? <Button label="Delete rule" variant="danger" fullWidth onPress={onDelete} /> : null}
+          {onDelete && !isNew ? <Button label="删除规则" variant="danger" fullWidth onPress={onDelete} /> : null}
           <ButtonPair>
-            <Button label="Save" fullWidth onPress={() => onSave(draft)} disabled={noDays || noLimit} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+            <Button label="保存" fullWidth onPress={() => onSave(draft)} disabled={noDays || noLimit} />
+            <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
           </ButtonPair>
         </View>
       </ScrollView>
       <TimePickerSheet
         visible={picking !== null}
-        title={picking === 'start' ? 'Start time' : 'End time'}
+        title={picking === 'start' ? '开始时间' : '结束时间'}
         value={picking === 'end' ? draft.end : draft.start}
         onClose={() => setPicking(null)}
         onSubmit={(v) => {

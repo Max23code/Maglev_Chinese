@@ -248,7 +248,7 @@ check('request interception fails blocked loads as a network error and counts pe
   assert(/first == "text\/html" -> return if \(isFrame\(headers\)\) listOf\("subdocument"\) else listOf\("other", "xmlhttprequest"\)/.test(rtype), 'an HTML request is a frame only when isFrame says so');
   // A player's playlist, segments and byte-range reads are tried as media and XHR, and blocked when one blocks and none has an
   // exception over it, so a list's typed player exception wins over an untyped domain rule while a typed block still holds.
-  assert(/in media, in streams -> return PLAYER/.test(rtype) && /header\(headers, "Range"\) != null\) return PLAYER/.test(rtype), 'player requests are media or XHR');
+  assert(/in media, in streams -> return PLAYER/.test(rtype) && /header\(headers, "范围"\) != null\) return PLAYER/.test(rtype), 'player requests are media or XHR');
   assert(/val types = RequestType\.candidates\(false, headers, url\)/.test(view) && /FilterVerdict\.candidates\(types\) \{ FilterStore\.verdict\(url, from, it, method\) \}/.test(view) && /if \(!verdict\.blocked\)/.test(view), 'blocked when a candidate blocks and none is excepted');
   assert(/val frame = frameSource\(request\.requestHeaders, page\)/.test(view) && /val from = if \(frame != null && type !in LOADED_BY_STYLESHEETS\) frame else source/.test(view), 'a cross-site frame\'s requests are judged against that frame');
   assert(/"media" !in types && CnameUncloak\.eligible\(host, page\)/.test(view), 'a first-party video is not uncloaked into a third party');
@@ -454,7 +454,7 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   assert(/FilterStore\.pageFinished\(adBlock\)/.test(view) && /firstPage\.countDown\(\)\s+if \(blocking\) quickFixesSoon\(\)/.test(fn('pageFinished')) && /checkQuickFixes\(c\)/.test(fn('quickFixesSoon')), 'a finished page starts the check, when Block ads is on');
   const quick = fn('checkQuickFixes');
   for (const [gate, why] of [
-    [/lowMemory\(c\) \|\| !ListsUpdater\.autoOn\(c\)\) return/, 'not on a 2 GB phone, nor with "Update lists automatically" off'],
+    [/lowMemory\(c\) \|\| !ListsUpdater\.autoOn\(c\)\) return/, 'not on a 2 GB phone, nor with "自动更新列表" off'],
     [/batteryLow\(c\) ->/, 'not on a low battery'],
     [/isActiveNetworkMetered ->/, 'not on a metered link'],
     [/BrowserGovernance\.blockedReason\(c\) \?: ListsUpdater\.quickFixHoldReason\(c\)/, 'not against Wi-Fi only or VPN only, nor after two compiles that never finished'],
@@ -476,9 +476,9 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   assert(late && after.startsWith(`\n            ${ends}\n`) && after.split(ends).length === 3 && after.lastIndexOf(ends) < after.indexOf('JSONObject(answer)'), 'an answer in time clears the count, whatever it says');
   assert(!/markRun\(/.test(fetched + quick + round), 'and none of it counts against the daily job');
   assert(/if \(background != true\) ListsUpdater\.clearKilled\(c\)/.test(read(`${ENGINE}/android/src/main/java/com/maglev/engine/FilterModulePart.kt`)), 'only a tap on Update now begins the counts anew, not the daily update Maglev makes by itself');
-  // A daily run that failed leaves "Couldn't update" on the row. It goes once the host has answered the 8-hour check, and
+  // A daily run that failed leaves "无法更新" on the row. It goes once the host has answered the 8-hour check, and
   // that check, which says nothing in Settings, never puts it there.
-  assert(/if \(!fallback\) \{\s+noteAnswered\(c, list\)\s+o\.answered\.add\(id\)/.test(fetched) && /if \(kind == "quickFix"\) failedUpdate = failedUpdate - \(o\.answered - o\.refused - staged\.keys\)/.test(fetched), 'an answered check of the quick fixes ends "Couldn\'t update"');
+  assert(/if \(!fallback\) \{\s+noteAnswered\(c, list\)\s+o\.answered\.add\(id\)/.test(fetched) && /if \(kind == "quickFix"\) failedUpdate = failedUpdate - \(o\.answered - o\.refused - staged\.keys\)/.test(fetched), 'an answered check of the quick fixes ends "无法更新"');
   assert(/if \(jobKind != "quickFix"\) failedUpdate = failedUpdate \+ \(jobStagedIds/.test(fn('compileFailed')), 'a quick fix that fails a canary marks no row');
   // The fallback's copy is one to two days old, so it must not put back a list that went live since, nor look new.
   assert(/fallback = kind != "quickFix"/.test(fetched) && /if \(list\.pinnedFirst \|\| !fallback\) throw e/.test(read(`${ENGINE}/android/src/main/java/com/maglev/engine/browser/filters/FilterFetch.kt`)), 'the 8-hour check never asks for the fallback copy');
@@ -534,7 +534,7 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   // same way, or a try that takes two minutes to fail would take its place at every start.
   const turn = fn('awaitTurnLocked');
   assert(/updatesWaiting\+\+/.test(turn) && /finally \{\s+updatesWaiting--/.test(turn) && /budget = 2 \* BACKGROUND_BUDGET_MS \+ 3 \* BUDGET_MS/.test(turn) && /if \(!awaitTurnLocked\(\)\)/.test(fn('update')) && /if \(!awaitTurnLocked\(\)\) return/.test(fn('deferredUpdate')) && /job != "idle" \|\| updatesWaiting > 0/.test(tryAside), 'a list set aside never takes the turn of an update');
-  // Update now can't say "Up to date" beside a list that is on and blocks nothing; and it tries those lists even when
+  // Update now can't say "已是最新" beside a list that is on and blocks nothing; and it tries those lists even when
   // Wi-Fi only or VPN only forbids the update, as a text on the phone needs no request.
   assert(/unused\.isNotEmpty\(\) -> mapOf\("kind" to "waiting", "lists" to unused\.toList\(\)/.test(fn('resultOf')) && fn('resultOf').indexOf('"waiting"') < fn('resultOf').indexOf('"upToDate"') && /resultOf\(outcome, enabled - \(active\?\.have \?: emptySet\(\)\)\)/.test(fn('update')), 'lists that are on and not in use are not up to date');
   assert(/if \(!background\) synchronized\(lock\) \{\s+retryAsideLocked\(byHand = true\)\s+startAsideLocked\(\)/.test(fn('update')), 'a blocked Update now still tries the texts on the phone');
@@ -1895,7 +1895,7 @@ check('a frame that has Maglev\'s scripts, or that the page may not read, is lef
   ], siteRules);
   assert.deepStrictEqual([p.styled(), p.asked.length], [[], 1], 'and nothing is asked for them');
   const off = pageWithFrames((q) => [q.frame({ doc: q.docOf('blank', 'about:blank') })], () => ({}));
-  assert.deepStrictEqual([off.styled(), off.observers.length], [[], 0], 'blocking off');
+  assert.deepStrictEqual([off.styled(), off.observers.length], [[], 0], '拦截已关闭');
 });
 
 check('a blank frame that comes later, or is written anew, gets its styles too', () => {

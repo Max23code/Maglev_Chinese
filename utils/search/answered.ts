@@ -35,8 +35,8 @@ export function tallySources(sources: SourceStatus[]): SourceTally {
 /** "1 needs a quick check", "2 need a quick check · 1 didn't respond", or "" when everything answered. */
 export function unansweredNote(t: SourceTally): string {
   const parts: string[] = [];
-  if (t.needsCheck > 0) parts.push(t.needsCheck === 1 ? '1 needs a quick check' : `${t.needsCheck} need a quick check`);
-  if (t.failed > 0) parts.push(t.failed === 1 ? "1 didn't respond" : `${t.failed} didn't respond`);
+  if (t.needsCheck > 0) parts.push(t.needsCheck === 1 ? '1 个需要快速检查' : `${t.needsCheck} 个需要快速检查`);
+  if (t.failed > 0) parts.push(t.failed === 1 ? "1 个未响应" : `${t.failed} 个未响应`);
   return parts.join(' · ');
 }
 
@@ -46,8 +46,8 @@ export function unansweredNote(t: SourceTally): string {
  */
 export function sourcesLine(t: SourceTally): { text: string; bad: boolean } | null {
   if (t.total === 0 || t.answered >= t.total) return null;
-  if (t.answered === 0) return { text: 'No source answered', bad: true };
-  return { text: `${t.answered} of ${t.total} sources`, bad: false };
+  if (t.answered === 0) return { text: '没有源响应', bad: true };
+  return { text: `${t.total} 个源中 ${t.answered} 个已响应`, bad: false };
 }
 
 /** True when no source answered at all (and there was at least one). */
@@ -64,17 +64,17 @@ export function resultsSummary(count: number, t: SourceTally, stopped: boolean):
 
 /** A plain reason a source did not answer. Built from the state and the message the search already keeps. */
 export function unansweredReason(s: SourceStatus): string {
-  if (s.state === 'timeout') return "Didn't answer in time";
+  if (s.state === 'timeout') return "未及时响应";
   if (s.state === 'blocked') {
     const known = [REFUSED_MESSAGE, API_KEY_REFUSED_MESSAGE, refusedSourceCopy.reason];
-    return s.message !== undefined && known.includes(s.message) ? s.message : 'Blocked by a bot check';
+    return s.message !== undefined && known.includes(s.message) ? s.message : '被机器人检测拦截';
   }
-  if (s.state === 'challenge') return 'Needs a quick check';
+  if (s.state === 'challenge') return '需要快速检查';
   const m = s.message ?? '';
   if (m === 'Down for maintenance' || m === 'Not answering right now') return m;
   if (/^HTTP 5\d\d$/.test(m)) return 'Not answering right now';
-  if (/network|failed to fetch|offline|connection|dns|resolve|timed? ?out/i.test(m)) return 'No connection';
-  return "Didn't respond";
+  if (/network|failed to fetch|offline|connection|dns|resolve|timed? ?out/i.test(m)) return '无连接';
+  return "无响应";
 }
 
 export interface UnansweredSource {

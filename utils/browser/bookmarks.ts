@@ -568,7 +568,7 @@ export function importFolders(incoming: unknown): void {
   if (incoming && typeof incoming === 'object' && !Array.isArray(incoming) &&
       (incoming as { kind?: unknown }).kind === 'maglev-bookmark-restore-v1') {
     const bundle = incoming as { bookmarks?: unknown; folders?: unknown };
-    if (!Array.isArray(bundle.bookmarks) || !Array.isArray(bundle.folders)) throw new Error('Unreadable bookmark backup');
+    if (!Array.isArray(bundle.bookmarks) || !Array.isArray(bundle.folders)) throw new Error('无法读取书签备份');
     importBookmarkCategory(bundle.bookmarks, bundle.folders);
     return;
   }
@@ -608,17 +608,17 @@ function commitRestoreLists(
   if (!changed || changed[2] === null) return;
   const [anchor, , anchorValue] = changed;
   const verify = ([key, , value]: typeof changed) => {
-    if (store.getItemSync(key) !== value) throw new Error('Bookmarks were not saved');
+    if (store.getItemSync(key) !== value) throw new Error('书签未保存');
   };
   if (!atomic) {
-    if (entries.length !== 1) throw new Error('Atomic bookmark storage unavailable');
+    if (entries.length !== 1) throw new Error('原子书签存储不可用');
     store.setItemSync(anchor, anchorValue);
     verify(changed);
     return;
   }
   store.setItemSync(anchor, () => {
     for (const [key, before, after] of entries) {
-      if (store.getItemSync(key) !== before) throw new Error('Bookmarks changed');
+      if (store.getItemSync(key) !== before) throw new Error('书签已更改');
       if (after !== null && after !== before) store.setItemSync(key, after);
     }
     entries.forEach(verify);
@@ -633,13 +633,13 @@ function readForRestore(): { store: { getItemSync(key: string): string | null; s
   try {
     const mod = require('expo-sqlite/kv-store');
     store = mod?.default ?? mod?.Storage ?? mod;
-    if (!store || typeof store.getItemSync !== 'function' || typeof store.setItemSync !== 'function') throw new Error('Storage unavailable');
+    if (!store || typeof store.getItemSync !== 'function' || typeof store.setItemSync !== 'function') throw new Error('存储不可用');
   } catch (error) {
     // The pure Node checks have no device database. Device and web restores must fail closed.
     if (typeof process === 'undefined' || process.release?.name !== 'node') throw error;
     atomic = false;
     store = { getItemSync: kvGet, setItemSync: (key, value) => {
-      if (typeof value !== 'string') throw new Error('Atomic bookmark storage unavailable');
+      if (typeof value !== 'string') throw new Error('原子书签存储不可用');
       kvSet(key, value);
     } };
   }
@@ -648,16 +648,16 @@ function readForRestore(): { store: { getItemSync(key: string): string | null; s
   const readArray = (raw: string | null): unknown[] => {
     if (raw === null) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error('Unreadable bookmarks');
+    if (!Array.isArray(parsed)) throw new Error('无法读取书签');
     return parsed;
   };
   const savedBookmarks = readArray(rawBookmarks);
   const savedFolders = readArray(rawFolders);
   const bookmarks = parseBookmarks(JSON.stringify(savedBookmarks), true);
   const folders = mergeFolders([], savedFolders);
-  if (bookmarks.length !== savedBookmarks.length || folders.length !== savedFolders.length) throw new Error('Unreadable bookmarks');
+  if (bookmarks.length !== savedBookmarks.length || folders.length !== savedFolders.length) throw new Error('无法读取书签');
   if ((cache && JSON.stringify(cache) !== JSON.stringify(bookmarks)) ||
-      (folderCache && JSON.stringify(folderCache) !== JSON.stringify(folders))) throw new Error('Bookmarks changed');
+      (folderCache && JSON.stringify(folderCache) !== JSON.stringify(folders))) throw new Error('书签已更改');
   return { store, bookmarks, folders, rawBookmarks, rawFolders, rawBookmarkRows: savedBookmarks, rawFolderRows: savedFolders, atomic };
 }
 

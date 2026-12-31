@@ -44,7 +44,7 @@ export function lowSpaceWarning(
   if (freeBytes - pendingNeed >= reserve) return null;
   const body =
     pendingNeed > freeBytes
-      ? `Unfinished downloads need ${formatBytes(pendingNeed - freeBytes)} more than the ${formatBytes(freeBytes)} free.`
-      : `Unfinished downloads need ${formatBytes(pendingNeed)} of the ${formatBytes(freeBytes)} free. That leaves less than the ${formatBytes(reserve)} kept free for your phone.`;
-  return { title: 'Not enough space for your downloads', body, freeBytes, pendingNeed };
+      ? `未完成的下载还需要 ${formatBytes(pendingNeed - freeBytes)}，超出可用的 ${formatBytes(freeBytes)}。`
+      : `未完成的下载需要 ${formatBytes(pendingNeed)}，而可用空间为 ${formatBytes(freeBytes)}。这样为手机保留的 ${formatBytes(reserve)} 就不够了。`;
+  return { title: '下载空间不足', body, freeBytes, pendingNeed };
 }

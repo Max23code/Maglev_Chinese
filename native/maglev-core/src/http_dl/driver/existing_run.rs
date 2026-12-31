@@ -242,10 +242,10 @@ impl Downloads {
             return Err(EngineError::not_found());
         };
         let Some(ex) = existing else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该下载没有在等待文件"));
         };
         self.started_by_hand(id);
-        let bad = || Err(EngineError::new(ErrorCode::InvalidArgument, "That answer doesn't fit this file"));
+        let bad = || Err(EngineError::new(ErrorCode::InvalidArgument, "该响应与此文件不匹配"));
         match (ex.kind, action) {
             (Kind::Finished, "keep") => {
                 if ex.own {
@@ -267,7 +267,7 @@ impl Downloads {
             }
             // Another app's part: Continue goes through `take_over_part`, which needs the folder grant.
             (Kind::Part, "continue") if !ex.own => {
-                Err(EngineError::new(ErrorCode::Permission, "Allow this folder for Maglev first."))
+                Err(EngineError::new(ErrorCode::Permission, "请先允许 Maglev 访问该文件夹。"))
             }
             (Kind::Part, "continue") => {
                 self.update(id, |r, _| {
@@ -359,10 +359,10 @@ impl Downloads {
             return Err(EngineError::not_found());
         };
         if !existing.as_ref().is_some_and(|e| e.kind == Kind::Part && !e.own) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该下载没有在等待文件"));
         }
-        let total = total.ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "This download isn't waiting on a file"))?;
-        let no_access = || EngineError::new(ErrorCode::Permission, "No access to this folder");
+        let total = total.ok_or_else(|| EngineError::new(ErrorCode::InvalidState, "该下载没有在等待文件"))?;
+        let no_access = || EngineError::new(ErrorCode::Permission, "无权访问该文件夹");
         let fin = final_path(&folder, &name);
         let part = part_path(&folder, &name);
         let side = sidecar_path(&folder, &name);
@@ -370,11 +370,11 @@ impl Downloads {
         // One Continue at a time for this download and for this file: a second one would delete the copy the first
         // just made, and the first would then delete the original.
         let Some(_claim) = claim(vec![format!("download:{id}"), crate::takeover::claim_key(&fin)]) else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file is already being continued."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该文件已在继续中。"));
         };
         // Nothing is cleaned up unless the original is there: every file below is then only a copy of it.
         if fin.symlink_metadata().is_err() {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file isn't here any more."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该文件已不在这里。"));
         }
         // This download's own temporary name: a copy an earlier Continue left when Android closed Maglev.
         let temp = temp_path(&part, &run_tag(id));
@@ -382,10 +382,10 @@ impl Downloads {
         let src = io.open(&fin_s).ok_or_else(no_access)?;
         let stamp = Stamp::of(&src).map_err(|_| no_access())?;
         if stamp.size == 0 || stamp.size >= total {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This file isn't part of the link any more."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该文件已不属于该链接。"));
         }
         if free_space(&folder).is_some_and(|f| f < stamp.size.saturating_add(crate::takeover::SPACE_MARGIN)) {
-            return Err(EngineError::new(ErrorCode::DiskFull, "Not enough space to continue this file."));
+            return Err(EngineError::new(ErrorCode::DiskFull, "空间不足，无法继续该文件。"));
         }
         let copy = (|| -> io::Result<()> {
             let out = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
@@ -429,7 +429,7 @@ impl Downloads {
             };
             if !gone {
                 let _ = std::fs::remove_file(&temp);
-                return Err(EngineError::new(ErrorCode::InvalidState, "Another part of this file is already here."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "该文件的另一部分已存在。"));
             }
             let _ = std::fs::remove_file(&side);
         }
@@ -442,14 +442,14 @@ impl Downloads {
         if record.save(&side).is_err() {
             let _ = std::fs::remove_file(&temp);
             let _ = std::fs::remove_file(&side);
-            return Err(EngineError::internal("Couldn't continue this file. Try again."));
+            return Err(EngineError::internal("无法继续该文件。请重试。"));
         }
         let part_identity = std::fs::File::open(&temp).and_then(|f| super::publication::identity(&f))
             .map_err(|_| no_access())?;
         if rename_no_replace(&temp, &part).is_err() {
             let _ = std::fs::remove_file(&temp);
             let _ = std::fs::remove_file(&side);
-            return Err(EngineError::internal("Couldn't continue this file. Try again."));
+            return Err(EngineError::internal("无法继续该文件。请重试。"));
         }
         // The copy is dropped only while the original still holds its bytes.
         let drop_copy = || {
@@ -466,7 +466,7 @@ impl Downloads {
         let original_left = fin.symlink_metadata().is_ok() && io.open(&fin_s).is_some_and(|f| unchanged(&stamp, &f, &part));
         if original_left || (!fresh_ok && fin.symlink_metadata().is_ok()) {
             drop_copy();
-            return Err(if fresh_ok { no_access() } else { EngineError::new(ErrorCode::InvalidState, "The file changed. Try again.") });
+            return Err(if fresh_ok { no_access() } else { EngineError::new(ErrorCode::InvalidState, "文件已变化。请重试。") });
         }
         self.update(id, |r, _| {
             r.existing = None;

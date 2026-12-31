@@ -62,7 +62,7 @@ export default function SubtitleLanguagesSettings() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="清除搜索"
           size="lg"
           value={query}
           onChangeText={setQuery}

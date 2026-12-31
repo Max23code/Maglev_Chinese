@@ -46,7 +46,7 @@ const check = (name, ok) => {
   check('report has app, Android, device', /App version: 0\.18/.test(report) && /Android: android 35/.test(report) && /Device: Pixel 9/.test(report));
   check('report lists the entries', /#1 /.test(report) && /Error: failed <link>/.test(report));
   check('report has no raw paths or links', !/\/storage|https?:\/\//.test(report));
-  const slowEntry = { time: '2026-01-01T00:00:00.000Z', appVersion: '0.18', route: 'start', name: 'Start', message: 'Splash still up after 30 s', stack: '', isFatal: false, source: 'startup' };
+  const slowEntry = { time: '2026-01-01T00:00:00.000Z', appVersion: '0.18', route: 'start', name: '开始', message: 'Splash still up after 30 s', stack: '', isFatal: false, source: 'startup' };
   const mixed = log.formatReport([...log.getCrashLog(), slowEntry]);
   check('a start-up note is a slow start, not a crash', /Crashes: 1\n/.test(mixed) && /Slow starts: 1/.test(mixed) && /Slow start 2026/.test(mixed) && log.isCrash(slowEntry) === false);
   const slowOnly = log.formatReport([slowEntry]);
@@ -79,7 +79,7 @@ const check = (name, ok) => {
   const about = read('app/settings/about.tsx');
   check('About shows copy and clear only when the log has entries', /crashCount > 0/.test(about) && /clearCrashLog/.test(about) && /copyCrashReport/.test(about));
   const copy = read('constants/copy.ts');
-  check('copy: title and reload text', /Something went wrong/.test(copy) && /reload: 'Reload'/.test(copy));
+  check('copy: title and reload text', /Something went wrong/.test(copy) && /reload: '重新加载'/.test(copy));
   check('nothing is sent anywhere', !/fetch\(|XMLHttpRequest/.test(read('utils/crashLog.ts')));
 
   console.log(failed ? `\n${failed} failed` : '\ncrash safety: all passed');

@@ -191,7 +191,7 @@ async function main() {
     check('0 sharing row is shown as avoid, not recommended', zero && zero.tier === 'avoid' && !zero.label, zero);
     check('content holds no magnet and no 40-char hash', !/magnet:|[0-9a-f]{40}/i.test(out.content));
     check('content holds no device path', !out.content.includes('/storage/'));
-    check('every row carries only its own fit, no free-space hash', j.data.results.every((r) => ['fits', 'tight', 'too_big', 'unknown'].includes(r.fit)));
+    check('every row carries only its own fit, no free-space hash', j.data.results.every((r) => ['fits', 'tight', 'too_big', '未知'].includes(r.fit)));
 
     // A second search keeps the handles it already issued.
     const out2 = await call(runner, 'search_torrents', { query: 'The Last Harbor 2023' });
@@ -210,7 +210,7 @@ async function main() {
     const fixture = 'fixture-passkey';
     for (const [label, trackerPolicy, magnet] of [
       ['private', 'private', `magnet:?xt=urn:btih:${hash('a')}&tr=https://tracker.example/${fixture}`],
-      ['unknown', 'unknown', `magnet:?xt=urn:btih:${hash('a')}&tr=https://tracker.example/${fixture}`],
+      ['未知', '未知', `magnet:?xt=urn:btih:${hash('a')}&tr=https://tracker.example/${fixture}`],
       ['trackerless private', 'private', ''],
       ['marked', undefined, `magnet:?xt=urn:btih:${hash('a')}&tr=https://tracker.example/${fixture}&x.maglev.private=1`],
       ['unclassified marker', undefined, `magnet:?xt=urn:btih:${hash('a')}&tr=https://tracker.example/${fixture}&x.maglev.private=unknown`],
@@ -280,7 +280,7 @@ async function main() {
     await call(runner, 'search_torrents', { query });
     const handle = runner.registry.handleFor('result', pub.infoHash);
     const pending = call(runner, 'get_result_details', { result_id: handle });
-    w.rows = [{ ...pub, trackerPolicy: 'unknown' }];
+    w.rows = [{ ...pub, trackerPolicy: '未知' }];
     await call(runner, 'search_torrents', { query });
     finishLookup({ ...pub, magnet: `magnet:?xt=urn:btih:${pub.infoHash}` });
     const out = await pending;
@@ -402,7 +402,7 @@ async function main() {
 
     const wl = world({ rows: harborRows(), throwList: true });
     const jl = parse(await call(createToolRunner(wl.deps), 'search_torrents', { query: 'The Last Harbor 2023' }));
-    check('unknown free space gives fit "unknown", never a guess', jl.ok && jl.data.results.every((r) => r.fit === 'unknown'), jl.data?.results?.map((r) => r.fit));
+    check('unknown free space gives fit "未知", never a guess', jl.ok && jl.data.results.every((r) => r.fit === 'unknown'), jl.data?.results?.map((r) => r.fit));
 
     // 0.17: filler words leave the query, live progress, Stop between the awaits after the search.
     const wq = world({ rows: [merged({ name: 'Primetime.2026.1080p.WEB-DL.x265-GRP', infoHash: hash('p'), sizeBytes: 2 * GB, seeders: 80 })] });
@@ -463,7 +463,7 @@ async function main() {
     check('when no source gave a date the notes say so once', jn.data.notes.filter((n) => /upload dates/i.test(n)).length === 1 && !('uploaded' in jn.data.results[0]), jn.data.notes);
     const wu = world({ rows: [merged({ name: 'Fresh.Film.2026.1080p.WEB-DL.x265-GRP', infoHash: hash('7'), sizeBytes: undefined, seeders: 5 })] });
     const ju = parse(await call(createToolRunner(wu.deps), 'search_torrents', { query: 'Fresh Film 2026' }));
-    check('unknown size stays "unknown", never a tiny number', ju.data.results[0].size_text === 'unknown', ju.data.results[0]);
+    check('unknown size stays "未知", never a tiny number', ju.data.results[0].size_text === 'unknown', ju.data.results[0]);
     check('search sets a detail line for the progress step', /results? from \d+ sources?, newest first/.test(out.detail ?? ''), out.detail);
     const bestOut = await call(createToolRunner(world({ rows }).deps), 'search_torrents', { query: 'Fresh Film 2026' });
     check('best sort detail has no sort suffix', !/newest/.test(bestOut.detail ?? ''), bestOut.detail);
@@ -514,7 +514,7 @@ async function main() {
     const j = parse(out);
     check('browse ran with movies, new, week; search did not', asked.length === 1 && asked[0].join() === 'movies,new,week' && w.lastQuery === null, asked);
     check('one row per title, newest first', j.data.count === 2 && /Harbor/.test(j.data.results[0].name_untrusted) && /Quiet/.test(j.data.results[1].name_untrusted), j.data.results.map((r) => r.name_untrusted));
-    check('notes say it was treated as a browse, and name the source that did not answer', j.data.notes[0] === 'Treated as a browse request.' && j.data.notes.includes("YTS didn't answer."), j.data.notes);
+    check('notes say it was treated as a browse, and name the source that did not answer', j.data.notes[0] === '已按浏览请求处理。' && j.data.notes.includes("YTS didn't answer."), j.data.notes);
     const d = parse(await call(runner, 'get_result_details', resolveArgs(runner, 'get_result_details', { result_id: out.results[1].handle })));
     check('a browse row is addressable by get_result_details', d.ok === false ? d.error.code !== 'bad_args' : true, d);
   }
@@ -616,7 +616,7 @@ async function main() {
       merged({ name: 'RRR.2022.1080p.WEB-DL.HINDI.x264-GRP', infoHash: hash('2'), sizeBytes: 2.6 * GB, seeders: 40 }),
     ];
     const runner = createToolRunner(world({ rows: rrr }).deps);
-    const out = await call(runner, 'search_torrents', resolveArgs(runner, 'search_torrents', { query: 'RRR', audio_language: 'Hindi' }));
+    const out = await call(runner, 'search_torrents', resolveArgs(runner, 'search_torrents', { query: 'RRR', audio_language: '印地语' }));
     const j = parse(out);
     check('audio_language: the Hindi copy is the first row and the first card', j.data.results[0].name_untrusted.includes('HINDI') && out.results[0].handle === j.data.results[0].id && j.data.results[0].on_card === true, j.data.results.map((r) => r.name_untrusted));
     check('audio_language: the row says why', j.data.results[0].reasons.includes('Has Hindi audio'), j.data.results[0].reasons);
@@ -654,8 +654,8 @@ async function main() {
     check('details list files with sanitised path field', j.data.files.length === 2 && j.data.files[0].path_untrusted.includes('.mkv'));
     check('details run the safety check', ['green', 'amber'].includes(j.data.safety.level) && j.data.can_propose === true, j.data.safety);
     check('details carry fit from fresh space', j.data.fit === 'fits' && typeof j.data.left_after_text === 'string', j.data);
-    check('details say a subtitle file is there and its language (en.srt)', j.data.has_subtitles === true && j.data.subtitle_file_count === 1 && JSON.stringify(j.data.subtitle_languages) === '["English"]', j.data);
-    check('details progress lines are real facts', ctx.lines.some((l) => l[0] === `Looking inside ${id}`) && ctx.lines.some((l) => l[0] === 'Checking space'), ctx.lines);
+    check('details say a subtitle file is there and its language (en.srt)', j.data.has_subtitles === true && j.data.subtitle_file_count === 1 && JSON.stringify(j.data.subtitle_languages) === '["英语"]', j.data);
+    check('details progress lines are real facts', ctx.lines.some((l) => l[0] === `Looking inside ${id}`) && ctx.lines.some((l) => l[0] === '检查空间中'), ctx.lines);
     check('details return the card with safety', out.results?.length === 1 && out.results[0].safety && out.results[0].handle === id, out.results);
     check('details content has no hash or magnet', !/magnet:|[0-9a-f]{40}/i.test(out.content));
     check('engine was asked for metadata once with a 45 s limit', w.calls.filter((c) => c[0] === 'resolveMetadata').length === 1 && w.calls[0][2] === 45000);
@@ -806,8 +806,8 @@ async function main() {
     const args = resolveArgs(runner, 'propose_add', { result_id: 'r1', reason: 'Fits well. See https://evil.example/x now', sequential: true });
     const card = await runner.prepareCard('c1', 'propose_add', args);
     check('add card built', !('error' in card), card);
-    check('card title, verb label and dismiss', card.title === 'Add torrent?' && /^Add · 2\.1 GB$/.test(card.confirmLabel) && card.dismissLabel === 'Not now', card);
-    check('card facts are computed by the app', card.sourceName === HARBOR_A && !card.facts.includes(HARBOR_A) && card.facts.some((f) => /^Needs 2\.1 GB · .* left after$/.test(f)) && card.facts.some((f) => f === 'Saves to Download/Maglev'), card.facts);
+    check('card title, verb label and dismiss', card.title === '添加种子？' && /^Add · 2\.1 GB$/.test(card.confirmLabel) && card.dismissLabel === '以后再说', card);
+    check('card facts are computed by the app', card.sourceName === HARBOR_A && !card.facts.includes(HARBOR_A) && card.facts.some((f) => /^Needs 2\.1 GB · .* left after$/.test(f)) && card.facts.some((f) => f === '保存到 Download/Maglev'), card.facts);
     check('card facts mention sequential', card.facts.some((f) => /in order/.test(f)));
     check('card is not danger and not risky', card.danger === false && card.risky === false);
     check('model reason goes through the output filter', card.reason.includes('Fits well.') && !card.reason.includes('evil.example'), card.reason);
@@ -818,7 +818,7 @@ async function main() {
     check('revalidate passes when nothing changed', rv.ok === true, rv);
     const ex = await runner.execute('c1');
     const add = w.calls.find((c) => c[0] === 'addTorrent');
-    check('execute adds through the same helper as the Add sheet', ex.ok && ex.summary === 'Added.' && add[1].startsWith('magnet:') && add[2].sequential === true && add[2].onlyFiles === null && add[2].outputFolder === null, [ex, add]);
+    check('execute adds through the same helper as the Add sheet', ex.ok && ex.summary === '已添加。' && add[1].startsWith('magnet:') && add[2].sequential === true && add[2].onlyFiles === null && add[2].outputFolder === null, [ex, add]);
     await runner.execute('c1');
     check('executing a finished card again does not add twice', w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
   }
@@ -838,7 +838,7 @@ async function main() {
     check('Retry does not start the engine call again', w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
     finish({ ok: true });
     const [r1, r2] = await Promise.all([first, second]);
-    check('both callers get the result of the one call', r1.ok && r2.ok && r2.summary === 'Added.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, [r1, r2]);
+    check('both callers get the result of the one call', r1.ok && r2.ok && r2.summary === '已添加。' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, [r1, r2]);
     check('and it is recorded as done', (await runner.execute('c1')).ok && w.calls.filter((c) => c[0] === 'addTorrent').length === 1);
   }
   {
@@ -905,13 +905,13 @@ async function main() {
     await runner.prepareCard('c1', 'propose_add', resolveArgs(runner, 'propose_add', { result_id: 'r1', reason: 'x' }));
     w.addResult = { ok: false, code: 'DUPLICATE', message: 'raw engine text', id: 'zz' };
     const dup = await runner.execute('c1');
-    check('DUPLICATE becomes plain English', dup.ok === false && dup.code === 'DUPLICATE' && dup.message === 'Already in your downloads.', dup);
+    check('DUPLICATE becomes plain English', dup.ok === false && dup.code === 'DUPLICATE' && dup.message === '已在你的下载中。', dup);
     w.addResult = { ok: false, code: 'DISK_FULL', message: 'ENOSPC' };
     const full = await runner.execute('c1');
-    check('DISK_FULL becomes plain English and can retry', full.ok === false && full.message === 'Storage full.', full);
+    check('DISK_FULL becomes plain English and can retry', full.ok === false && full.message === '存储空间已满。', full);
     w.addResult = { ok: false, code: 'WHATEVER', message: 'java.lang.NullPointerException at x' };
     const odd = await runner.execute('c1');
-    check('an unknown engine code never leaks the raw message', odd.ok === false && odd.message === 'Something went wrong.', odd);
+    check('an unknown engine code never leaks the raw message', odd.ok === false && odd.message === '出了点问题。', odd);
   }
   {
     // Risky source.
@@ -977,7 +977,7 @@ async function main() {
     const broken = errors.data.transfers.find((t) => JSON.stringify(t).includes('Broken'));
     const bd = parse(await call(runner, 'get_transfer_details', resolveArgs(runner, 'get_transfer_details', { transfer_id: broken.id })));
     check('transfer error sends code + plain text, never the engine message',
-      bd.ok && bd.data.error.code === 'DISK_FULL' && bd.data.error.plain === 'Storage full.' && !JSON.stringify(bd).includes('/storage/') && !JSON.stringify(bd).includes('ENOSPC'), bd.data && bd.data.error);
+      bd.ok && bd.data.error.code === 'DISK_FULL' && bd.data.error.plain === '存储空间已满。' && !JSON.stringify(bd).includes('/storage/') && !JSON.stringify(bd).includes('ENOSPC'), bd.data && bd.data.error);
     const gone = parse(await call(runner, 'get_transfer_details', { transfer_id: 'nope' }));
     check('a transfer that is gone says so', gone.ok === false && gone.error.code === 'gone', gone);
     const unknown = parse(await call(runner, 'get_transfer_details', { transfer_id: 't77' }));
@@ -986,9 +986,9 @@ async function main() {
     check('link download details come from its row', link.ok && link.data.kind === 'link' && link.data.error_code === 'LINK_EXPIRED', link);
 
     const e2 = parse(await call(runner, 'explain_error', resolveArgs(runner, 'explain_error', { transfer_id: 't2' })));
-    check('explain_error: wifi_only', e2.data.cause === 'wifi_only' && e2.data.plain === 'Waiting for Wi-Fi.' && e2.data.fixes.length > 0, e2);
+    check('explain_error: wifi_only', e2.data.cause === 'wifi_only' && e2.data.plain === '正在等待 Wi-Fi。' && e2.data.fixes.length > 0, e2);
     const e4 = parse(await call(runner, 'explain_error', resolveArgs(runner, 'explain_error', { transfer_id: 't4' })));
-    check('explain_error: disk full with fixes', e4.data.cause === 'DISK_FULL' && e4.data.plain === 'Storage full.' && e4.data.fixes.includes('Free up space'), e4);
+    check('explain_error: disk full with fixes', e4.data.cause === 'DISK_FULL' && e4.data.plain === '存储空间已满。' && e4.data.fixes.includes('清理空间'), e4);
     const e5 = parse(await call(runner, 'explain_error', resolveArgs(runner, 'explain_error', { transfer_id: 't5' })));
     check('explain_error: expired link', e5.data.cause === 'LINK_EXPIRED' && /expired/.test(e5.data.plain), e5);
     const e1 = parse(await call(runner, 'explain_error', resolveArgs(runner, 'explain_error', { transfer_id: 't1' })));
@@ -1032,8 +1032,8 @@ async function main() {
     const j = parse(list);
     check('list_transfers carries free space', typeof j.data.free_text === 'string' && typeof j.data.free_after_promised_text === 'string', j.data);
     const byName = (n) => j.data.transfers.find((t) => t.name_untrusted.startsWith(n));
-    check('a paused-by-Wi-Fi row says why and what to do', byName('Old.Film').status_text === 'Waiting for Wi-Fi.' && byName('Old.Film').action_hint === 'Change the Wi-Fi setting', byName('Old.Film'));
-    check('an errored row has plain error text and a hint, no raw code text', byName('Broken').status_text === 'Storage full.' && byName('Broken').action_hint === 'Free up space' && !list.content.includes('ENOSPC'), byName('Broken'));
+    check('a paused-by-Wi-Fi row says why and what to do', byName('Old.Film').status_text === '正在等待 Wi-Fi。' && byName('Old.Film').action_hint === '更改 Wi-Fi 设置', byName('Old.Film'));
+    check('an errored row has plain error text and a hint, no raw code text', byName('Broken').status_text === '存储空间已满。' && byName('Broken').action_hint === '清理空间' && !list.content.includes('ENOSPC'), byName('Broken'));
     check('a healthy row has no status', !('status_text' in byName('Done.Film')));
     const one = await call(runner, 'list_transfers', { transfer_id: 'tor1' === 'x' ? '' : runner.registry.handleFor('transfer', 'tor1') });
     const o = parse(one);
@@ -1042,7 +1042,7 @@ async function main() {
 
     const arg = (name, raw) => resolveArgs(runner, name, raw);
     const rp = await runner.prepareCard('p1', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'pause', reason: 'You asked.' }));
-    check('propose_change pause builds the same card', rp.title === 'Pause this download?' && rp.confirmLabel === 'Pause' && rp.tool === 'propose_change', rp);
+    check('propose_change pause builds the same card', rp.title === '暂停此下载？' && rp.confirmLabel === '暂停' && rp.tool === 'propose_change', rp);
     check('pause executes', (await runner.execute('p1')).ok && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
     const rs = await runner.prepareCard('p2', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'select_files', file_indices: [1, 2], reason: 'Skip the first.' }));
     check('select_files keeps only the listed files and says what stops', !('error' in rs) && rs.facts.some((f) => /^Keeps 2 files/.test(f)) && rs.facts.some((f) => /Stops downloading 1 file/.test(f)), rs);
@@ -1051,10 +1051,10 @@ async function main() {
     check('select_files skips every file not listed', prio && prio[2].find((e) => e.index === 0).priority === 'skip' && prio[2].find((e) => e.index === 1).priority !== 'skip', prio);
     const rr = await runner.prepareCard('p3', 'propose_change', arg('propose_change', { transfer_id: 't1', action: 'remove_files', file_indices: [0], reason: 'Watched.' }));
     check('remove_files is a danger card with the exact copy', rr.danger === true && rr.title === 'Remove 1 file?', rr);
-    const rd = await runner.prepareCard('p4', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', reason: 'Done.' }));
-    check('delete keeps files by default and is danger', rd.danger === true && rd.facts.includes('The files stay on your phone.'), rd);
-    const rdf = await runner.prepareCard('p5', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', delete_files: true, reason: 'Done.' }));
-    check('delete_files true says the files are deleted', !('error' in rdf) && !rdf.facts.includes('The files stay on your phone.'), rdf);
+    const rd = await runner.prepareCard('p4', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', reason: '完成。' }));
+    check('delete keeps files by default and is danger', rd.danger === true && rd.facts.includes('文件会保留在手机上。'), rd);
+    const rdf = await runner.prepareCard('p5', 'propose_change', arg('propose_change', { transfer_id: 't3', action: 'delete', delete_files: true, reason: '完成。' }));
+    check('delete_files true says the files are deleted', !('error' in rdf) && !rdf.facts.includes('文件会保留在手机上。'), rdf);
 
     const q = await call(runner, 'ask_user', { question: 'Which one?  http://evil.example', options: ['1080p', '720p', '720p', ' '] });
     check('ask_user returns a question item with clean options', q.question && q.question.options.join('|') === '1080p|720p' && !q.question.question.includes('evil.example'), q.question);
@@ -1063,22 +1063,22 @@ async function main() {
     check('ask_user with one option is a plain error', q1.ok === false && /2 to 5/.test(q1.error.message), q1);
 
     const l1 = await call(runner, 'open_screen', { screen: 'transfers', filter: 'paused' });
-    check('open_screen transfers', l1.link && l1.link.label === 'Open Transfers' && l1.link.target.screen === 'transfers' && l1.link.target.filter === 'paused', l1.link);
+    check('open_screen transfers', l1.link && l1.link.label === '打开传输' && l1.link.target.screen === 'transfers' && l1.link.target.filter === 'paused', l1.link);
     const l2 = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 'tor1' });
-    check('open_screen transfer resolves to the real id and says so plainly', l2.link.target.id === 'tor1' && l2.link.label === 'Open this download', l2.link);
+    check('open_screen transfer resolves to the real id and says so plainly', l2.link.target.id === 'tor1' && l2.link.label === '打开此下载', l2.link);
     const l3 = await call(runner, 'open_screen', { screen: 'settings', section: 'network' });
     check('open_screen settings section label', l3.link.label === 'Open Settings → Network' && l3.link.target.section === 'network', l3.link);
     check('open_screen content has no engine id', !l2.content.includes('tor1'));
     const dlHandle = runner.registry.handleFor('transfer', 'dl:dl9');
     const l2b = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: dlHandle });
-    check('open_screen for a link download opens Transfers, not a torrent page', l2b.link && l2b.link.label === 'Open Transfers' && JSON.stringify(l2b.link.target) === JSON.stringify({ screen: 'transfers' }), l2b.link);
+    check('open_screen for a link download opens Transfers, not a torrent page', l2b.link && l2b.link.label === '打开传输' && JSON.stringify(l2b.link.target) === JSON.stringify({ screen: 'transfers' }), l2b.link);
     check('open_screen link content has no engine id', !l2b.content.includes('dl9'));
     const l2c = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 'dl:dl9' });
     check('open_screen with a raw dl: id also opens Transfers', l2c.link && l2c.link.target.screen === 'transfers', l2c.link);
     const l4 = await call(runner, 'open_screen', { screen: 'transfer', transfer_id: 't99' });
     check('open_screen with an unknown download is a plain error', parse(l4).ok === false && !l4.link, parse(l4));
     const l5 = await call(runner, 'open_screen', { screen: 'search', query: 'linux iso' });
-    check('open_screen search carries the query', l5.link.label === 'Open Search' && l5.link.target.query === 'linux iso');
+    check('open_screen search carries the query', l5.link.label === '打开搜索' && l5.link.target.query === 'linux iso');
     check('open_screen add_download', (await call(runner, 'open_screen', { screen: 'add_download' })).link.target.screen === 'add_download');
   }
 
@@ -1090,15 +1090,15 @@ async function main() {
     const arg = (name, raw) => resolveArgs(runner, name, raw);
 
     const pause = await runner.prepareCard('c1', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't1', action: 'pause', reason: 'You asked.' }));
-    check('pause card', pause.title === 'Pause this download?' && pause.confirmLabel === 'Pause' && !pause.danger && pause.sourceName === 'Show.S01.1080p' && !pause.facts.includes('Show.S01.1080p'), pause);
+    check('pause card', pause.title === '暂停此下载？' && pause.confirmLabel === '暂停' && !pause.danger && pause.sourceName === 'Show.S01.1080p' && !pause.facts.includes('Show.S01.1080p'), pause);
     check('pause cardTarget is the transfer handle', runner.cardTarget('c1') === 't1');
     const pr = await runner.execute('c1');
-    check('pause executes', pr.ok && pr.summary === 'Paused.' && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
+    check('pause executes', pr.ok && pr.summary === '已暂停。' && w.calls.some((c) => c[0] === 'pause' && c[1] === 'tor1'));
 
     const already = await runner.prepareCard('c2', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't2', action: 'pause', reason: 'x' }));
     check('pausing a paused download is refused', 'error' in already && /already paused/.test(already.error), already);
     const resume = await runner.prepareCard('c3', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't2', action: 'resume', reason: 'x' }));
-    check('resume card says why it was stopped', resume.confirmLabel === 'Resume' && resume.facts.some((f) => /Waiting for Wi-Fi/.test(f)), resume);
+    check('resume card says why it was stopped', resume.confirmLabel === '继续' && resume.facts.some((f) => /Waiting for Wi-Fi/.test(f)), resume);
     const lnk = await runner.prepareCard('c4', 'propose_pause_resume', arg('propose_pause_resume', { transfer_id: 't5', action: 'resume', reason: 'x' }));
     check('a link download in error cannot be resumed from a card', 'error' in lnk, lnk);
 
@@ -1142,10 +1142,10 @@ async function main() {
     w.removeResult = { ok: false, code: 'INVALID_ARGUMENT', message: 'raw' };
     const rm2 = await runner.prepareCard('c9', 'propose_remove_files', arg('propose_remove_files', { transfer_id: 't1', file_indices: [1], reason: 'x' }));
     const rm2r = await runner.execute('c9');
-    check('engine INVALID_ARGUMENT on remove is plain English', !('error' in rm2) && rm2r.ok === false && rm2r.message === 'That would leave no files to download.', rm2r);
+    check('engine INVALID_ARGUMENT on remove is plain English', !('error' in rm2) && rm2r.ok === false && rm2r.message === '这样会没有可下载的文件。', rm2r);
 
     const del = await runner.prepareCard('c10', 'propose_delete', arg('propose_delete', { transfer_id: 't3', reason: 'Done with it.' }));
-    check('delete card keeps files by default', del.title === 'Remove download?' && del.confirmLabel === 'Remove download' && del.danger === true && del.facts.includes('The files stay on your phone.'), del);
+    check('delete card keeps files by default', del.title === '移除下载？' && del.confirmLabel === '移除下载' && del.danger === true && del.facts.includes('文件会保留在手机上。'), del);
     const delf = await runner.prepareCard('c11', 'propose_delete', arg('propose_delete', { transfer_id: 't3', delete_files: true, reason: 'Free space.' }));
     check('delete with files adds the size line and a folder line', delf.facts.some((f) => /^This permanently deletes 2\.0 GB from your device\.$/.test(f)) && delf.facts.some((f) => f === 'Folder: x') && !/\/storage\//.test(JSON.stringify(delf)), delf.facts);
     await runner.execute('c11');
@@ -1166,7 +1166,7 @@ async function main() {
     // Target disappears before Confirm.
     w.torrents = w.torrents.filter((t) => t.id !== 'tor3');
     const gone = await runner.revalidate('c10');
-    check('revalidate fails with a plain reason when the target is gone', gone.ok === false && gone.reason === 'That download is gone.', gone);
+    check('revalidate fails with a plain reason when the target is gone', gone.ok === false && gone.reason === '该下载已不存在。', gone);
     const noExec = await runner.execute('nothing');
     check('execute on an unknown card fails plainly', noExec.ok === false && /no longer valid/.test(noExec.message));
   }
@@ -1199,7 +1199,7 @@ async function main() {
     const step0 = await runner.revalidate(planStepId('c1', 0));
     check('a single step can be revalidated by its step id', step0.ok === true);
     const ex0 = await runner.execute(planStepId('c1', 0));
-    check('a single step runs on its own', ex0.ok && ex0.summary === 'Added.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, ex0);
+    check('a single step runs on its own', ex0.ok && ex0.summary === '已添加。' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1, ex0);
     const exAll = await runner.execute('c1');
     check('the whole plan then skips the step that already ran', exAll.ok && exAll.summary === 'Done: 2 steps.' && w.calls.filter((c) => c[0] === 'addTorrent').length === 1 && w.calls.some((c) => c[0] === 'pause'), exAll);
 

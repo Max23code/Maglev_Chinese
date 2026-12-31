@@ -10,30 +10,30 @@ const COUNT_STOPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50, 
 const COUNT_MAX = 100;
 const countTyping = (title: string) => ({
   title,
-  subtitle: `Enter a number from 1 to ${COUNT_MAX}.`,
+  subtitle: `请输入 1 到 ${COUNT_MAX} 之间的数字。`,
   toText: String,
   parse: (raw: string) => parseIntIn(raw, 1, COUNT_MAX),
-  error: `Enter a whole number from 1 to ${COUNT_MAX}.`,
+  error: `请输入 1 到 ${COUNT_MAX} 之间的整数。`,
 });
 
 const RATIOS: { value: SeedingRatioLimit; label: string }[] = [
-  { value: 0, label: 'Unlimited' },
+  { value: 0, label: '不限' },
   { value: 1.0, label: '×1' },
   { value: 1.5, label: '×1.5' },
   { value: 2.0, label: '×2' },
   { value: 3.0, label: '×3' },
 ];
 const DURATIONS: { value: SeedingDurationLimit; label: string }[] = [
-  { value: 0, label: 'Unlimited' },
+  { value: 0, label: '不限' },
   { value: 3600, label: '1 hour' },
   { value: 21600, label: '6 hours' },
   { value: 86400, label: '24 hours' },
 ];
 
 const stopCopy = {
-  title: 'Stop when done',
-  subtitle: 'Finished torrents stop instead of sharing.',
-  limitsWhileOn: 'Only for torrents set to keep sharing in their own options.',
+  title: '完成后停止',
+  subtitle: '完成的种子会停止，而不是继续做种。',
+  limitsWhileOn: '仅对在其自身选项中设置为继续做种的种子生效。',
 } as const;
 
 const TIMEOUT_LABELS: Record<PeerTimeoutMins, string> = {
@@ -44,7 +44,7 @@ const TIMEOUT_LABELS: Record<PeerTimeoutMins, string> = {
   180: '3 hours',
   360: '6 hours',
   720: '12 hours',
-  0: 'Never',
+  0: '从不',
 };
 
 /** Active downloads, sharing at once and seeding limits. Rendered on Settings > Speed and sharing. */
@@ -59,25 +59,25 @@ export function QueueSection() {
     <>
       <Card>
         <SliderSetting
-          label="Active downloads"
-          caption="Extra torrents wait in the queue."
+          label="同时下载数"
+          caption="多余的种子会在队列中等待。"
           stops={COUNT_STOPS}
           value={b.maxActiveDownloads}
           format={String}
           onChange={set('maxActiveDownloads')}
-          typing={countTyping('Active downloads')}
+          typing={countTyping('同时下载数')}
         />
         <SliderSetting
-          label="Sharing at once"
+          label="同时做种数"
           stops={COUNT_STOPS}
           value={b.maxActiveUploads}
           format={String}
           onChange={set('maxActiveUploads')}
-          typing={countTyping('Sharing at once')}
+          typing={countTyping('同时做种数')}
         />
         <SliderSetting
-          label="Stop a stuck torrent after"
-          caption="Frees a queue slot and tries again every hour."
+          label="卡住的种子在以下时间后停止"
+          caption="释放一个队列位置，并每小时重试一次。"
           stops={PEER_TIMEOUT_OPTIONS}
           format={(v) => TIMEOUT_LABELS[v as PeerTimeoutMins]}
           value={b.peerTimeoutMins}
@@ -99,15 +99,15 @@ export function QueueSection() {
         {/* Kept, and still changeable, while the switch is on: a torrent set to keep sharing in its own options
             still stops at these limits. The captions say so. */}
         <ChipGroup
-          label="Share until I have uploaded this many times the size"
-          caption={b.stopWhenDone ? stopCopy.limitsWhileOn : '×1 means one full copy, ×2 means two.'}
+          label="做种直到上传量达到文件大小的此倍数"
+          caption={b.stopWhenDone ? stopCopy.limitsWhileOn : '×1 表示一份完整副本，×2 表示两份。'}
           options={RATIOS}
           value={b.seedingRatioLimit}
           onChange={(v) => updateSettings((prev) => ({ bandwidth: { ...prev.bandwidth, seedingRatioLimit: v } }))}
         />
         <ChipGroup
-          label="Share for at most"
-          caption={b.stopWhenDone ? stopCopy.limitsWhileOn : 'Stop sharing after this long.'}
+          label="最多做种时长"
+          caption={b.stopWhenDone ? stopCopy.limitsWhileOn : '超过此时长后停止做种。'}
           options={DURATIONS}
           value={b.seedingDurationLimitSeconds}
           onChange={(v) => updateSettings((prev) => ({ bandwidth: { ...prev.bandwidth, seedingDurationLimitSeconds: v } }))}

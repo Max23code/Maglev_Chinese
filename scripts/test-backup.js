@@ -53,7 +53,7 @@ async function main() {
       enabled: ['piratebay', 'torznab:abc'], torznab: [{ id: 'abc', name: 'Mine', url: 'https://t.example/api?apikey=SECRET1&t=search', categories: [] }],
       recents: ['private query'], clearances: [{ host: 'x' }],
     },
-    'maglev.feeds.list.v1': [{ id: 'f1', name: 'Feed', url: 'https://feed.example/rss?passkey=SECRET2&x=1' }],
+    'maglev.feeds.list.v1': [{ id: 'f1', name: '订阅源', url: 'https://feed.example/rss?passkey=SECRET2&x=1' }],
     'maglev.assistant.prefs.v1': { presetId: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'm', keyRef: 'assistant.openrouter', tokensUsed: { input: 5, output: 6 }, enabled: true, apiKey: 'sk-LEAK' },
     'maglev.schedule.v1': { enabled: true, rules: [] },
     'maglev.tabs.prefs.v1': { order: ['index'], hidden: [], showNames: false },
@@ -186,9 +186,9 @@ async function main() {
   const historyText = E.serializeBackup(historyBackup);
   check('history export is explicit, excludes private rows and strips sensitive address and title data', reads.includes('history') && !/PRIVATE_TOKEN|PRIVATE_TITLE|password|private\.example|fragment/.test(historyText) && historyBackup.history?.length === 1);
   const pages = F.sanitizeHistory([
-    { url: 'https://example.com/articles/first?tracking=one', title: 'First', firstVisited: 1, lastVisited: 2, visits: 1 },
+    { url: 'https://example.com/articles/first?tracking=one', title: '优先', firstVisited: 1, lastVisited: 2, visits: 1 },
     { url: 'https://example.com/articles/second', title: 'Second', firstVisited: 1, lastVisited: 3, visits: 1 },
-    { url: 'https://example.com/reset/SECRET', title: 'Reset', firstVisited: 1, lastVisited: 4, visits: 1 },
+    { url: 'https://example.com/reset/SECRET', title: '重置', firstVisited: 1, lastVisited: 4, visits: 1 },
     { url: 'https://example.com/articles/private', private: true, firstVisited: 1, lastVisited: 5, visits: 1 },
   ]);
   check('history keeps distinct ordinary page paths while dropping credential paths, queries, titles and private rows', pages.map((p) => p.url).sort().join('|') === 'https://example.com/articles/first|https://example.com/articles/second' && pages.every((p) => p.title === ''));
@@ -254,7 +254,7 @@ async function main() {
   check('restoring a different proxy does not overwrite existing proxy credentials', F.mergeDeviceBound(otherProxy, settings).network.proxy.host === settings.network.proxy.host && F.mergeDeviceBound(otherProxy, settings).network.proxy.password === settings.network.proxy.password);
   check('a sensitive fragment is removed from an address', !F.scrubUrl('https://example.com/x#access_token=SECRETFRAGMENT').includes('SECRETFRAGMENT'));
   check('session and authorization-code query values are removed', !F.scrubUrl('https://example.com/x?sessionid=SECRET1&code=SECRET2&v=3').includes('SECRET'));
-  for (const parameter of ['cookie', 'Cookies', 'session_id', 'SESSION-ID', 'session%5Fid', 'JSESSIONID',
+  for (const parameter of ['cookie', 'Cookie', 'session_id', 'SESSION-ID', 'session%5Fid', 'JSESSIONID',
     'PHPSESSID', 'sessionCookie', 'auth_session_id', 'Cookie%5B0%5D', 'set-cookie', 'authorization', 'access_token']) {
     const url = 'https://example.org/rss?view=public&' + parameter + '=HIDDEN_VALUE&page=2';
     const expected = 'https://example.org/rss?view=public&page=2';
@@ -394,7 +394,7 @@ async function main() {
   const dlp = (state, pausedBy) => E.downloadToBackup({ id: 'd9', urlDisplay: 'https://a.example/f.zip', name: 'f.zip', state, pausedBy, size: 1, downloaded: 0, downBps: 0, eta: -1, segmentsActive: 0, resumable: true, folder: '/x', addedAt: 1, error: null });
   check('link download: user pause is kept, rule pauses (storage_full, wifi_only) export as not paused', dlp('paused', 'user').paused === true && dlp('paused', 'storage_full').paused === false && dlp('paused', 'wifi_only').paused === false && dlp('paused', null).paused === true && dlp('downloading', null).paused === false);
   check('torrentData failure omits unverifiable torrents without stopping the export', (await E.buildBackup({ ...deps, torrentData: async () => { throw new Error('x'); } })).torrents.length === 0);
-  check('file name', E.backupFileName(Date.UTC(2026, 10, 13)) === 'maglev-2026-11-13.maglev-backup.json');
+  check('文件名', E.backupFileName(Date.UTC(2026, 10, 13)) === 'maglev-2026-11-13.maglev-backup.json');
 
   // ---- Secrets ------------------------------------------------------------------------------
   const keyLike = (obj, trail = '') => {
@@ -434,7 +434,7 @@ async function main() {
   check('future version is refused with a plain message', !future.ok && future.reason === 'too_new' && /newer Maglev/.test(future.message));
   for (const [name, input] of [['not JSON', 'nope{'], ['wrong format', '{"format":"x","v":1}'], ['no version', '{"format":"maglev-backup"}'], ['v0', '{"format":"maglev-backup","v":0}'], ['an array', '[]'], ['null', 'null']]) {
     const r = M.parseBackup(input);
-    check(`refuses ${name}`, !r.ok && r.reason === 'not_backup' && r.message === "That isn't a Maglev backup.");
+    check(`refuses ${name}`, !r.ok && r.reason === 'not_backup' && r.message === "这不是 Maglev 备份。");
   }
   for (const v of [1, 2]) {
     const archive = { format: F.BACKUP_FORMAT, v, prefs: { [F.PREF_KEYS.browser]: { showFilesButton: false } } };
@@ -506,7 +506,7 @@ async function main() {
     F.previewSentence(F.previewCounts(narrow.backup)) === 'This backup has browser preferences.');
   const noParts = M.parseBackup(JSON.stringify({ ...b, parts: [] }));
   check('an empty selection cannot preview hidden preferences', noParts.ok &&
-    F.previewSentence(F.previewCounts(noParts.backup)) === 'This backup is empty.');
+    F.previewSentence(F.previewCounts(noParts.backup)) === '此备份是空的。');
   const noBm = M.parseBackup(JSON.stringify({ format: 'maglev-backup', v: 1, prefs: { 'maglev.tabs.prefs.v1': { order: [] } } }));
   check('an older backup without bookmarks parses and previews fine', noBm.ok && noBm.backup.prefs['maglev.browser.bookmarks.v1'] === undefined && F.previewCounts(noBm.backup).bookmarks === 0);
 
@@ -515,7 +515,7 @@ async function main() {
   check('preview counts', p.torrents === 3 && p.downloads === 1 && p.hasSettings && p.searchSources === 2 && p.feeds === 1 && p.hasSchedule && p.hasAssistant);
   check('preview sentence', F.previewSentence(p) === 'This backup has 3 torrents, 1 download, your settings, 2 search sources, 1 feed and 2 bookmarks.', F.previewSentence(p));
   check('preview sentence for the spec example', F.previewSentence({ torrents: 12, downloads: 3, hasSettings: true, searchSources: 28, feeds: 0 }) === 'This backup has 12 torrents, 3 downloads, your settings and 28 search sources.');
-  check('empty backup says so', F.previewSentence({ torrents: 0, downloads: 0, hasSettings: false, searchSources: 0, feeds: 0 }) === 'This backup is empty.');
+  check('empty backup says so', F.previewSentence({ torrents: 0, downloads: 0, hasSettings: false, searchSources: 0, feeds: 0 }) === '此备份是空的。');
 
   // ---- Restore: duplicates, folders, paused, parts -------------------------------------------
   const calls = [];
@@ -1448,7 +1448,7 @@ async function main() {
 
     // Search sources: a key stays with the address it was saved for.
     search = { torznab: [{ id: 'mine', name: 'Mine', url: 'https://indexer.home.example/api' }] };
-    await io.applyPref('maglev.search.prefs.v2', { torznab: [{ id: 'mine', name: 'Mine', url: 'https://other.example/api' }, { id: 'new', name: 'New', url: 'https://new.example/api' }] });
+    await io.applyPref('maglev.search.prefs.v2', { torznab: [{ id: 'mine', name: 'Mine', url: 'https://other.example/api' }, { id: 'new', name: '新', url: 'https://new.example/api' }] });
     check('source restore preserves existing sources and keys, and avoids an orphan-key collision', search.torznab[0].url === 'https://indexer.home.example/api' && search.torznab[1].url === 'https://new.example/api' && search.torznab[1].id !== 'new' && deletedKeys.length === 0 && searchKeys.get('torznab.new') === 'ORPHAN_KEY');
 
     // Proxy: the name and password belong to the proxy they were typed for.
@@ -1509,9 +1509,9 @@ async function main() {
       const res = await I.restoreBackup(M.parseBackup(file).backup, new Set(parts), mk({ applyPref: io.applyPref }));
       return res.secretsRemoved.join();
     };
-    const open = { id: 'o', name: 'Open', url: 'https://open.example/rss?&cat=1' };
+    const open = { id: 'o', name: '打开', url: 'https://open.example/rss?&cat=1' };
     const keyed = { id: 'k', name: 'Private', url: 'https://t.example/rss?passkey=FAKE&cat=1' };
-    await said(JSON.stringify({ format: 'maglev-backup', v: 2, prefs: { [FEEDS]: [{ id: 'n', name: 'New', url: 'https://new.example/rss' }] } }), [open]);
+    await said(JSON.stringify({ format: 'maglev-backup', v: 2, prefs: { [FEEDS]: [{ id: 'n', name: '新', url: 'https://new.example/rss' }] } }), [open]);
     check('restoring feeds preserves existing feeds and adds new ones', phone.some((f) => f.id === 'o') && phone.some((f) => f.id === 'n'));
     const file = await saved([open, keyed]);
     check('feed key: never in the file', !file.includes('FAKE'));
@@ -1579,7 +1579,7 @@ async function main() {
   // ---- Wiring -------------------------------------------------------------------------------
   const screen = read('app/settings/backup.tsx');
   check('screen reads copy from constants/copy.ts', /backupCopy/.test(screen));
-  check('the restore confirm is Cancel then a filled red button that ignores a tap in its first half second', /<ButtonPair>\s*<Button\s+label=\{step\.confirming[\s\S]*?variant=\{step\.confirming \? 'dangerFilled' : 'primary'\}\s+guardKey=\{step\.confirming \? 'confirm' : undefined\}[\s\S]*?label="Cancel" variant="secondary"/.test(screen));
+  check('the restore confirm is Cancel then a filled red button that ignores a tap in its first half second', /<ButtonPair>\s*<Button\s+label=\{step\.confirming[\s\S]*?variant=\{step\.confirming \? 'dangerFilled' : 'primary'\}\s+guardKey=\{step\.confirming \? 'confirm' : undefined\}[\s\S]*?label="取消" variant="secondary"/.test(screen));
   check('screen has no raw colours', !/#[0-9a-fA-F]{3,8}\b/.test(screen));
   const { backupCopy: words } = await import('../constants/copy.ts');
   check('copy distinguishes saved passwords from credentials embedded in links',

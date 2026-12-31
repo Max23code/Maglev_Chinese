@@ -355,7 +355,7 @@ function SearchScreen() {
         if (!tabFocusedRef.current || leaving()) return;
         const selected = selectResolvedResult(ready, currentResult(busyKey), r, asked, latestUpdate.current);
         const source = selected.magnet;
-        if (!source) throw new Error('The search result changed. Tap Add again.');
+        if (!source) throw new Error('搜索结果已变化，请再点一次添加。');
         if (selected === ready && !r.magnet && !cached) resolvedMagnets.current.set(r.infoHash, source);
         // Stats: remember which source this came from for when it finishes.
         // A cached magnet comes with the stand-in key again, so the real hash is read from the magnet itself.
@@ -411,7 +411,7 @@ function SearchScreen() {
       setFollowing(null);
       showNotice({
         message: status === 'already' ? notices.search.alreadyFollowing(target.title) : notices.search.following(target.title),
-        actionLabel: 'Open Feeds',
+        actionLabel: '打开订阅',
         onAction: openFeeds,
       });
     },
@@ -603,11 +603,11 @@ function SearchScreen() {
       .catch(() => {});
   }, [solving, trimmed, category, providers, openNextCheck, publishUpdate]);
 
-  const fixLine = `${plural(challenged.length, 'source needs', 'sources need')} a quick check. They'll add more results.`;
-  const fixTitleText = challenged.length === 1 ? '1 source needs a quick check' : `${challenged.length} sources need a quick check`;
+  const fixLine = `${plural(challenged.length, 'source needs', 'sources need')}需要快速检查。它们会带来更多结果。`;
+  const fixTitleText = challenged.length === 1 ? '1 个源需要快速检查' : `${challenged.length} 个源需要快速检查`;
   const dismissFix = useCallback(() => {
     updatePrefs({ fixHintDismissedAt: Date.now() });
-    announce('Hidden for a day');
+    announce('已隐藏一天');
     focusView(inputRef.current);
   }, [updatePrefs]);
   // Said once per search, the first time the line shows.
@@ -647,7 +647,7 @@ function SearchScreen() {
   }, [providers, prefs.mirrorOverride, router]);
   const hideRefusal = useCallback((id: string) => {
     setHiddenRefusals((prev) => new Set(prev).add(keyOfRefusal(id)));
-    announce('Hidden');
+    announce('已隐藏');
     focusView(noteBtnRef.current ?? inputRef.current);
   }, [keyOfRefusal]);
   const showHint = showFix || refusedShown.length > 0;
@@ -666,9 +666,9 @@ function SearchScreen() {
           </View>
           <View style={styles.fixText} accessible accessibilityLabel={fixLine}>
             <Text style={styles.fixTitle}>{fixTitleText}</Text>
-            <Text style={styles.fixBody}>They'll add more results.</Text>
+            <Text style={styles.fixBody}>它们会带来更多结果。</Text>
           </View>
-          <Button label="Fix" variant="ghost" buttonRef={fixBtnRef} onPress={startFix} accessibilityLabel="Fix sources that need a quick check" />
+          <Button label="修复" variant="ghost" buttonRef={fixBtnRef} onPress={startFix} accessibilityLabel="修复需要快速检查的源" />
           <IconButton icon="close" size={16} onPress={dismissFix} accessibilityLabel="Dismiss" />
         </View>
         ) : null}
@@ -732,11 +732,11 @@ function SearchScreen() {
     if (searching || trimmed.length < MIN_QUERY || failed || (!update && !stopped)) return;
     if (spoken.current.end === reqId.current) return;
     spoken.current.end = reqId.current;
-    announce(shown.length === 0 ? 'No results' : plural(shown.length, 'result', 'results'));
+    announce(shown.length === 0 ? '无结果' : plural(shown.length, 'result', 'results'));
   }, [searching, trimmed, failed, update, stopped, shown.length]);
   const showRecents = focused && idle && recents.length > 0;
   useEffect(() => {
-    if (showRecents) announce(`Recent searches, ${recents.length}`);
+    if (showRecents) announce(`最近搜索，${recents.length}`);
     // Said when the list opens, not on each change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showRecents]);
@@ -753,7 +753,7 @@ function SearchScreen() {
   );
   const clearRecents = useCallback(() => {
     setRecents(clearRecentSearches());
-    announce('Recent searches cleared');
+    announce('已清除最近搜索');
     focusView(inputRef.current);
   }, []);
   const hasResults = (update?.results.length ?? 0) > 0;
@@ -768,7 +768,7 @@ function SearchScreen() {
           icon="search"
           title={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).title}
           body={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).body}
-          primary={{ label: 'Change sources', onPress: openProviders }}
+          primary={{ label: '更改源', onPress: openProviders }}
         />
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.idle}>
@@ -780,7 +780,7 @@ function SearchScreen() {
           />
           <View style={styles.disclaimerRow}>
             <PixelIcon name="shield" size={16} color={colors.textMuted} />
-            <Text style={styles.disclaimer}>Maglev doesn't host or index anything. You're responsible for what you download.</Text>
+            <Text style={styles.disclaimer}>Maglev 不托管也不索引任何内容。你需要对自己下载的内容负责。</Text>
           </View>
         </ScrollView>
       );
@@ -800,7 +800,7 @@ function SearchScreen() {
         icon="search"
         title={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).title}
         body={(enabledCount === 0 ? empty.search.noneOn : empty.search.noSource).body}
-        primary={{ label: 'Change sources', onPress: openProviders }}
+        primary={{ label: '更改源', onPress: openProviders }}
       />
     );
   } else {
@@ -857,8 +857,8 @@ function SearchScreen() {
           {searching ? (
             <>
               <View style={styles.summaryRow}>
-                <Text style={styles.summary}>{`Searching… ${answered} of ${total || eligible.length} sources`}</Text>
-                <Button label="Stop" variant="ghost" onPress={stop} accessibilityLabel="Stop searching" />
+                <Text style={styles.summary}>{`搜索中… ${answered}/${total || eligible.length} 个源`}</Text>
+                <Button label="Stop" variant="ghost" onPress={stop} accessibilityLabel="停止搜索" />
               </View>
               <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={[styles.trackFill, { width: `${Math.min(100, Math.round((answered / Math.max(1, total || eligible.length)) * 100))}%` }]} />
@@ -877,7 +877,7 @@ function SearchScreen() {
                       style={styles.noteBtn}
                       hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
                       accessibilityRole="button"
-                      accessibilityLabel={`${resultsSummary(shown.length, tally, stopped)}. Show which sources did not respond`}
+                      accessibilityLabel={`${resultsSummary(shown.length, tally, stopped)}。显示未响应的源`}
                     >
                       <Text style={[styles.note, srcLine.bad && styles.noteBad]} numberOfLines={1}>
                         {srcLine.text}
@@ -931,17 +931,17 @@ function SearchScreen() {
               onPress={() => openBrowser(router)}
               style={styles.browserBtn}
               accessibilityRole="button"
-              accessibilityLabel="Open the browser"
+              accessibilityLabel="打开浏览器"
             >
               <PixelIcon name="network" size={16} color={colors.text} />
-              <Text style={styles.browserText}>Browser</Text>
+              <Text style={styles.browserText}>浏览器</Text>
             </PressableScale>
           ) : null}
           <IconButton
             icon="filter"
             dot={needsCheckOn}
             onPress={openProviders}
-            accessibilityLabel={`Sources, ${prefs.enabled.length} on${needsCheckOn ? ', some need a quick check' : ''}`}
+            accessibilityLabel={`Sources, ${prefs.enabled.length} on${needsCheckOn ? '，有些需要快速检查' : ''}`}
           />
         </>
       }
@@ -950,7 +950,7 @@ function SearchScreen() {
         <TextField
           leadingIcon="search"
           clearable
-          clearLabel="Clear search"
+          clearLabel="清除搜索"
           size="lg"
           value={query}
           onChangeText={setQuery}
@@ -962,7 +962,7 @@ function SearchScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel="Search torrents"
+          accessibilityLabel="搜索种子"
           ref={inputRef}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -970,12 +970,11 @@ function SearchScreen() {
         <Reveal visible={showRecents}>
           {/* A scroll view with handled taps: a tap on a row registers before the field loses focus. */}
           <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={false} style={styles.recentsWrap}>
-            <View style={styles.recentsCard} accessibilityLabel="Recent searches">
+            <View style={styles.recentsCard} accessibilityLabel="最近搜索">
               <View style={styles.recentsHead}>
                 <Text style={styles.sectionLabel} accessibilityRole="header">
-                  Recent
-                </Text>
-                <Button label="Clear" variant="ghost" onPress={clearRecents} accessibilityLabel="Clear recent searches" />
+                  最近</Text>
+                <Button label="Clear" variant="ghost" onPress={clearRecents} accessibilityLabel="清除最近搜索" />
               </View>
               {recents.map((r) => (
                 <View key={r} style={styles.recentRow}>
@@ -999,14 +998,14 @@ function SearchScreen() {
                       {r}
                     </Text>
                   </PressableScale>
-                  <IconButton icon="close" size={16} onPress={() => removeRecent(r)} accessibilityLabel={`Remove ${r} from recent searches`} />
+                  <IconButton icon="close" size={16} onPress={() => removeRecent(r)} accessibilityLabel={`从最近搜索中移除 ${r}`} />
                 </View>
               ))}
             </View>
           </ScrollView>
         </Reveal>
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Category">
+      <View accessibilityRole="radiogroup" accessibilityLabel="分类">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll} contentContainerStyle={styles.chips}>
         {categories.map((c) => (
           <Chip key={c} role="radio" label={CATEGORY_LABEL[c]} selected={c === category} onPress={() => updatePrefs({ lastCategory: c })} />
@@ -1085,11 +1084,11 @@ function SearchScreen() {
           if (url) openBrowser(router, { url });
         }}
       />
-      <Sheet visible={!!confirm} onClose={() => setConfirm(null)} title="Add from a risky source?" subtitle={confirm?.reason}>
+      <Sheet visible={!!confirm} onClose={() => setConfirm(null)} title="从有风险的源添加？" subtitle={confirm?.reason}>
         <View style={styles.confirmActions}>
           <ButtonPair>
             <Button
-              label="Add anyway"
+              label="仍然添加"
               fullWidth
               onPress={() => {
                 const r = confirm?.result;
@@ -1097,7 +1096,7 @@ function SearchScreen() {
                 if (r) void handleAdd(r);
               }}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setConfirm(null)} />
+            <Button label="取消" variant="secondary" fullWidth onPress={() => setConfirm(null)} />
           </ButtonPair>
         </View>
       </Sheet>

@@ -13,30 +13,30 @@ export default function PowerSettings() {
   const p = settings.power;
   const set = (patch: Partial<typeof p>) => updateSettings((prev) => ({ power: { ...prev.power, ...patch } }));
   return (
-    <SettingsPage title="Power">
+    <SettingsPage title="电源">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
-          title="Charging only"
-          subtitle="Download only while plugged in."
-          accessory={<Toggle value={p.downloadOnlyWhileCharging} onValueChange={(v) => set({ downloadOnlyWhileCharging: v })} accessibilityLabel="Charging only" />}
+          title="仅充电时"
+          subtitle="仅在插入电源时下载。"
+          accessory={<Toggle value={p.downloadOnlyWhileCharging} onValueChange={(v) => set({ downloadOnlyWhileCharging: v })} accessibilityLabel="仅充电时" />}
         />
       </Card>
       <Card>
         <SliderSetting
-          label="Pause below"
-          caption="Downloads pause when the battery drops under this level."
+          label="低于此值时暂停"
+          caption="电量低于此值时暂停下载。"
           stops={CUTOFF_STOPS}
           value={p.batteryCutoffThreshold}
-          format={(v) => (v === 0 ? 'Off' : `${v}%`)}
+          format={(v) => (v === 0 ? '关闭' : `${v}%`)}
           onChange={(v) => set({ batteryCutoffThreshold: v })}
           typing={{
-            title: 'Pause below',
-            subtitle: 'Enter a battery level from 0 to 100. 0 turns it off.',
+            title: '低于此值时暂停',
+            subtitle: '输入 0 到 100 的电量值。输入 0 可关闭。',
             unit: '%',
             toText: String,
             parse: (raw) => parseIntIn(raw, 0, 100),
-            error: 'Enter a whole number from 0 to 100.',
+            error: '请输入 0 到 100 的整数。',
           }}
         />
       </Card>

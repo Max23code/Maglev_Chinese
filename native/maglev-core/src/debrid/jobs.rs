@@ -251,13 +251,13 @@ fn sign_in_error(service: Service) -> EngineError {
 
 /// A create is on its way and its answer decides what the row may do next.
 fn waiting_for_answer(service: Service) -> EngineError {
-    EngineError::new(ErrorCode::InvalidState, format!("Waiting for {} to answer. Try again in a minute.", service.display()))
+    EngineError::new(ErrorCode::InvalidState, format!("正在等待 {} 应答。请一分钟后重试。", service.display()))
 }
 
 /// Check before reducing a magnet to its hash or sending it to a service.
 pub(crate) fn check_debrid_source(source: &str) -> Result<(), EngineError> {
     if crate::source::restricted_magnet(source) {
-        return Err(EngineError::new(ErrorCode::InvalidSource, "This link can only be downloaded directly."));
+        return Err(EngineError::new(ErrorCode::InvalidSource, "该链接只能直接下载。"));
     }
     Ok(())
 }
@@ -632,7 +632,7 @@ impl DebridJobs {
     pub(super) fn no_key_error(&self, svc: Service) -> EngineError {
         if self.is_checking(svc) {
             let n = svc.display();
-            return EngineError::new(ErrorCode::InvalidState, format!("Maglev is still checking your {n} account. Try again in a moment."));
+            return EngineError::new(ErrorCode::InvalidState, format!("Maglev 仍在检查你的 {n} 账户。请稍后重试。"));
         }
         sign_in_error(svc)
     }
@@ -651,7 +651,7 @@ impl DebridJobs {
             return Err(sign_in_error(svc));
         }
         if !save_credential() {
-            return Err(EngineError::internal("Maglev couldn't keep the key safe on this phone"));
+            return Err(EngineError::internal("Maglev 无法在此手机上安全保存密钥"));
         }
         self.install(svc, key, true, account_id, Some(plan));
         Ok(())
@@ -721,7 +721,7 @@ impl DebridJobs {
             Parsed::Magnet(m) => m.info_hash,
             // A web address or a .torrent file's hash needs the torrent engine; a later part reads it. Until then
             // only magnets go through a service.
-            _ => return Err(EngineError::new(ErrorCode::Unsupported, format!("{} only takes magnet links for now", svc.display()))),
+            _ => return Err(EngineError::new(ErrorCode::Unsupported, format!("{} 目前仅支持磁力链接", svc.display()))),
         };
         if let Some(existing) = inner.jobs.values().find(|j| j.infohash == hash && !j.phase.is_over()) {
             return Err(EngineError::duplicate(existing.id.clone()));
@@ -760,7 +760,7 @@ impl DebridJobs {
         if self.apply(id, ev) {
             Ok(())
         } else {
-            Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))
+            Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"))
         }
     }
 
@@ -799,7 +799,7 @@ impl DebridJobs {
                 return Err(crate::transfer_instance::stale());
             }
             if !job.apply(Event::Cancel, policy) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"));
             }
             if let Some((_, instances)) = selected {
                 for child in &mut job.children {
@@ -840,7 +840,7 @@ impl DebridJobs {
         // between the add and the step to `cancelling`. When the poller itself hands over (the "Use Maglev" setting),
         // the job is already marked busy by it.
         if !self.busy.lock().insert(id.to_string()) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Try again when the transfer stops"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "请在传输停止后重试"));
         }
         let out = self.hand_over(id);
         self.busy.lock().remove(id);
@@ -852,10 +852,10 @@ impl DebridJobs {
             let inner = self.inner.lock();
             let job = inner.jobs.get(id).ok_or_else(EngineError::not_found)?;
             if !(job.phase.is_stopped() || job.phase == Phase::Cloud) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"));
             }
             if job.retained_selection || !job.children.is_empty() {
-                return Err(EngineError::new(ErrorCode::InvalidState, "This would restart the whole torrent"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "这会重新启动整个种子"));
             }
             (job.source.clone(), job.folder.clone())
         };
@@ -874,7 +874,7 @@ impl DebridJobs {
     pub async fn refresh_link(&self, id: &str, now_ms: i64) -> Result<(), EngineError> {
         let job = self.get(id).ok_or_else(EngineError::not_found)?;
         if !matches!(job.phase, Phase::Downloading | Phase::Ready) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"));
         }
         check_debrid_source(&job.source)?;
         for c in &job.children {
@@ -897,7 +897,7 @@ impl DebridJobs {
                 None => return Err(EngineError::not_found()),
                 Some(j) if j.phase.is_over() && j.sent && self.busy.lock().contains(id) => return Err(waiting_for_answer(j.service)),
                 Some(j) if !j.phase.is_over() => {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"))
+                    return Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"))
                 }
                 Some(j) => {
                     // The row goes, the minute of a create that got no answer does not.
@@ -924,7 +924,7 @@ impl DebridJobs {
         if j.source.trim_start().to_ascii_lowercase().starts_with("magnet:") {
             Ok(j.source)
         } else {
-            Err(EngineError::new(ErrorCode::Unsupported, "This transfer has no magnet link"))
+            Err(EngineError::new(ErrorCode::Unsupported, "该传输没有磁力链接"))
         }
     }
 
@@ -935,7 +935,7 @@ impl DebridJobs {
                 let gone = j.phase == Phase::Failed
                     && j.error.as_ref().is_some_and(|e| matches!(e.code.as_str(), "DEBRID_GONE" | "DEBRID_OTHER_ACCOUNT" | "DEBRID_ACCOUNT_UNKNOWN"));
                 if !gone {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "This transfer can't do that right now"));
+                    return Err(EngineError::new(ErrorCode::InvalidState, "该传输目前无法执行此操作"));
                 }
                 check_debrid_source(&j.source)?;
                 if j.sent && self.busy.lock().contains(id) {
@@ -1025,7 +1025,7 @@ impl DebridJobs {
         let job = inner.jobs.get(id).ok_or_else(EngineError::not_found)?;
         let mut next = job.clone();
         let pol = self.policy();
-        let invalid = || EngineError::new(ErrorCode::InvalidArgument, "Pick files from this transfer");
+        let invalid = || EngineError::new(ErrorCode::InvalidArgument, "请从此传输中选择文件");
         if job.phase == Phase::Ready && job.needs_choice() {
             let chosen = keys.unwrap_or_else(|| job.files.iter().map(|f| f.key.clone()).collect());
             let mut available: HashSet<_> = job.files.iter().map(|f| &f.key).collect();
@@ -1038,13 +1038,13 @@ impl DebridJobs {
                 return Err(EngineError::duplicate(other.id.clone()));
             }
             if !self.can_extend(job, &pol) || !next.apply(Event::MoreFiles(keys.ok_or_else(invalid)?), &pol) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "This selection is no longer available"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "该选择已不可用"));
             }
         }
         let before = inner.jobs.insert(id.to_string(), next).unwrap();
         if self.try_save(&inner).is_err() {
             inner.jobs.insert(id.to_string(), before);
-            return Err(EngineError::internal("Couldn't save the file selection"));
+            return Err(EngineError::internal("无法保存文件选择"));
         }
         Ok(())
     }
@@ -2753,7 +2753,7 @@ mod tests {
                 if let Some(f) = self.on_start_child.lock().as_ref() {
                     f();
                 }
-                return Err(EngineError::new(code, "start failed"));
+                return Err(EngineError::new(code, "启动失败"));
             }
             let id = format!("dl_{}", self.children.lock().len() + 1);
             self.children.lock().insert(id.clone(), ChildState::Running);
@@ -2774,7 +2774,7 @@ mod tests {
                     f();
                 }
                 if !current() {
-                    return Err(EngineError::new(ErrorCode::InvalidState, "Session changed"));
+                    return Err(EngineError::new(ErrorCode::InvalidState, "会话已更改"));
                 }
                 if fail.is_none() {
                     self.children.lock().insert(download_id.to_string(), ChildState::Running);
@@ -2812,7 +2812,7 @@ mod tests {
             }
             let mut children = self.children.lock();
             match children.get(id) {
-                Some(ChildState::Finished) => Err(EngineError::new(ErrorCode::InvalidState, "This download has finished")),
+                Some(ChildState::Finished) => Err(EngineError::new(ErrorCode::InvalidState, "该下载已完成")),
                 None | Some(ChildState::Gone) => Err(EngineError::not_found()),
                 _ => {
                     children.remove(id);
@@ -7981,7 +7981,7 @@ mod tests {
         assert!(r.jobs.busy.lock().insert(id.clone()));
         let err = r.jobs.hand_to_torrent(&id).unwrap_err();
         assert_eq!(err.code, ErrorCode::InvalidState);
-        assert_eq!(err.message, "Try again when the transfer stops");
+        assert_eq!(err.message, "请在传输停止后重试");
         assert_eq!(only_job(&r).phase, Phase::Cloud);
         assert!(r.jobs.busy.lock().remove(&id));
         r.jobs.hand_to_torrent(&id).unwrap();

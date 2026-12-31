@@ -191,7 +191,7 @@ export default function DebridScreen() {
   // A cold start from a notification lands here before the engine's first list: wait for it rather than say "gone".
   if (id && !job && !listsLive) {
     return (
-      <Screen title="Transfer" onBack={goBack}>
+      <Screen title="传输" onBack={goBack}>
         <Text style={[styles.hint, styles.content]}>{copy.loading}</Text>
       </Screen>
     );
@@ -199,7 +199,7 @@ export default function DebridScreen() {
 
   if (!id || !job || !row) {
     return (
-      <Screen title="Transfer" onBack={goBack}>
+      <Screen title="传输" onBack={goBack}>
         <EmptyBlock icon="warning" error title={copy.missingTitle} body={copy.missingBody} primary={{ label: copy.back, onPress: goBack }} />
       </Screen>
     );
@@ -238,7 +238,7 @@ export default function DebridScreen() {
       {headerAction ? (
         <IconButton icon={headerAction.icon} accessibilityLabel={headerAction.label} onPress={() => void run(headerAction.kind)} />
       ) : null}
-      <IconButton icon="more" accessibilityLabel="More options" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
+      <IconButton icon="more" accessibilityLabel="更多选项" pressableRef={moreRef} onPress={() => setMoreOpen(true)} />
     </>
   );
 
@@ -309,7 +309,7 @@ export default function DebridScreen() {
         ListHeaderComponent={
           <View>
             <View style={styles.nameRow}>
-              <LongName name={job.name || 'Torrent'} heading accessibilityLabel={`${job.name}, ${status.text}`} />
+              <LongName name={job.name || '种子'} heading accessibilityLabel={`${job.name}, ${status.text}`} />
               <View style={styles.viaRow}>
                 <PixelIcon name="cloud" size={16} color={colors.textMuted} />
                 <Text style={styles.via}>{debridRowCopy.via(svc)}</Text>
@@ -323,8 +323,8 @@ export default function DebridScreen() {
               indeterminate={bar.indeterminate}
               tone={bar.tone}
               flow={job.phase === 'downloading' && totals.downBps > 0 ? 'debrid' : null}
-              barLabel="Transfer progress"
-              accessibilityLabel={`${status.lead}, ${bar.indeterminate ? 'in progress' : `${pct} percent`}`}
+              barLabel="传输进度"
+              accessibilityLabel={`${status.lead}, ${bar.indeterminate ? '进行中' : `${pct} percent`}`}
             />
 
             {job.phase === 'ask' ? (
@@ -353,8 +353,8 @@ export default function DebridScreen() {
                 ))}
                 {doneOne ? (
                   <ButtonPair keepOrder>
-                    <Button label="Share" icon="share" variant="secondary" fullWidth disabled={busy} onPress={() => void run('share')} />
-                    <Button label="Open folder" icon="folder" variant="secondary" fullWidth disabled={busy} onPress={() => void run('openFolder')} />
+                    <Button label="分享" icon="share" variant="secondary" fullWidth disabled={busy} onPress={() => void run('share')} />
+                    <Button label="打开文件夹" icon="folder" variant="secondary" fullWidth disabled={busy} onPress={() => void run('openFolder')} />
                   </ButtonPair>
                 ) : null}
               </View>
@@ -362,7 +362,7 @@ export default function DebridScreen() {
 
             {remaining.length > 0 ? (
               <View style={styles.block}>
-                <Button label={adding ? 'Cancel' : copy.moreFiles} variant="secondary" fullWidth disabled={busy} onPress={() => setAddingTo(adding ? null : job.id)} />
+                <Button label={adding ? '取消' : copy.moreFiles} variant="secondary" fullWidth disabled={busy} onPress={() => setAddingTo(adding ? null : job.id)} />
               </View>
             ) : null}
             <SectionHeader title={adding ? copy.moreFiles : copy.filesHeading} />
@@ -383,7 +383,7 @@ export default function DebridScreen() {
         }
       />
 
-      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title={job.name || 'Torrent'} returnFocusRef={moreRef}>
+      <Sheet visible={moreOpen} onClose={() => setMoreOpen(false)} title={job.name || '种子'} returnFocusRef={moreRef}>
         {job.phase === 'done' || job.retainedSelection ? (
           <ListRow title={copy.manageCopy(svc)} icon="cloud" onPress={() => {
             setMoreOpen(false);

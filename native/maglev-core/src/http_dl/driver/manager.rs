@@ -428,7 +428,7 @@ impl Downloads {
         }
         let records = inner.records.values().map(|row| persisted(if row.id == id { &next } else { row })).collect();
         if !self.write_snapshot(records, &inner.news) {
-            return Err(EngineError::new(ErrorCode::StorageUnavailable, "Couldn't save the new link. Try again."));
+            return Err(EngineError::new(ErrorCode::StorageUnavailable, "无法保存新链接。请重试。"));
         }
         publish(live);
         live.sidecar_changed();
@@ -466,7 +466,7 @@ impl Downloads {
         news.register(&id, false, "h");
         let downloads = inner.records.values().chain(std::iter::once(&rec)).map(persisted).collect();
         if !self.write_snapshot(downloads, &news) {
-            return Err(EngineError::internal("Couldn't save this download. Try again."));
+            return Err(EngineError::internal("无法保存该下载。请重试。"));
         }
         inner.live.insert(id.clone(), live);
         inner.records.insert(id.clone(), rec);
@@ -663,7 +663,7 @@ impl Downloads {
         }
         let c = build_client_with(proxy.as_deref(), scope.clone(), loopback_direct).map_err(|e| {
             warn!("download client failed: {e}");
-            EngineError::new(ErrorCode::Network, "The download client couldn't start. Check the proxy address.")
+            EngineError::new(ErrorCode::Network, "下载客户端无法启动。请检查代理地址。")
         })?;
         clients.insert((proxy, scope, loopback_direct), c.clone(), 16);
         Ok(c)
@@ -761,7 +761,7 @@ impl Downloads {
     pub async fn allow_lan_host(self: &Arc<Self>, id: &str) -> Result<(), EngineError> {
         let s = self.state_of(id).ok_or_else(EngineError::not_found)?;
         if s != State::Error(DlError::LanAddress) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This download doesn't need that"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该下载不需要此操作"));
         }
         self.update(id, |r, _| {
             r.allow_lan = true;

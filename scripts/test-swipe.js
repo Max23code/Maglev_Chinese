@@ -27,15 +27,15 @@ function check(name, cond, extra) {
   const base = { busy: false, selectionMode: false, enabled: true };
 
   console.log('[plan]');
-  const pause = { kind: 'pause', label: 'Pause' };
-  const resume = { kind: 'resume', label: 'Resume' };
-  check('running: Pause right, Remove left', JSON.stringify(swipePlan({ ...base, action: pause })) === '{"right":{"kind":"pause","label":"Pause"},"left":true}');
+  const pause = { kind: 'pause', label: '暂停' };
+  const resume = { kind: 'resume', label: '继续' };
+  check('running: Pause right, Remove left', JSON.stringify(swipePlan({ ...base, action: pause })) === '{"right":{"kind":"pause","label":"暂停"},"left":true}');
   check('paused: Resume right, Remove left', swipePlan({ ...base, action: resume }).right.kind === 'resume' && swipePlan({ ...base, action: resume }).left);
   check('failed torrent: Retry is a Resume swipe', swipePlan({ ...base, action: { kind: 'resume', label: 'Retry' } }).right.label === 'Retry');
   for (const kind of ['open', 'keepTrying', 'resumeAnyway', 'freeSpace', 'setting', 'retry', 'newLink', 'pickFolder']) {
     check(`${kind} button never becomes a right swipe`, swipePlan({ ...base, action: { kind, label: 'x' } }).right === null);
   }
-  check('finished (Open): no right swipe, Remove left stays', swipePlan({ ...base, action: { kind: 'open', label: 'Open' } }).left === true);
+  check('finished (Open): no right swipe, Remove left stays', swipePlan({ ...base, action: { kind: 'open', label: '打开' } }).left === true);
   check('no button: Remove only', (() => { const p = swipePlan({ ...base, action: null }); return p.right === null && p.left; })());
   check('busy row: nothing', swipePlan({ ...base, action: pause, busy: true }).right === null && !swipePlan({ ...base, action: pause, busy: true }).left);
   check('moving files: no Remove, Pause rule unchanged', !swipePlan({ ...base, action: null, moving: true }).left);

@@ -78,8 +78,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     const prefs = { privateBrowsing: true };
     const browserAction = vm.runInNewContext(js + "\nbutton('browser')", {
       prefs, privatePage: true, getBrowserPrefs: () => prefs, url: 'https://example.test/private',
-      signInCopy: { openInBrowser: 'Browser' }, BROWSER_ACTION_ACCESSIBILITY_LABEL: 'Open in browser',
-      C: { back: 'Back' }, onClose: () => actions.push('close'), router: {},
+      signInCopy: { openInBrowser: '浏览器' }, BROWSER_ACTION_ACCESSIBILITY_LABEL: '在浏览器中打开',
+      C: { back: '返回' }, onClose: () => actions.push('close'), router: {},
       openBrowser: (_, { url }) => actions.push(url),
     });
     browserAction.onPress();
@@ -249,7 +249,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     title: 'Clip', id: 'c', extractor_key: 'Youtube',
     formats: [{ format_id: 's1', url: 'https://a.test/s1.mp4', ext: 'mp4', vcodec: 'avc1.4D401F', acodec: 'mp4a.40.2', height: 360, width: 640, protocol: 'https' }],
   });
-  check('exact single: Audio only with no size is a dash', unknownExtract.options[1].label === 'Audio only · —', unknownExtract.options[1].label);
+  check('exact single: Audio only with no size is a dash', unknownExtract.options[1].label === '仅音频 · —', unknownExtract.options[1].label);
 
   // ---- a size from a page off the list (the generic reader) is a guess: every label gets "~", nothing is ranged on it
   const generic = V.buildVideoSiteInfo({ ...fixture('youtube'), extractor_key: 'Generic', webpage_url: 'https://blog.example.net/post' });
@@ -269,7 +269,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('youllGet: M4A taken out of a video says downloads ~', DO.youllGet({ mode: 'audio', picked: pickOf(exactSingle.options[1]), soundLanguage: null, soundQuality: null, subtitleCount: 0 }) === 'M4A audio · downloads ~4.8 MB');
   check('youllGet: the m4a stream itself is plain', DO.youllGet({ mode: 'audio', picked: pickOf(aud), soundLanguage: null, soundQuality: 'normal', subtitleCount: 0 }) === 'M4A audio, Normal quality · 9.8 MB');
   const mp3Est = DO.mp3EstBytes('small', 600);
-  check('youllGet: MP3 is an estimate with "~", and a dash row when the length is unknown', DO.youllGet({ mode: 'audio', picked: { height: null, estBytes: mp3Est, sizeExact: false }, soundLanguage: null, soundQuality: null, subtitleCount: 0, mp3: 'small' }) === 'MP3 audio, Small quality · ~9.3 MB' && DO.mp3RowLabel(mp3Est) === 'Audio only · ~9.3 MB' && DO.mp3RowLabel(null) === 'Audio only · —');
+  check('youllGet: MP3 is an estimate with "~", and a dash row when the length is unknown', DO.youllGet({ mode: 'audio', picked: { height: null, estBytes: mp3Est, sizeExact: false }, soundLanguage: null, soundQuality: null, subtitleCount: 0, mp3: 'small' }) === 'MP3 audio, Small quality · ~9.3 MB' && DO.mp3RowLabel(mp3Est) === 'Audio only · ~9.3 MB' && DO.mp3RowLabel(null) === '仅音频 · —');
   check('mobileDataLine: an estimate has "~", an exact size does not', CP.mobileDataLine(true, false, 5000000, false) === "You're on mobile data. This is ~4.8 MB." && CP.mobileDataLine(true, false, 5000000) === "You're on mobile data. This is 4.8 MB.");
   check('download options: MP3 mode shows the MP3 estimate on the card, and Audio has no Small/Normal sound chips', /mp3Mode \? mp3RowLabel\(mp3Est\)/.test(read('app/download-options.tsx')) && /const showSoundQuality = !audioMode && /.test(read('app/download-options.tsx')));
   check('combined-site audioOptions is empty', x.audioOptions.length === 0 && ig.audioOptions.length === 0);
@@ -277,7 +277,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   // ---- dubbed video: every language kept, original first, sound quality follows the language
   const dub = (id, lang, pref, abr, note) => ({ format_id: id, url: `https://a.test/${id}.m4a`, ext: 'm4a', vcodec: 'none', acodec: 'mp4a.40.2', audio_channels: 2, abr, tbr: abr, filesize: abr * 1000, language: lang, language_preference: pref, format_note: note ?? '', protocol: 'https' });
   const dubbed = {
-    title: 'Dubbed', id: 'd', duration: 60, extractor_key: 'Youtube',
+    title: '配音', id: 'd', duration: 60, extractor_key: 'Youtube',
     formats: [
       dub('139-es', 'es', -1, 48), dub('140-es', 'es', -1, 129), dub('139-en', 'en', 10, 48), dub('140-en', 'en', 10, 129),
       dub('140-hi', 'hi', -1, 129), dub('140-ad', 'en', -10, 129, 'English - audio description'),
@@ -288,8 +288,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const d0 = V.buildVideoSiteInfo(dubbed);
   check('dubbed: every language is kept', d0.audioTracks.length === 4, d0.audioTracks.map((t) => t.key));
   check('dubbed: the original comes first and is the default', d0.audioTracks[0].isOriginal && d0.trackKey === 'en' && d0.options[0].audio.url.endsWith('140-en.m4a'));
-  check('dubbed: audio description comes last', d0.audioTracks[3].isDescription && V.soundLanguageTag(d0.audioTracks[3]) === 'Audio description');
-  check('dubbed: Original only at rank 10, other ranked tracks are Dubbed', V.soundLanguageLabel(d0.audioTracks[0]) === 'English (original)' && d0.audioTracks.filter((t) => V.soundLanguageTag(t) === 'Dubbed').length === 2);
+  check('dubbed: audio description comes last', d0.audioTracks[3].isDescription && V.soundLanguageTag(d0.audioTracks[3]) === '音频描述');
+  check('dubbed: Original only at rank 10, other ranked tracks are Dubbed', V.soundLanguageLabel(d0.audioTracks[0]) === 'English (original)' && d0.audioTracks.filter((t) => V.soundLanguageTag(t) === '配音').length === 2);
   const dEs = V.buildVideoSiteInfo(dubbed, { track: 'es' });
   check('dubbed: picking Spanish uses its tracks for every row', dEs.options.filter((o) => !o.audioOnly).every((o) => o.audio.url.includes('-es')) && dEs.options.find((o) => o.audioOnly).video.url.endsWith('140-es.m4a'));
   const hi = d0.audioTracks.find((t) => t.key === 'hi');
@@ -344,7 +344,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   // What this phone decodes (getPlaybackSupport): each height takes the picture it plays best, and says when none plays.
   const phone = (o) => ({ avc: 'hardware', hevc: 'hardware', hevc10: 'none', av1: 'none', av1_10: 'none', vp9: 'hardware', vp9_10: 'none', dolbyVision: 'none', hdr10: false, hdr10plus: false, hlg: false, ...o });
   const ids = (info) => info.options.filter((o) => !o.audioOnly).map((o) => `${o.height}:${o.id}${o.wontPlay ? '!' : ''}`).join();
-  check('playable: decodeLevelOf reads each codec and its 10-bit profile from the probe', [['avc1.640028', 'avc'], ['vp9', 'vp9'], ['vp09.00.41.08', 'vp9'], ['vp9.2', 'vp9_10'], ['vp09.02.51.10', 'vp9_10'], ['av01.0.09M.08', 'av1'], ['av01.0.13M.10', 'av1_10'], ['hvc1.1.6.L120', 'hevc'], ['hvc1.2.4.L153', 'hevc10']].every(([c, k]) => V.decodeLevelOf(c, phone({ [k]: 'software' })) === 'software') && V.decodeLevelOf('vp8', phone({})) === 'unknown' && V.decodeLevelOf('avc1.640028', null) === 'unknown');
+  check('playable: decodeLevelOf reads each codec and its 10-bit profile from the probe', [['avc1.640028', 'avc'], ['vp9', 'vp9'], ['vp09.00.41.08', 'vp9'], ['vp9.2', 'vp9_10'], ['vp09.02.51.10', 'vp9_10'], ['av01.0.09M.08', 'av1'], ['av01.0.13M.10', 'av1_10'], ['hvc1.1.6.L120', 'hevc'], ['hvc1.2.4.L153', 'hevc10']].every(([c, k]) => V.decodeLevelOf(c, phone({ [k]: 'software' })) === 'software') && V.decodeLevelOf('vp8', phone({})) === '未知' && V.decodeLevelOf('avc1.640028', null) === '未知');
   const ytOld = V.buildVideoSiteInfo(fixture('youtube'), {}, phone({ vp9: 'none' }));
   check('playable: no probe lists exactly as before', ids(V.buildVideoSiteInfo(fixture('youtube'), {}, null)) === ids(V.buildVideoSiteInfo(fixture('youtube'))) && !ids(V.buildVideoSiteInfo(fixture('youtube'))).includes('!'));
   check('playable: heights only VP9 and AV1 reach are marked when the phone decodes neither; H.264 heights still play', ids(ytOld).startsWith('2160:315+140!,1440:308+140!,1080:299+140,'), ids(ytOld));
@@ -356,8 +356,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const singleOff = V.buildVideoSiteInfo({ formats: [m4a, ytf('j', 'avc1.640028', 720, 1500), { ...ytf('one', 'av01.0.05M.08', 720, 2000), acodec: 'mp4a.40.2' }] }, {}, phone({}));
   check('playable: a single file the phone cannot decode loses its height to a joined picture that plays', ids(singleOff) === '720:j+140', ids(singleOff));
   const kPick = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoSiteInfo.kt');
-  check('playable: Kotlin ranks by the probe the same way, and its pick and the callers use it', /fun decodeLevel\(vcodec: String\?, support: Map<String, Any\?>\?\)/.test(kPick) && /PLAY_ORDER = mapOf\("hardware" to 0, "unknown" to 1, "software" to 2, "none" to 3\)/.test(kPick) && /filter \{ !it\.wontPlay \}\.ifEmpty \{ pictures \}/.test(kPick) && (ktUnder('modules/maglev-engine/android/src/main/java/com/maglev/engine').match(/VideoSiteInfo\.build\([^\n]*CodecProbe\.get\(/g) ?? []).length === 3);
-  check('playable: the bridge answers vp9_10 too, unknown when the probe fails', /vp9_10: 'unknown'/.test(read('modules/maglev-engine/src/MaglevNativeBridge.ts')) && /"vp9_10" to level\(decoders\(VP9, VP9_10\)\)/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/CodecProbe.kt')));
+  check('playable: Kotlin ranks by the probe the same way, and its pick and the callers use it', /fun decodeLevel\(vcodec: String\?, support: Map<String, Any\?>\?\)/.test(kPick) && /PLAY_ORDER = mapOf\("hardware" to 0, "未知" to 1, "software" to 2, "none" to 3\)/.test(kPick) && /filter \{ !it\.wontPlay \}\.ifEmpty \{ pictures \}/.test(kPick) && (ktUnder('modules/maglev-engine/android/src/main/java/com/maglev/engine').match(/VideoSiteInfo\.build\([^\n]*CodecProbe\.get\(/g) ?? []).length === 3);
+  check('playable: the bridge answers vp9_10 too, unknown when the probe fails', /vp9_10: '未知'/.test(read('modules/maglev-engine/src/MaglevNativeBridge.ts')) && /"vp9_10" to level\(decoders\(VP9, VP9_10\)\)/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/CodecProbe.kt')));
   const hdrInfo = V.buildVideoSiteInfo({ title: 'Sky', formats: [m4a, ytf('s', 'vp09.00.51.08', 2160, 9000), ytf('h', 'vp09.02.51.10', 2160, 12000, { dynamic_range: 'HDR10' }), ytf('t', 'av01.0.13M.10', 2160, 9500), ytf('d', 'avc1.640028', 1080, 3000, { dynamic_range: 'HDR10' }), ytf('p', 'avc1.640028', 720, 1500), ytf('u', 'vp9.2', 1080, 6000, { dynamic_range: 'HDR10', ext: 'webm' }), ytf('lo', 'vp9.2', 720, 3000, { dynamic_range: 'HDR10', ext: 'webm' })] });
   const hdrRows = hdrInfo.options.filter((o) => !o.audioOnly);
   check('HDR: an HDR10 VP9 picture is its own row under the SDR row of its height; 10-bit AV1 the site does not call HDR, HDR H.264 and HDR below 1080p are not offered', hdrRows.map((o) => o.id).join() === 's+140,h+140,u+140,p+140', hdrRows.map((o) => o.id));
@@ -397,7 +397,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   // ---- names, headers, `parts` options
   check('base name has the height', V.suggestedBaseName(yt, top) === `${yt.title} 1080p`);
   check('base name without a height is the title', V.suggestedBaseName(yt, aud) === yt.title);
-  check('base name falls back to the site and id, then Video', V.suggestedBaseName({ ...ig, title: '', id: 'abc' }, ig.options[0]) === 'Instagram abc' && V.suggestedBaseName({ ...ig, title: '', id: '', site: '' }, ig.options[0]) === 'Video');
+  check('base name falls back to the site and id, then Video', V.suggestedBaseName({ ...ig, title: '', id: 'abc' }, ig.options[0]) === 'Instagram abc' && V.suggestedBaseName({ ...ig, title: '', id: '', site: '' }, ig.options[0]) === '视频');
   const hdr = V.engineHeaders({ url: 'https://a.test', size: null, headers: { 'user-agent': 'UA', Referer: 'https://r.test', Accept: 'x', 'Sec-Fetch-Mode': 'navigate' } });
   check('only the headers the engine understands are sent', JSON.stringify(hdr) === JSON.stringify({ 'User-Agent': 'UA', Referer: 'https://r.test' }), hdr);
   const tagged = fixture('youtube');
@@ -417,8 +417,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const M = V.VIDEO_SITE_MESSAGES;
   check('login error says who shows it and answers on Download options (Open), not the browser', /signed in/.test(M.SITE_NEEDS_LOGIN) && !V.errorOffersBrowser('SITE_NEEDS_LOGIN') && V.videoSiteErrorAction('SITE_NEEDS_LOGIN').primary === 'open');
   check('unsupported site offers the browser', V.errorOffersBrowser('SITE_NOT_SUPPORTED') && /Open it in Maglev's browser/.test(M.SITE_NOT_SUPPORTED));
-  check('a failed read offers Try again, not the browser', !V.errorOffersBrowser('SITE_FAILED') && M.SITE_FAILED === "Couldn't read this video. Try again.");
-  check('the words come from the code, never from a message; an unknown code falls back', V.videoSiteErrorMessage('SITE_FAILED', { message: 'Custom' }) === M.SITE_FAILED && V.videoSiteErrorMessage('SITE_NEEDS_LOGIN', {}) === M.SITE_NEEDS_LOGIN && V.videoSiteErrorMessage('???') === M.SITE_FAILED && V.videoSiteErrorMessage(undefined) === M.SITE_FAILED && V.videoSiteErrorMessage('SIGN_IN_MISSING', { site: 'x.com', source: 'file' }) === 'The cookies file you imported has nothing for x.com.');
+  check('a failed read offers Try again, not the browser', !V.errorOffersBrowser('SITE_FAILED') && M.SITE_FAILED === "无法读取此视频。请重试。");
+  check('the words come from the code, never from a message; an unknown code falls back', V.videoSiteErrorMessage('SITE_FAILED', { message: '自定义' }) === M.SITE_FAILED && V.videoSiteErrorMessage('SITE_NEEDS_LOGIN', {}) === M.SITE_NEEDS_LOGIN && V.videoSiteErrorMessage('???') === M.SITE_FAILED && V.videoSiteErrorMessage(undefined) === M.SITE_FAILED && V.videoSiteErrorMessage('SIGN_IN_MISSING', { site: 'x.com', source: 'file' }) === 'The cookies file you imported has nothing for x.com.');
   check('the site is named where the code needs one', V.videoSiteErrorMessage('SITE_NEEDS_LOGIN', { site: 'youtube.com' }) === 'youtube.com only shows this video to people who are signed in.' && V.videoSiteErrorMessage('SITE_SIGN_IN_REFUSED', { site: 'vimeo.com' }) === "Your vimeo.com account can't watch this video. It may be for members only or private.");
   check('every sign-in code has copy and a Close or Open step', V.SIGN_IN_ERROR_CODES.every((c) => typeof M[c] === 'string' && ['open', 'close'].includes(V.videoSiteErrorAction(c).primary)));
   // A site that keeps programs out with a check page (Bandcamp's "Client Challenge") answers a second read the same way:
@@ -476,7 +476,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       keepsKt.includes('VideoSites.READER_FAILED') && keepsKt.includes('VideoSites.RESTORE_PENDING') &&
       /errCode = codeShown\(r\.code, viaPage = via == "page"\)/.test(flow) &&
       /val code = errCode[\s\S]{0,500}VideoErrorSteps\.of\(code\)/.test(flow));
-    check('Add a link titles a blocked read "This site is blocking Maglev", not a bad link', /code === 'SITE_BLOCKS_READER' \|\| \(page && code === 'SITE_FAILED'\) \? videoReadErrorTitle\(code, false, false, page\)/.test(addSrc) && /phase === 'error' && noVideo\)[\s\S]{0,300}title=\{errorView\?\.title \?\? empty\.addDownload\.badLink\.title\}/.test(addSrc));
+    check('Add a link titles a blocked read "此网站正在屏蔽 Maglev", not a bad link', /code === 'SITE_BLOCKS_READER' \|\| \(page && code === 'SITE_FAILED'\) \? videoReadErrorTitle\(code, false, false, page\)/.test(addSrc) && /phase === 'error' && noVideo\)[\s\S]{0,300}title=\{errorView\?\.title \?\? empty\.addDownload\.badLink\.title\}/.test(addSrc));
     // An album link from Add a link reads on Choose videos: its error takes the code's title and steps (Browser, no Try again).
     const choose = read('app/choose-videos.tsx');
     const errBlock = choose.slice(choose.indexOf("if (phase === 'error') {"), choose.indexOf('const header = ('));
@@ -552,56 +552,56 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         && /MIXED_HOSTS = setOf\("facebook\.com", "tiktok\.com", "vk\.com", "vk\.ru"\)/.test(hostsKt));
     check('QuickShareText distinguishes failed songs, posts and videos',
       quickText.includes('fun errorTitle(code: String?, source: String? = null, post: Boolean = false, song: Boolean = false, page: Boolean = false)')
-        && quickText.includes("Couldn't read this post. Try again.")
-        && /song -> "Couldn't read this song"\s+post -> "Couldn't read this post"\s+else -> "Couldn't read this video"/.test(quickText));
+        && quickText.includes("无法读取此帖。请重试。")
+        && /song -> "无法读取此歌曲"\s+post -> "无法读取此帖子"\s+else -> "无法读取此视频"/.test(quickText));
   }
   const Q = await import('../constants/copy.ts');
   check('the media action says Browser on the share card, Transfers, and account screens',
-    Q.signInCopy.openInBrowser === 'Browser' && Q.quickShareCopy.video.openInBrowser === 'Browser' &&
-    quickText.includes('const val OPEN_IN_BROWSER = "Browser"'));
+    Q.signInCopy.openInBrowser === '浏览器' && Q.quickShareCopy.video.openInBrowser === '浏览器' &&
+    quickText.includes('const val OPEN_IN_BROWSER = "浏览器"'));
   check('media error screens share the Browser label and still open the link',
     ['add-download', 'choose-videos', 'download-options'].every(name =>
       /label: signInCopy\.openInBrowser,\s*accessibilityLabel: BROWSER_ACTION_ACCESSIBILITY_LABEL,\s*onPress:[\s\S]{0,170}openBrowser\(router,/.test(read('app/' + name + '.tsx'))));
   // "Media" until Maglev knows what a link is: only a video site's link is called a video, and only a music site's a song.
   {
     const PIN = 'https://pin.it/abc', PAGE = 'https://example.com/a', CLIP = 'https://youtu.be/dQw4w9WgXcQ', SONG = 'https://www.jiosaavn.com/song/a/b';
-    check('the line while a link is read', V.readingLine(CLIP) === 'Reading the video…' && V.readingLine(SONG) === 'Reading the song…' && V.readingLine(PIN) === 'Reading the media…'
-      && V.readingLine(PAGE) === 'Reading the media…' && V.readingLine(PAGE, true) === 'Looking for media on this page…' && V.readingLine(CLIP, true) === 'Looking for a video on this page…'
+    check('the line while a link is read', V.readingLine(CLIP) === '正在读取视频…' && V.readingLine(SONG) === 'Reading the song…' && V.readingLine(PIN) === '正在读取媒体…'
+      && V.readingLine(PAGE) === '正在读取媒体…' && V.readingLine(PAGE, true) === '正在此页面查找媒体…' && V.readingLine(CLIP, true) === '正在此页面查找视频…'
       && V.readingLine(PIN, false, true) === 'Checking the media again…' && V.readingLine(CLIP, false, true) === 'Checking the video again…' && V.readingLine(SONG, false, true) === 'Checking the song again…');
     const O = (await import('../utils/downloadOptions.ts')).OPTIONS_COPY;
     check('Download options waits for a tap with a link icon until it knows',
       JSON.stringify([O.readPrompt(PIN, 'pin.it'), O.readPrompt(CLIP, 'youtu.be').label, O.readPrompt(CLIP, 'youtu.be').icon, O.readPrompt(SONG, 'jiosaavn.com').label])
-        === JSON.stringify([{ label: 'Look for media', title: 'Look for media on pin.it', icon: 'link' }, 'Read this video', 'file-video', 'Read this song']));
+        === JSON.stringify([{ label: '查找媒体', title: 'Look for media on pin.it', icon: 'link' }, '读取此视频', 'file-video', '读取此歌曲']));
     const C = Q.quickShareCopy.video;
-    check('the card before the read says media', C.readingMedia === 'Reading the media…' && C.lookingForMedia === 'Looking for media on this page…' && C.lookForMedia === 'Look for media'
-      && C.pageMediaTitle === 'A page that may have media' && C.videosAndPhotos('720p') === 'Videos up to 720p, photos full size' && C.media === 'Media'
-      && ['"Reading the media…"', '"Looking for media on this page…"', '"Look for media"', '"A page that may have media"', 'fun videosAndPhotos(quality: String) = "Videos up to $quality, photos full size"', 'const val MEDIA = "Media"'].every((w) => quickText.includes(w)));
+    check('the card before the read says media', C.readingMedia === '正在读取媒体…' && C.lookingForMedia === '正在此页面查找媒体…' && C.lookForMedia === '查找媒体'
+      && C.pageMediaTitle === '可能包含媒体的页面' && C.videosAndPhotos('720p') === 'Videos up to 720p, photos full size' && C.media === 'Media'
+      && ['"正在读取媒体…"', '"正在此页面查找媒体…"', '"查找媒体"', '"可能包含媒体的页面"', 'fun videosAndPhotos(quality: String) = "Videos up to $quality, photos full size"', 'const val MEDIA = "Media"'].every((w) => quickText.includes(w)));
     const title = Q.videoReadErrorTitle;
     check('a failed read names the link by what it is',
-      title('SITE_FAILED', false, false, true) === "Couldn't read this link" && title('SITE_FAILED') === "Couldn't read this video"
-        && V.videoSiteErrorMessage('SITE_FAILED', null, false, false, true) === "Couldn't read this link. Try again."
+      title('SITE_FAILED', false, false, true) === "无法读取此链接" && title('SITE_FAILED') === "无法读取此视频"
+        && V.videoSiteErrorMessage('SITE_FAILED', null, false, false, true) === "无法读取此链接。请重试。"
         && quickText.includes('page -> "Couldn\'t read this link"')
-        && title('SITE_NO_VIDEO') === 'No media here' && title('SITE_UNAVAILABLE', true) === "This post isn't available" && title('SITE_UNAVAILABLE') === "This video isn't available"
-        && title('SITE_SIGN_IN_REFUSED', true) === "Your account can't see this" && title('SITE_SIGN_IN_REFUSED') === "Your account can't watch this"
-        && title('SITE_RATE_LIMITED') === 'Too many downloads for now' && title('SITE_MAY_NEED_LOGIN', true) === 'May need your account' && title('SITE_PHOTOS_REFUSED', true) === "Couldn't read this post");
+        && title('SITE_NO_VIDEO') === '此处没有媒体' && title('SITE_UNAVAILABLE', true) === "此帖子不可用" && title('SITE_UNAVAILABLE') === "此视频不可用"
+        && title('SITE_SIGN_IN_REFUSED', true) === "你的账号无法查看此项" && title('SITE_SIGN_IN_REFUSED') === "你的账号无法观看此内容"
+        && title('SITE_RATE_LIMITED') === '下载次数暂时过多' && title('SITE_MAY_NEED_LOGIN', true) === '可能需要你的账号' && title('SITE_PHOTOS_REFUSED', true) === "无法读取此帖子");
     check('nothing to save is said as media',
-      M.SITE_NOT_SUPPORTED === "No media Maglev can save here. Open it in Maglev's browser to look there." && M.SITE_NO_VIDEO === "There's no media Maglev can save here. Open it in Maglev's browser to see it."
-        && M.LAN_ADDRESS === "Maglev doesn't read media from addresses on your own network.");
+      M.SITE_NOT_SUPPORTED === "这里没有 Maglev 可保存的媒体。请在 Maglev 的浏览器中打开并查看。" && M.SITE_NO_VIDEO === "这里没有 Maglev 可保存的媒体。请在 Maglev 的浏览器中打开查看。"
+        && M.LAN_ADDRESS === "Maglev 不会读取你所在局域网地址上的媒体。");
     check('a post a site does not show without an account is answered like one that needs it, with the browser beside it',
       V.SIGN_IN_ERROR_CODES.includes('SITE_MAY_NEED_LOGIN') && V.videoSiteErrorAction('SITE_MAY_NEED_LOGIN').primary === 'open'
         && V.videoSiteErrorMessage('SITE_MAY_NEED_LOGIN', { site: 'reddit.com' }, true) === "reddit.com didn't show this post. It may need an account, or it was removed.");
     check('photos a site refuses to everyone end on the browser', V.videoSiteErrorAction('SITE_PHOTOS_REFUSED').primary === 'browser' && /If it has photos, X doesn't let Maglev read them/.test(M.SITE_PHOTOS_REFUSED));
     const S = await import('../utils/signIn.ts');
     const block = S.signInBlock({ code: 'SITE_MAY_NEED_LOGIN', details: { site: 'reddit.com' }, post: true, status: { known: false, browser: { available: true }, file: {} } });
-    check('its block offers signing in and Maglev\'s browser', block.title === 'May need your account' && block.buttons.map((b) => b.id).join() === 'signIn,tryWithAccount,openBrowser', block.buttons.map((b) => b.id).join());
+    check('its block offers signing in and Maglev\'s browser', block.title === '可能需要你的账号' && block.buttons.map((b) => b.id).join() === 'signIn,tryWithAccount,openBrowser', block.buttons.map((b) => b.id).join());
     const refused = S.signInBlock({ code: 'SITE_SIGN_IN_REFUSED', details: { site: 'x.com' }, post: true, status: null });
-    check('a post is seen, not watched', refused.title === "Your account can't see this");
+    check('a post is seen, not watched', refused.title === "你的账号无法查看此项");
     const R = (await import('../utils/linkRecognised.ts')).recognisedLink;
     check('the field calls a post a post on every post site', R('https://www.pinterest.com/pin/1/') === 'Pinterest post' && R('https://bsky.app/profile/a.bsky.social/post/b') === 'Bluesky post' && R(CLIP) === 'YouTube video');
     check('the list of links, the queue and the empty screen never claim a video',
-      Q.linkBatchCopy.lines.post('pin.it') === 'Post · pin.it' && Q.linkBatchCopy.line.videos(2) === '2 pages are read one at a time.' && Q.linkBatchCopy.notAFile === 'Not a file, and no media on the page.'
-        && Q.quickShareCopy.findVideos === 'Find media on this page' && Q.quickShareCopy.bar.already === 'Already adding this link' && C.noSpaceTitle === 'Not enough space for this download'
-        && read('components/transfers/TeachingEmptyState.tsx').includes('Find media on a page') && read('app/add-download.tsx').includes('Some links can fail.'));
+      Q.linkBatchCopy.lines.post('pin.it') === 'Post · pin.it' && Q.linkBatchCopy.line.videos(2) === '2 pages are read one at a time.' && Q.linkBatchCopy.notAFile === '不是文件，页面上也没有媒体。'
+        && Q.quickShareCopy.findVideos === '查找此页面上的媒体' && Q.quickShareCopy.bar.already === '正在添加此链接' && C.noSpaceTitle === '空间不足，无法下载'
+        && read('components/transfers/TeachingEmptyState.tsx').includes('在页面上查找媒体') && read('app/add-download.tsx').includes('Some links can fail.'));
   }
   const titles = Q.quickShareCopy.video.errorTitles;
   for (const [code, title] of Object.entries(titles)) check(`QuickShareText has the card title of ${code}`, quickText.includes(`\"${title}\"`) || quickText.includes(`"${title}"`), title);
@@ -667,7 +667,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('oversized entries settle individually while a real shortfall still stops the queue',
       /if \(low.tooBigForCard\) \{\s*update\(c, qid, eid, settled = true\) \{ _, entry ->\s*markEntryFailed\(entry, "FILE_TOO_LARGE", null, null\)\s*\}\s*\} else \{\s*storageFull\(c, qid\)/.test(queue));
     const { entryResultLabel } = await import('../utils/videoPlaylist.ts');
-    for (const kind of ['file', 'video']) {
+    for (const kind of ['个文件', 'video']) {
       const entry = { result: 'failed', code: 'FILE_TOO_LARGE', kind };
       check(kind + ' limit keeps its own explanation in playlists and batches',
         entryResultLabel(entry, Q.PLAYLIST_COPY.results) === CARD_TOO_BIG_TEXT &&
@@ -888,7 +888,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('grid: no original for a missing thumbnail or a fragment-only change', grid[2].preview === null &&
       DO.postItemTiles([{ ...info.photos[0], preview: info.photos[0].url + '#preview' }])[0].preview === null);
     check('grid: a broken thumbnail cannot open an empty preview', read('app/download-options.tsx').includes('tile.preview === failed'));
-    check('grid: separate preview button and checkbox, Select all', CP.photoCopy.pickAll === 'Select all' && read('app/download-options.tsx').includes('onPreview={() => setPreview(item)}'));
+    check('grid: separate preview button and checkbox, Select all', CP.photoCopy.pickAll === '全选' && read('app/download-options.tsx').includes('onPreview={() => setPreview(item)}'));
     const six = V.buildVideoSiteInfo({ title: 'Garden', formats: [], images: Array.from({ length: 6 }, (_, i) => ({
       position: i + 1, candidates: [ig(`small${i}.jpg`, 160, 160), ig(`full${i}.jpg`, 1600, 1600)],
     })) });
@@ -899,7 +899,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('grid: bulk selection leaves hidden videos alone', DO.bulkOff([1, 3], grid.slice(1), false).join() === '1' && DO.bulkOff([1, 3], grid.slice(1), true).join() === '1,2,3');
     const unticked = DO.postItemTiles(info.photos, info.videoItems, [2]);
     check('grid: an unticked place is off, its label says not ticked, and the rest stay on', unticked.map((t) => `${t.checked}:${t.label}`).join() === 'true:Video 1 of 1, ticked,false:Photo 1 of 2, not ticked,true:Photo 2 of 2, ticked' && unticked.filter((t) => t.checked).length === 2, unticked.map((t) => t.label));
-    check('grid: photos alone, a silent video, a video with no thumbnail', DO.postItemTiles(info.photos).map((t) => t.name).join() === 'Photo 1 of 2,Photo 2 of 2' && DO.postItemTiles([], [{ position: 1, mediaId: 'clip', thumbnail: null, durationSec: null }])[0].detail === 'Video' && DO.postItemTiles([], [{ position: 1, mediaId: 'clip', thumbnail: null, durationSec: null }])[0].preview === null);
+    check('grid: photos alone, a silent video, a video with no thumbnail', DO.postItemTiles(info.photos).map((t) => t.name).join() === 'Photo 1 of 2,Photo 2 of 2' && DO.postItemTiles([], [{ position: 1, mediaId: 'clip', thumbnail: null, durationSec: null }])[0].detail === '视频' && DO.postItemTiles([], [{ position: 1, mediaId: 'clip', thumbnail: null, durationSec: null }])[0].preview === null);
     check('grid: a length reads as a clock, and the picked count is the tiles\' own', DO.clockText(9) === '0:09' && DO.clockText(125) === '2:05' && DO.clockText(3725) === '1:02:05' && CP.photoCopy.picked(3, 6) === '3 of 6 picked' && CP.photoCopy.tileName('photo', 3, 6) === 'Photo 3 of 6' && CP.photoCopy.tileName('video', 2, 4) === 'Video 2 of 4');
     for (const mediaId of [undefined, '', '  ']) {
       const videos = [{ ...info.videoItems[0], mediaId }, { position: 4, mediaId: 'valid', thumbnail: null }];
@@ -1028,10 +1028,10 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         photoOf(...pair).url === igFull.url && photoOf(...pair).preview === null));
     check('unreadable photo posts explain the read failure and keep browser recovery',
       ['https://www.reddit.com/gallery/abc123', 'https://www.instagram.com/p/example/'].every(url =>
-        V.isPostLink(url) && CP.videoReadErrorTitle('SITE_NO_VIDEO', true) === "Couldn't read this post" &&
-        V.videoSiteErrorMessage('SITE_NO_VIDEO', null, true) === "Maglev couldn't find any photos or videos to save. Open the post in Maglev's browser." &&
+        V.isPostLink(url) && CP.videoReadErrorTitle('SITE_NO_VIDEO', true) === "无法读取此帖子" &&
+        V.videoSiteErrorMessage('SITE_NO_VIDEO', null, true) === "Maglev 未找到可保存的图片或视频。请在 Maglev 的浏览器中打开该帖子。" &&
         V.videoJobAction('SITE_NO_VIDEO') === 'open_browser') &&
-      CP.videoReadErrorTitle('SITE_NO_VIDEO') === 'No media here');
+      CP.videoReadErrorTitle('SITE_NO_VIDEO') === '此处没有媒体');
     check('Instagram: a smaller query rendition survives identity normalization',
       DO.postItemTiles([igPreview(igSmall)])[0].preview === igSmall.url && igPreview(igSmall).url === igFull.url);
     check('Instagram: equal width with less height, or explicit height alone, can identify a smaller picture',
@@ -1102,11 +1102,11 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     }
     const xOriginal = 'https://pbs.twimg.com/media/Original?format=png&name=orig';
     const xPair = V.photosOf({ images: [1, 2].map(position => ({ position, candidates: [{
-      url: xOriginal.replace('Original', 'Photo' + position), width: 1600, height: 900,
+      url: xOriginal.replace('原声', '照片' + position), width: 1600, height: 900,
     }] })) });
     check('X grid: both previews enlarge without downloading either original', xPair.length === 2 &&
       DO.postItemTiles(xPair).every((tile, i) => tile.preview === 'https://pbs.twimg.com/media/Photo' + (i + 1) + '?format=png&name=small' &&
-        xPair[i].url === xOriginal.replace('Original', 'Photo' + (i + 1))));
+        xPair[i].url === xOriginal.replace('原声', '照片' + (i + 1))));
     const foreign = V.photosOf({ images: [{ position: 1, candidates: [{ url: xOriginal.replace('pbs.twimg.com', 'example.test') }] }] });
     check('X grid: no rendition guessing for other hosts', DO.postItemTiles(foreign)[0].preview === null);
     const smallOnly = V.photosOf({ images: [{ position: 1, candidates: [ig('tiny.jpg',128,128), ig('original.jpg',1600,1600)] }] });
@@ -1409,7 +1409,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('kotlin card: the one big picture is neither fetched nor drawn while the picker shows the pictures',
       /private fun fetchCardPicture\(\) \{[^}]*if \(picture != null \|\| choosing\(\)\) return/.test(flow) && /picture = b\s*if \(!choosing\(\)\) host\.render\(\)/.test(flow) &&
       /setKind\(next\)\s*fetchCardPicture\(\)\s*host\.render\(\)/.test(flow));
-    check('kotlin card: a larger size that doesn\'t come leaves the small one, under the same address rules, before "No preview"',
+    check('kotlin card: a larger size that doesn\'t come leaves the small one, under the same address rules, before "无预览"',
       flow.includes('listOfNotNull(cell.link, cell.spare).distinct().filter(::mayFetch)') && /private fun mayFetch\([\s\S]*?startsWith\("https:\/\/", ignoreCase = true\)[\s\S]*?!LocalHost\.isLanHost/.test(flow) &&
       flow.includes('links.firstNotNullOfOrNull { pictureAt(it, cell.box) }') && picker.includes('?.let { cellOf(it, tile.preview) }') && picker.includes('spare = if (seen == null) tile.preview else null'));
     check('kotlin card: a picture that lands after its view took another item is dropped',
@@ -1489,8 +1489,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       const { playlistCopy } = await import('../constants/copy.ts');
       const line = (music, n) => playlistCopy(music).noLink?.(n);
       check('the line names songs or videos, one or several',
-        line(true, 1) === '1 song left out. The site gave no link to it.' && line(true, 3) === '3 songs left out. The site gave no links to them.'
-          && line(false, 1) === '1 video left out. The site gave no link to it.' && line(false, 3) === '3 videos left out. The site gave no links to them.', [line(true, 1), line(false, 3)]);
+        line(true, 1) === '有 1 首歌曲被略过，网站未提供其链接。' && line(true, 3) === '3 songs left out. The site gave no links to them.'
+          && line(false, 1) === '有 1 个视频被略过，网站未提供其链接。' && line(false, 3) === '3 videos left out. The site gave no links to them.', [line(true, 1), line(false, 3)]);
       const choose = read('app/choose-videos.tsx');
       check('Choose videos shows that line, and each further page adds to its count',
         /noLink > 0 \? <Text style=\{styles\.meta\}>\{C\.noLink\(noLink\)\}<\/Text> : null/.test(choose) && choose.includes('setNoLink(info.noLink)') && choose.includes('setNoLink((n) => n + info.noLink)'));
@@ -1507,13 +1507,13 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       labels.readPrompt(musicUrl, 'michips.bandcamp.com').title === 'Read this song from michips.bandcamp.com'
         && labels.readPrompt(musicUrl, 'michips.bandcamp.com').icon === 'file-audio'
         && labels.readPrompt('https://youtu.be/aqz-KE-bpKQ', 'youtu.be').icon === 'file-video'
-        && labels.readPrompt(musicUrl, 'michips.bandcamp.com').label === 'Read this song'
+        && labels.readPrompt(musicUrl, 'michips.bandcamp.com').label === '读取此歌曲'
         && labels.readPrompt('https://youtu.be/aqz-KE-bpKQ', 'youtu.be').title === 'Read this video from youtu.be'
         && read('app/download-options.tsx').includes('onPress: () => void startRead(false, null)'));
     check('Download options names a song during the first read and retry, leaving videos unchanged',
       labels.readingFor?.(musicUrl, false) === 'Reading the song…'
         && labels.readingFor(musicUrl, true) === 'Checking the song again…'
-        && labels.readingFor('https://youtu.be/aqz-KE-bpKQ', false) === 'Reading the video…'
+        && labels.readingFor('https://youtu.be/aqz-KE-bpKQ', false) === '正在读取视频…'
         && /accessibilityLiveRegion="polite">\{C\.readingFor\(url,/.test(read('app/download-options.tsx')));
     check('A quiet refresh checks the song or video again using the same link as the full screen',
       labels.readingFor(musicUrl, true) === 'Checking the song again…'
@@ -1526,10 +1526,10 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     const readingFlow = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickVideoFlow.kt');
     const failureTitle = (await import('../constants/copy.ts')).videoReadErrorTitle;
     check('A failed song read names the song and preserves specific errors and other media',
-      failureTitle('SITE_FAILED', false, true) === "Couldn't read this song"
-        && V.videoSiteErrorMessage('SITE_FAILED', null, false, true) === "Couldn't read this song. Try again."
-        && failureTitle('SITE_FAILED', true) === "Couldn't read this post"
-        && failureTitle('SITE_FAILED') === "Couldn't read this video"
+      failureTitle('SITE_FAILED', false, true) === "无法读取此歌曲"
+        && V.videoSiteErrorMessage('SITE_FAILED', null, false, true) === "无法读取这首歌。请重试。"
+        && failureTitle('SITE_FAILED', true) === "无法读取此帖子"
+        && failureTitle('SITE_FAILED') === "无法读取此视频"
         && failureTitle('NETWORK', false, true) === failureTitle('NETWORK')
         && V.videoSiteErrorMessage('SITE_BLOCKS_READER', null, false, true) === V.videoSiteErrorMessage('SITE_BLOCKS_READER'));
     const songForm = read('app/download-options.tsx');
@@ -1537,7 +1537,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       songForm.includes('videoReadErrorTitle(errorCode, isPostLink(url), isMusicLink(url), linkKind(url) === \'page\')')
         && songForm.includes('videoSiteErrorMessage(code, details, isPostLink(url), isMusicLink(url), linkKind(url) === \'page\')')
         && readingFlow.includes('song = !isPlaylistLink && VideoHosts.isMusic(app, url)')
-        && quickText.includes("Couldn't read this song"));
+        && quickText.includes("无法读取此歌曲"));
     check('Quick Share gives playlists priority and calls a music link a song while reading',
       /list -> QuickShareText\.READING_PLAYLIST\s+VideoHosts\.isMusic\(app, url\) -> QuickShareText\.READING_SONG/.test(readingFlow)
         && read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickShareText.kt').includes('READING_SONG = "Reading the song…"'));
@@ -1631,7 +1631,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       && spotlightRead.includes('val status = conn.responseCode')
       && spotlightRead.includes('if (status != 200) throw snapchatFailure(status)')
       && /SnapchatSpotlight\.parse\(page, html\)\s*\?: throw VideoSitesException\(NO_VIDEO,/.test(spotlightRead));
-    check('snapchat: both codes end on Close with their own words', ['SITE_SNAPCHAT_DOWN', 'SITE_SNAPCHAT_STORY'].every((c) => V.videoSiteErrorAction(c).primary === 'close' && V.videoSiteErrorAction(c).secondary === null) && M.SITE_SNAPCHAT_DOWN === "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later." && M.SITE_SNAPCHAT_STORY === "Snapchat stories and profiles can't be saved.");
+    check('snapchat: both codes end on Close with their own words', ['SITE_SNAPCHAT_DOWN', 'SITE_SNAPCHAT_STORY'].every((c) => V.videoSiteErrorAction(c).primary === 'close' && V.videoSiteErrorAction(c).secondary === null) && M.SITE_SNAPCHAT_DOWN === "Snapchat 当前不可用。Maglev 会自动更新视频解析器，请稍后再试。" && M.SITE_SNAPCHAT_STORY === "Snapchat 的快拍和资料无法保存。");
     check('snapchat: public reads use the matching Spotlight page, with guarded redirects and cancellation',
       kt.includes('SnapchatSpotlight.parse(') && kt.includes('VideoHosts.isSnapchatStory(')
       && kt.includes('instanceFollowRedirects = false') && kt.includes('OwnNetwork.isOwn(')
@@ -1659,8 +1659,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('mock engine never invents video qualities', /videoSitesResolve[\s\S]{0,200}VIDEO_SITES_UNAVAILABLE/.test(mock));
   const screen = read('app/add-download.tsx');
   check('screen reads video pages and shows the reading state', screen.includes('videoSitesResolve') && screen.includes('readingLine(urlRef.current, pageRead)') && screen.includes('isVideoLink'));
-  check('screen exposes Sound chips and forwards extractAudio', screen.includes('label="Sound"') && screen.includes('extractAudio: true') && screen.includes('applySoundQuality'));
-  check('screen: Open in browser for login and unsupported errors', screen.includes('errorOffersBrowser') && screen.includes("label: 'Open in browser'"));
+  check('screen exposes Sound chips and forwards extractAudio', screen.includes('label="音频"') && screen.includes('extractAudio: true') && screen.includes('applySoundQuality'));
+  check('screen: Open in browser for login and unsupported errors', screen.includes('errorOffersBrowser') && screen.includes("label: '在浏览器中打开'"));
   check('screen: never says yt-dlp', !/yt-dlp|ytdlp/i.test(screen));
   const mh = await import('../utils/browser/mediaHit.ts');
   const ytHit = { kind: 'video', url: null, unusable: 'blob', videoClass: 'blob', poster: null, linkHref: null, alt: '', pageUrl: 'https://m.youtube.com/watch?v=jNQXAC9IVRw' };
@@ -1747,27 +1747,27 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('mark: a refresh sends it for the read\'s cookies only; the engine never changes the mark on a new link', /fromRead: true/.test(hookSrc)
     && refreshRs.length > 0 && bindRs.length > 0 && !/from_read/.test(refreshRs) && !/from_read/.test(bindRs));
   const DC = await import('../utils/downloadCopy.ts');
-  check('card: says Video sites need an update for a refused video-site download', DC.downloadStatus(dl({})).lead === 'Video sites need an update');
+  check('card: says Video sites need an update for a refused video-site download', DC.downloadStatus(dl({})).lead === '视频站点需要更新');
   check('card: the button is Update, then Paste new link', DC.downloadActions(dl({})).map((a) => a.label).join() === 'Update,Paste new link');
-  check('card: other sites keep Paste new link', DC.downloadActions(dl({ pageUrl: 'https://example.com/a' })).map((a) => a.label).join() === 'Paste new link');
+  check('card: other sites keep Paste new link', DC.downloadActions(dl({ pageUrl: 'https://example.com/a' })).map((a) => a.label).join() === '粘贴新链接');
   // One you paused before the restart (or Pause all, or Stop Maglev) keeps that pause: the read's link leaves it paused,
   // so it never flashes an error no read has shown yet, and Resume takes the pause back.
   const RK = await import('../utils/videoSiteRefresh.ts');
   const kept = (code, id) => dl({ id, keepsPause: true, error: { code } });
   const labels = (d) => DC.downloadActions(d).map((a) => a.label).join();
   check('card: a wait that keeps your pause says Paused while its page is read again, with Resume first',
-    ['LINK_EXPIRED', 'LINK_REFUSED'].every((code) => DC.downloadStatus(kept(code, 'kept-' + code)).lead === 'Paused'
+    ['LINK_EXPIRED', 'LINK_REFUSED'].every((code) => DC.downloadStatus(kept(code, 'kept-' + code)).lead === '已暂停'
       && labels(kept(code, 'kept-' + code)) === 'Resume,Update,Paste new link' && DC.downloadCaption(kept(code, 'kept-' + code)) === null));
   // A read that keeps failing must not hide behind Paused for good: the real lead and its button show, Resume last.
   const refusedRead = kept('LINK_REFUSED', 'kept-failed');
   RK.noteRefreshFailed(refusedRead);
   check('card: a kept pause whose read failed shows the refusal and Update, then Resume',
-    DC.downloadStatus(refusedRead).lead === 'Video sites need an update' && labels(refusedRead) === 'Update,Paste new link,Resume');
+    DC.downloadStatus(refusedRead).lead === '视频站点需要更新' && labels(refusedRead) === 'Update,Paste new link,Resume');
   const expiredFailed = kept('LINK_EXPIRED', 'kept-expired-failed');
   RK.noteRefreshFailed(expiredFailed);
   check('card: a kept pause whose expired link found no new one says Link expired, and Paused again once a read worked',
-    DC.downloadStatus(expiredFailed).lead === 'Link expired · Update' && (RK.noteRefreshWorked(expiredFailed.id), DC.downloadStatus(expiredFailed).lead === 'Paused'));
-  check('card: a wait without a kept pause offers no Resume', !labels(dl({})).includes('Resume'));
+    DC.downloadStatus(expiredFailed).lead === '链接已过期 · 更新' && (RK.noteRefreshWorked(expiredFailed.id), DC.downloadStatus(expiredFailed).lead === '已暂停'));
+  check('card: a wait without a kept pause offers no Resume', !labels(dl({})).includes('继续'));
   // A failed read changes no snapshot, so the screens subscribe; a download that left its wait forgets its failed read.
   {
     let told = 0;
@@ -1783,7 +1783,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     RK.forgetLeftWaits([{ id: 'kept-left', state: 'queued' }]);
     off();
     check('card: a failed read tells the screens once, and is forgotten when the download leaves its wait',
-      toldOnce && keptWhileWaiting && !RK.refreshFailed('kept-left') && told === toldBefore + 1 && DC.downloadStatus(left).lead === 'Paused');
+      toldOnce && keptWhileWaiting && !RK.refreshFailed('kept-left') && told === toldBefore + 1 && DC.downloadStatus(left).lead === '已暂停');
   }
 
   // ---- TikTok (issue 689): links signed for the read's cookies, a restart, and a pasted page
@@ -1812,11 +1812,11 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('tiktok: the read notes each kept format\'s cookies by its link; the answer never carries them', /trim\(raw, position, cookies\)/.test(kt) && /val keepsCookies = ReadCookies\.noteRead\(cookies\)/.test(kt) && /!keepsCookies\) store\(context, read\.url, text\)/.test(kt)
     && !/"cookies"/.test(kt.slice(kt.indexOf('private val FORMAT_KEYS'), kt.indexOf('fun requestedVideoMissing'))));
   check('tiktok: the cookies stay in memory (no file, no preferences) and go to Rust as per-host Cookies',
-    !/File\(|openFileOutput|SharedPreferences|getSharedPreferences/.test(readCookies) && readCookies.includes('headers["Cookies"] = merged'));
-  // A restart loses the signed link and the cookies: the download waits as an expired link the app refreshes, never "Needs sign-in".
+    !/File\(|openFileOutput|SharedPreferences|getSharedPreferences/.test(readCookies) && readCookies.includes('headers["Cookie"] = merged'));
+  // A restart loses the signed link and the cookies: the download waits as an expired link the app refreshes, never "需要登录".
   const lost = dl({ pageUrl: 'https://www.tiktok.com/@tiktok/video/7366196093748546821', fromRead: true, error: { code: 'LINK_EXPIRED', message: 'This link expired. It needs a fresh one to continue.' } });
   check('tiktok: a link lost on restart refreshes by itself and the card says Link expired · Update', R.shouldRefresh(lost, undefined, t0)
-    && DC.downloadStatus(lost).lead === 'Link expired · Update' && DC.linkProblem(lost).body === 'This link expired. It needs a fresh one to continue.');
+    && DC.downloadStatus(lost).lead === '链接已过期 · 更新' && DC.linkProblem(lost).body === 'This link expired. It needs a fresh one to continue.');
   // Paste new link: what the TikTok app shares is the video's page. It is read like the first add, never probed as a file.
   const ttDl = { pageUrl: 'https://www.tiktok.com/@tiktok/video/7366196093748546821', fromRead: true };
   check('paste: a video-site page link on a read download is read as a page', R.pastedLinkUse(ttDl, 'https://www.tiktok.com/@tiktok/video/7366196093748546821?_r=1') === 'read');
@@ -1988,7 +1988,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     await retry();
     check('Add identifies a slow startup and names the visible retry action',
       errors.at(-1).includes('took too long to start') && errors.at(-1).includes(copy.videoSitesCopy.add.updateNow) &&
-      !errors.at(-1).includes('Check now') && read('app/add-download.tsx').includes('label: videoSitesCopy.add.updateNow, onPress: () => void updateReaderAndRetry()'));
+      !errors.at(-1).includes('立即检查') && read('app/add-download.tsx').includes('label: videoSitesCopy.add.updateNow, onPress: () => void updateReaderAndRetry()'));
     update = () => new Promise(resolve => { late = resolve; });
     const previous = retry();
     await settle();
@@ -2023,8 +2023,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       Promise, useCallback: fn => fn, token: optionsToken, limitTimer: optionsTimer, dropLimit,
       cancelRead() { optionsToken.current++; dropLimit(); }, startRead(...args) { freshReads.push(args); },
       setPhase: p => { card.phase = p; }, setErrorText: t => { card.errorText = t; },
-      setTimeout: (fn, ms) => { timers.set(fn, ms); return fn; }, videoReadErrorTitle: () => 'title', C: { close: 'Close', tryAgain: 'Try again' }, close() {}, router: {},
-      privateOpen: false, signInCopy: { openInBrowser: 'Browser' }, BROWSER_ACTION_ACCESSIBILITY_LABEL: 'Open in browser',
+      setTimeout: (fn, ms) => { timers.set(fn, ms); return fn; }, videoReadErrorTitle: () => 'title', C: { close: '关闭', tryAgain: '重试' }, close() {}, router: {},
+      privateOpen: false, signInCopy: { openInBrowser: '浏览器' }, BROWSER_ACTION_ACCESSIBILITY_LABEL: '在浏览器中打开',
       React: { createElement: (type, props, ...children) => ({ type, props, children }) }, Screen: 'Screen', EmptyBlock: 'EmptyBlock',
     });
     const optionsButton = () => renderOptions().children[0].props.primary;
@@ -2070,12 +2070,12 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       token: listToken, modeRef: { current: 'on' }, stopRead() { stoppedReads++; }, read(mode) { listReads.push(mode); },
       setPhase: p => { list.phase = p; }, setError: t => { list.error = t; },
       setTimeout: (fn, ms) => { timers.set(fn, ms); return fn; }, clearTimeout: fn => timers.delete(fn),
-      videoReadErrorTitle: () => 'title', C: { title: 'Choose videos', back: 'Back', tryAgain: 'Try again', readFailedTitle: 'title' }, onClose() { wentBack++; }, router: {},
+      videoReadErrorTitle: () => 'title', C: { title: '选择视频', back: '返回', tryAgain: '重试', readFailedTitle: 'title' }, onClose() { wentBack++; }, router: {},
       React: { createElement: (type, props, ...children) => ({ type, props, children }) }, Screen: 'Screen', EmptyBlock: 'EmptyBlock',
     });
     const listButtons = () => renderList().children[0].props;
     const listNamed = listButtons().primary.label === copy.videoSitesCopy.add.updateNow;
-    check('Choose videos has the Update now its words name, and Back', listNamed && listButtons().secondary.label === 'Back');
+    check('Choose videos has the Update now its words name, and Back', listNamed && listButtons().secondary.label === '返回');
     if (listNamed) {
       update = async () => ({ ok: true, status: 'failed', failure: 'blocked' });
       listButtons().primary.onPress();
@@ -2120,7 +2120,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
           else if (node?.children) walk(node.children);
         };
         walk(require('node:vm').runInNewContext(js, {
-          ...copy, state, styles: {}, close() {}, onClose() {}, Screen: 'Screen', View: 'View', Text: 'Text', ProgressBar: 'ProgressBar', Button: 'Button',
+          ...copy, state, styles: {}, close() {}, onClose() {}, Screen: 'Screen', View: '查看', Text: 'Text', ProgressBar: 'ProgressBar', Button: 'Button',
           React: { createElement: (type, props, ...children) => ({ type, props, children }) }, ...scope,
         })());
         return live.join('|');
@@ -2128,15 +2128,15 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     };
     const reads = 'reads it';
     const says = {
-      'Download options': spoken(optionsSrc, '  // ---------- Reading ----------', '  // ---------- Error ----------', { url: 'u', fresh: true, errorCode: null, raw: null, C: { readingFor: () => reads } }),
-      'Choose videos': spoken(chooseSource, "  if (phase === 'updating' || phase === 'reading')", "  if (phase === 'error' && errorCode && isSignInCode", { C: { reading: reads } }),
-      'Add a link': spoken(addReader, '  // ---------- Reading a video page ----------', '  // ---------- Probing ----------', { peek: null, pageRead: false, urlRef: { current: 'https://youtu.be/dQw4w9WgXcQ' }, readingLine: V.readingLine }),
+      '下载选项': spoken(optionsSrc, '  // ---------- Reading ----------', '  // ---------- Error ----------', { url: 'u', fresh: true, errorCode: null, raw: null, C: { readingFor: () => reads } }),
+      '选择视频': spoken(chooseSource, "  if (phase === 'updating' || phase === 'reading')", "  if (phase === 'error' && errorCode && isSignInCode", { C: { reading: reads } }),
+      '添加链接': spoken(addReader, '  // ---------- Reading a video page ----------', '  // ---------- Probing ----------', { peek: null, pageRead: false, urlRef: { current: 'https://youtu.be/dQw4w9WgXcQ' }, readingLine: V.readingLine }),
     };
     for (const [screen, say] of Object.entries(says)) {
-      check(`${screen} says that video support is updating, and TalkBack reads it`, say('updating') === 'Updating video support…');
-      check(`${screen} says that it reads once the update is over`, say('reading') === (screen === 'Add a link' ? 'Reading the video…' : reads));
+      check(`${screen} says that video support is updating, and TalkBack reads it`, say('updating') === '正在更新视频支持…');
+      check(`${screen} says that it reads once the update is over`, say('reading') === (screen === '添加链接' ? '正在读取视频…' : reads));
     }
-    for (const [screen, source, name] of [['Download options', optionsSrc, 'updateReader'], ['Choose videos', chooseSource, 'updateReader'], ['Add a link', addReader, 'updateReaderAndRetry']]) {
+    for (const [screen, source, name] of [['下载选项', optionsSrc, 'updateReader'], ['选择视频', chooseSource, 'updateReader'], ['添加链接', addReader, 'updateReaderAndRetry']]) {
       const at = source.indexOf(`  const ${name} = useCallback(`);
       const js = ts.transpileModule(source.slice(at, source.indexOf('  }, [', at)) + `  }, []);\n${name}`, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
       const steps = [];
@@ -2173,7 +2173,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         const state = {}, reads = [], probes = [], phases = [];
         let backs = 0;
         const canceled = [];
-        const setters = Object.fromEntries(['AddError', 'BaseName', 'ErrorView', 'Message', 'NoVideo', 'NotAFile',
+        const setters = Object.fromEntries(['AddError', 'BaseName', 'ErrorView', '消息', 'NoVideo', 'NotAFile',
           'PageRead', 'Peek', 'Phase', 'Probe', 'ReaderOld', 'SignInLink', 'SiteCode', 'SiteDetails', 'StreamAllowLan', 'StreamItem', 'DetectedPrivate']
           .map(key => ['set' + key, value => {
             state[key[0].toLowerCase() + key.slice(1)] = value;
@@ -2215,8 +2215,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         }
         if (readerCode === 'SITE_READER_FAILED') {
           check('quiet Add keeps installation recovery for ' + probeCode, state.siteCode === readerCode &&
-            props.body === V.videoSiteErrorMessage(readerCode) && props.primary.label === 'Try again');
-          if (props.primary.label === 'Try again') {
+            props.body === V.videoSiteErrorMessage(readerCode) && props.primary.label === '重试');
+          if (props.primary.label === '重试') {
             props.primary.onPress();
             await settle();
             check('quiet Add retries the same page with a fresh read after ' + probeCode,
@@ -2224,13 +2224,13 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
           }
         } else if (readerCode === 'SITE_RESTORE_PENDING') {
           check('quiet Add keeps restart guidance for ' + probeCode, state.siteCode === readerCode &&
-            props.body === V.videoSiteErrorMessage(readerCode) && props.primary.label === 'Back' && !props.secondary);
-          if (props.primary.label === 'Back') props.primary.onPress();
+            props.body === V.videoSiteErrorMessage(readerCode) && props.primary.label === '返回' && !props.secondary);
+          if (props.primary.label === '返回') props.primary.onPress();
           check('quiet Add leaves a pending restore without another probe after ' + probeCode, backs === 1 && probes.length === 1);
         } else {
           check('quiet Add preserves the original probe fallback for ' + label, state.siteCode === null &&
             props.body === DC.probeErrorView(probeCode).body &&
-            props.primary.label === (probeCode === 'NOT_A_FILE' ? 'Open in browser' : 'Paste another link'));
+            props.primary.label === (probeCode === 'NOT_A_FILE' ? '在浏览器中打开' : '粘贴其他链接'));
         }
       }
     }
@@ -2278,8 +2278,8 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const uset = read('app/settings/updates.tsx');
   const vset = read('app/settings/video-sites.tsx') + read('components/settings/VideoSiteUpdates.tsx');
   const idx = read('utils/settingsIndex.ts');
-  check('settings: the video site update rows live on the Video sites page, not on Updates or Downloads', !dset.includes('Video sites') && !dset.includes('VideoSitesRow')
-    && !uset.includes('Keep video sites working') && !uset.includes('VideoSitesSection') && vset.includes('<VideoSiteUpdates />') && vset.includes('title="Video reader"') && vset.includes('Update automatically') && vset.includes('Update on mobile data') && vset.includes('videoSitesUpdate()'));
+  check('settings: the video site update rows live on the Video sites page, not on Updates or Downloads', !dset.includes('视频网站') && !dset.includes('VideoSitesRow')
+    && !uset.includes('Keep video sites working') && !uset.includes('VideoSitesSection') && vset.includes('<VideoSiteUpdates />') && vset.includes('title="视频解析器"') && vset.includes('自动更新') && vset.includes('在移动数据下更新') && vset.includes('videoSitesUpdate()'));
   check('settings: prefs default on / off and reach native', /videoSitesAuto: true, videoSitesMobile: false/.test(read('utils/prefs/update.ts')) && hook.includes('videoSitesConfigure(videoSitesAuto, videoSitesMobile)'));
   check('settings rows are searchable', ['video-sites-keep-working', 'video-sites-update-mobile', 'video-sites-helper'].every((id) => idx.includes(`"${id}"`)));
 
@@ -2293,7 +2293,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('stream rows: an MP3 playlist is not a row (only AAC is copied into an .m4a)', mp3Hls.options.length === 0, mp3Hls.options.map((o) => o.id));
   check('soundcloud: no sound tiers or tracks (the stream path takes the one rendition)', sc.audioOptions.length === 0 && sc.audioTracks.length === 0);
   const scNoRate = V.buildVideoSiteInfo({ title: 'x', formats: [{ format_id: 'a', url: 'https://s.test/a.m3u8', ext: 'm4a', vcodec: 'none', acodec: 'mp4a.40.2', protocol: 'm3u8_native' }] });
-  check('stream with no bitrate or length: the size stays unknown', scNoRate.options[0].estBytes === null && scNoRate.options[0].label === 'Audio only · —', scNoRate.options[0].label);
+  check('stream with no bitrate or length: the size stays unknown', scNoRate.options[0].estBytes === null && scNoRate.options[0].label === '仅音频 · —', scNoRate.options[0].label);
   // A locked playlist, a picture-only playlist and a DASH read with no manifest address are never offered.
   const unusable = V.buildVideoSiteInfo({
     title: 'x',
@@ -2498,7 +2498,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       /synchronized\(lock\) \{[\s\S]*?optString\("state"\) != "running"\) return false/.test(fnBody(queueSrc, 'internal fun claimWithStore(')));
     // Adding the same playlist again once made "(1)" copies: the look-up in Transfers before `adding` ran for a batch only.
     const runVideoSrc = fnBody(queueSrc, 'private fun runVideo(');
-    check('queue: a playlist video already in Maglev (same page, however spelled, same kind, not failed) or on its way in a Quick card job is "Already in Maglev", never added again',
+    check('queue: a playlist video already in Maglev (same page, however spelled, same kind, not failed) or on its way in a Quick card job is "已在 Maglev 中", never added again',
       /val marked = claim\(\s*c,\s*qid,\s*eid,[^\n]*\n[^\n]*\n\s*there = \{ snap ->\s*val downloads = Json\.list\(snap\["downloads"\]\)\s*if \(postVideo != null\) postVideo\.hasCopy\(downloads\)\s*else copyInMaglev\(downloads, link, wantsSound\) \|\| VideoJobs\.liveJobFor\(c, link, wantsSound\)\s*\}/.test(runVideoSrc) &&
       // A failed (or removed) download is not "in Maglev": adding the playlist again gets that video back.
       /private val NOT_IN_MAGLEV = setOf\("error", "gone"\)/.test(queueSrc) && /d\["state"\] !in NOT_IN_MAGLEV && VideoJobs\.isSound\(d\) == sound && link\.matches/.test(queueSrc) &&
@@ -2509,7 +2509,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       /VideoSites\.read\(c, readUrl, holder, failedCopy,/.test(runVideoSrc) && /else retakeFailed\(c, qid, eid, answer, duplicateSnap\)/.test(runVideoSrc) &&
       /it\["state"\] == "error" \}\) return/.test(fnBody(queueSrc, 'private fun retakeFailed(')) &&
       !/if \(batch\) snapshot\(\)/.test(runVideoSrc) && !/updateAdding\(/.test(runVideoSrc) &&
-      /duplicate: 'Already in Maglev'/.test(copySrc));
+      /duplicate: '已在 Maglev 中'/.test(copySrc));
     // A refusal as a failed download's link once tried that download again outside the lock: a queue added to wait for
     // Start all started it, and a Stop Maglev tapped meanwhile was passed by.
     const retakeSrc = fnBody(queueSrc, 'private fun retakeFailed(');
@@ -2597,30 +2597,30 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         check('queue action component is present for behavioral tests', start >= 0 && end > start);
         if (start >= 0 && end > start) {
           const js = ts.transpileModule(screen.slice(start, end) + '\nQueueActions;', { compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React } }).outputText;
-          const render = require('node:vm').runInNewContext(js, { React, Button: 'Button', ButtonPair: 'ButtonPair', C: { done: 'Done' }, workRowCopy: { remove: 'Remove' } });
+          const render = require('node:vm').runInNewContext(js, { React, Button: 'Button', ButtonPair: 'ButtonPair', C: { done: '完成' }, workRowCopy: { remove: 'Remove' } });
           const pairSource = read('components/ui/ButtonPair.tsx');
           const pairJs = ts.transpileModule(pairSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true } }).outputText;
           {
-            const tree = render({ canRetry: false, canRemove: true, retryLabel: 'Resume', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
+            const tree = render({ canRetry: false, canRemove: true, retryLabel: '继续', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
             check('Remove and Done form a pair when they are the only actions', tree.type === 'ButtonPair' && React.Children.toArray(tree.props.children).map((b) => b.props.label).join(',') === 'Done,Remove');
           }
           for (const [name, scale, wrapped] of [['normal width', 1, false], ['large text and stacked', 2, true]]) {
             const module = { exports: {} };
             const mocks = {
               react: { ...React, useState: (initial) => [initial === null ? (wrapped ? scale : null) : initial, () => {}], useRef: (initial) => ({ current: initial }) },
-              'react-native': { View: 'View', StyleSheet: { create: (styles) => styles }, useWindowDimensions: () => ({ fontScale: scale, width: 320 }) },
+              'react-native': { View: '查看', StyleSheet: { create: (styles) => styles }, useWindowDimensions: () => ({ fontScale: scale, width: 320 }) },
               '../../constants/theme': { spacing: { sm: 8 } },
             };
             new Function('require', 'module', 'exports', pairJs)((id) => mocks[id], module, module.exports);
-            const tree = render({ canRetry: true, canRemove: true, retryLabel: 'Resume', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
+            const tree = render({ canRetry: true, canRemove: true, retryLabel: '继续', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
             const children = React.Children.toArray(tree.props.children);
             const pair = children[0];
             const drawn = module.exports.ButtonPair(pair.props);
             const halves = React.Children.toArray(drawn.props.children);
             const labels = halves.map((half) => half.props.children.props.label);
             const bases = halves.map((half) => Object.assign({}, ...half.props.style).flexBasis);
-            check('waiting footer visual and accessibility order: ' + name, labels.join(',') === 'Remove,Resume' && children[1].props.label === 'Done' && bases.every((basis) => basis === (wrapped ? '100%' : 132)), { labels, bases });
-            const two = render({ canRetry: false, canRemove: true, retryLabel: 'Resume', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
+            check('waiting footer visual and accessibility order: ' + name, labels.join(',') === 'Remove,Resume' && children[1].props.label === '完成' && bases.every((basis) => basis === (wrapped ? '100%' : 132)), { labels, bases });
+            const two = render({ canRetry: false, canRemove: true, retryLabel: '继续', busy: false, onRetry() {}, onRemove() {}, onDone() {} });
             const drawnTwo = module.exports.ButtonPair(two.props);
             const twoHalves = React.Children.toArray(drawnTwo.props.children);
             const twoLabels = twoHalves.map((half) => half.props.children.props.label);
@@ -2640,36 +2640,36 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
           ]) {
             const calls = [];
             const footer = require('node:vm').runInNewContext(footerJs, {
-              React, View: 'View', Text: 'Text', Button: 'Button', QueueActions: render, styles: { bottom: {}, error: {} },
+              React, View: '查看', Text: 'Text', Button: 'Button', QueueActions: render, styles: { bottom: {}, error: {} },
               undoIncomplete: false, reopen, canTryWithAccount: () => account, bulkRetryCount: () => 1, queue: { state: 'done' }, keepsWaiting: () => removable, queuePaused: () => false,
               retryable: retries, unreached: retries, noRoom: false, busy: false, stopping: false,
-              C: { chooseAgain: 'Choose again', tryAgain: 'Try again', tryAgainFailed: () => 'Retry failed' },
-              signInCopy: { queueTryWithAccount: 'Try account' }, workRowCopy: { resume: 'Resume' }, notices: { engine: { retryNoSpace: 'No space' } },
+              C: { chooseAgain: '重新选择', tryAgain: '重试', tryAgainFailed: () => 'Retry failed' },
+              signInCopy: { queueTryWithAccount: 'Try account' }, workRowCopy: { resume: '继续' }, notices: { engine: { retryNoSpace: 'No space' } },
               router: { push: (destination) => calls.push(destination.pathname) }, tryWithAccount: () => calls.push('account'), retry: () => calls.push('retry'), remove: () => calls.push('remove'), done: () => calls.push('done'),
             });
             const buttons = [];
             const visit = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button') buttons.push(node); if (node.type === render) { visit(render(node.props)); return; } React.Children.forEach(node.props.children, visit); };
             visit(footer());
             buttons.forEach((button) => button.props.onPress());
-            const expectedCalls = expected.split(',').map((label) => ({ 'Choose again': '/download-options', 'Try account': 'account', Remove: 'remove', Resume: 'retry', Done: 'done' })[label]);
+            const expectedCalls = expected.split(',').map((label) => ({ '重新选择': '/download-options', 'Try account': 'account', Remove: 'remove', Resume: 'retry', Done: 'done' })[label]);
             check('optional queue controls stay available: ' + name, buttons.map((b) => b.props.label).join(',') === expected && calls.join(',') === expectedCalls.join(','), { calls });
           }
           for (const [name, canRetry, canRemove, expected] of [
             ['waiting with resume', true, true, 'Remove,Resume,Done'],
             ['waiting without resume', false, true, 'Done,Remove'],
             ['full with retry', true, false, 'Done,Resume'],
-            ['finished', false, false, 'Done'],
+            ['finished', false, false, '完成'],
           ]) {
             const calls = [];
-            const tree = render({ canRetry, canRemove, retryLabel: 'Resume', busy: false, onRetry: () => calls.push('retry'), onRemove: () => calls.push('remove'), onDone: () => calls.push('done') });
+            const tree = render({ canRetry, canRemove, retryLabel: '继续', busy: false, onRetry: () => calls.push('retry'), onRemove: () => calls.push('remove'), onDone: () => calls.push('done') });
             const buttons = [];
             const visit = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button') buttons.push(node); React.Children.forEach(node.props.children, visit); };
             visit(tree);
             buttons.forEach((button) => button.props.onPress());
             const wantCalls = expected.split(',').map((label) => ({ Remove: 'remove', Resume: 'retry', Done: 'done' })[label]);
             check('queue controls and callbacks: ' + name, buttons.map((b) => b.props.label).join(',') === expected && calls.join(',') === wantCalls.join(','));
-            if (canRemove && canRetry) check('Done remains the last footer control: ' + name, buttons.at(-1)?.props.label === 'Done');
-            const disabled = render({ canRetry, canRemove, retryLabel: 'Resume', busy: true, onRetry() {}, onRemove() {}, onDone() {} });
+            if (canRemove && canRetry) check('Done remains the last footer control: ' + name, buttons.at(-1)?.props.label === '完成');
+            const disabled = render({ canRetry, canRemove, retryLabel: '继续', busy: true, onRetry() {}, onRemove() {}, onDone() {} });
             const flags = []; const walk = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button') flags.push(node.props.disabled); React.Children.forEach(node.props.children, walk); }; walk(disabled);
             check('queue controls are disabled while busy: ' + name, flags.length > 0 && flags.every(Boolean));
           }
@@ -2703,10 +2703,10 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
           const startActions = screen.indexOf('function QueueActions(');
           const endActions = screen.indexOf('\nconst makeStyles', startActions);
           const actionsJs = ts.transpileModule(screen.slice(startActions, endActions) + '\nQueueActions;', { compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React } }).outputText;
-          const renderActions = require('node:vm').runInNewContext(actionsJs, { React, Button: 'Button', ButtonPair: 'ButtonPair', C: { done: 'Done' }, workRowCopy: { remove: 'Remove' } });
-          const tree = renderActions({ canRetry: true, canRemove: true, retryLabel: 'Resume', busy: initialBusy, onRetry() {}, onDone: handlers.done, onRemove: handlers.remove });
+          const renderActions = require('node:vm').runInNewContext(actionsJs, { React, Button: 'Button', ButtonPair: 'ButtonPair', C: { done: '完成' }, workRowCopy: { remove: 'Remove' } });
+          const tree = renderActions({ canRetry: true, canRemove: true, retryLabel: '继续', busy: initialBusy, onRetry() {}, onDone: handlers.done, onRemove: handlers.remove });
           let selected;
-          const find = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button' && node.props.label === (action === 'done' ? 'Done' : 'Remove')) selected = node; React.Children.forEach(node.props.children, find); };
+          const find = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button' && node.props.label === (action === 'done' ? '完成' : 'Remove')) selected = node; React.Children.forEach(node.props.children, find); };
           find(tree);
           await selected.props.onPress();
           check('queue outcome: ' + name, calls.join(',') === expected, calls);
@@ -2789,7 +2789,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         && notices.includes('"' + C.queueListStoppedLine('$why') + '"') && /val stopped = QueueText\.stoppedLine\(/.test(notices));
     }
     const words = (await import('../constants/copy.ts'));
-    check('a stopped list: an entry never tried says Waiting', PL.entryResultLabel(limited.entries[2], words.PLAYLIST_COPY.results) === 'Waiting');
+    check('a stopped list: an entry never tried says Waiting', PL.entryResultLabel(limited.entries[2], words.PLAYLIST_COPY.results) === '等待中');
     const resumes = /unreachedCount\((q|queue)\)[\s\S]*?unreached > 0 \? workRowCopy\.resume : [^\n]*C\.tryAgainFailed\(/;
     check('a stopped list: the button says Resume on its screen and in Transfers, and counts only what failed otherwise', resumes.test(read('app/choose-videos.tsx')) && resumes.test(read('components/transfers/WorkRows.tsx')));
     const again = read(`${ktDir}videosites/PlaylistQueue.kt`).split('private fun retryFailedLocked(')[1].slice(0, 4000);
@@ -2801,10 +2801,10 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('a row names the site that limits it, not YouTube', row('SITE_RATE_LIMITED', pinUrl, { site: 'pinterest.com' }) === 'pinterest.com is limiting your account or connection for now. Try again later.'
       && row('SITE_RATE_LIMITED', 'https://youtu.be/a', { site: 'youtube.com' }).startsWith('YouTube is limiting') && row('SITE_RATE_LIMITED', 'https://youtu.be/a').startsWith('YouTube is limiting')
       && PL.entryResultLabel({ result: 'failed', code: 'SITE_RATE_LIMITED', url: 'https://www.reddit.com/r/a/comments/1/b/', site: 'reddit.com', kind: 'video' }, words.linkBatchCopy.results, words.linkBatchCopy.failedByKind).startsWith('reddit.com is limiting'));
-    check('a row about a post or a song never says video', row('SITE_FAILED', pinUrl) === "Couldn't read this post. Try again." && row('SITE_FAILED', 'https://soundcloud.com/a/b') === "Couldn't read this song. Try again."
+    check('a row about a post or a song never says video', row('SITE_FAILED', pinUrl) === "无法读取此帖。请重试。" && row('SITE_FAILED', 'https://soundcloud.com/a/b') === "无法读取这首歌。请重试。"
       && row('SITE_NEEDS_LOGIN', pinUrl, { site: 'pinterest.com' }) === 'pinterest.com only shows this post to people who are signed in.'
       && row('SITE_SIGN_IN_REFUSED', pinUrl, { site: 'pinterest.com' }).startsWith("Your pinterest.com account can't see this post.")
-      && row('SITE_FAILED', 'https://vimeo.com/1') === "Couldn't read this video. Try again.");
+      && row('SITE_FAILED', 'https://vimeo.com/1') === "无法读取此视频。请重试。");
     // yt-dlp's own names for the readers of the sites an account belongs to (its extractor list, 2026.8.19; the part before ":").
     const names = JSON.parse(read('scripts/fixtures/video-sites/ytdlp-extractors.json'));
     const table = read(`${ktDir}videosites/signin/SignInSites.kt`).split('val EXTRACTORS')[1].split('const val YOUTUBE')[0];
@@ -2879,7 +2879,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const bare = (kbps = null) => ({ kbps, lossless: false, sources: [], best: true, smallest: true });
   let bareOk = true;
   try {
-    bareOk = AL.rungEstimate(bare(), 'mp3', 'variable', 100).bytes === 2375000 && AL.rungEstimate(bare(96), 'mp3', 'variable', 100).bytes === 1200000 && AL.rungEstimate(bare(), 'mp3', '192', 100).bytes === 2400000 && AL.rungEstimate(bare(), 'mp3', 'variable', null).bytes === null && AL.rungEstimate(bare(), 'm4a', 'variable', 100).bytes === null && AL.rungEstimate(bare(), 'm4a', 'variable', 100).exact === false && AL.sourceFor(bare()) === undefined && AL.rungLabel(bare(), 'mp3', 'variable', 100).includes('Audio');
+    bareOk = AL.rungEstimate(bare(), 'mp3', 'variable', 100).bytes === 2375000 && AL.rungEstimate(bare(96), 'mp3', 'variable', 100).bytes === 1200000 && AL.rungEstimate(bare(), 'mp3', '192', 100).bytes === 2400000 && AL.rungEstimate(bare(), 'mp3', 'variable', null).bytes === null && AL.rungEstimate(bare(), 'm4a', 'variable', 100).bytes === null && AL.rungEstimate(bare(), 'm4a', 'variable', 100).exact === false && AL.sourceFor(bare()) === undefined && AL.rungLabel(bare(), 'mp3', 'variable', 100).includes('音频');
   } catch (e) { bareOk = false; }
   check('rungEstimate: a rung with no source sizes an MP3 (variable at most 190 or its own kbps, fixed as chosen) and gives no size for other formats', bareOk);
   let xOk = false;
@@ -2891,7 +2891,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   } catch (e) { xOk = false; }
   check('the X fixture with MP3 Variable gives a number or null without throwing', xOk);
   check('mp3AboveSource: the source kbps when a fixed bitrate is higher, else null', AL.mp3AboveSource(r1(o160), '320') === 160 && AL.mp3AboveSource(r1(o160), '128') === null && AL.mp3AboveSource(r1(o160), 'variable') === null && AL.mp3AboveSource(AL.audioLadder([SRC('f', 'flac', 900)], 'original')[0], '320') === null && AL.mp3AboveSource(r1(SRC('n', 'aac', null)), '320') === null);
-  check('notes: the Opus note is plain English', AL.OPUS_NOTE === "Some car stereos and older players can't play Opus." && AL.mp3AboveSourceNote(160) === 'Higher than the source (160 kbps): bigger, not better');
+  check('notes: the Opus note is plain English', AL.OPUS_NOTE === "有些车载音响和较旧的播放器无法播放 Opus。" && AL.mp3AboveSourceNote(160) === 'Higher than the source (160 kbps): bigger, not better');
 
   // A YouTube-like read: Opus and AAC at several rates, a -drc copy, surround, and two languages; nothing else changes.
   const ytLike = fixture('youtube');
@@ -2936,7 +2936,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         /KEY_SHARE_ACTION = "share_action"/.test(prefsKt) && /rules\["shareAction"\][\s\S]{0,80}SHARE_ACTIONS/.test(prefsKt) && /getString\(KEY_SHARE_ACTION, "card"\) == "download"/.test(prefsKt));
     const page = read('app/settings/video-sites.tsx');
     check('share setting is the first card on Video sites, and asks for notifications when Download right away is picked',
-      page.indexOf('videoSitesCopy.shareAction.label') > 0 && page.indexOf('videoSitesCopy.shareAction.label') < page.indexOf('label="Save as"') && /requestNotifications\(\)/.test(page));
+      page.indexOf('videoSitesCopy.shareAction.label') > 0 && page.indexOf('videoSitesCopy.shareAction.label') < page.indexOf('label="保存为"') && /requestNotifications\(\)/.test(page));
     {
       const VS = V;
       const C = (await import('../constants/copy.ts')).videoSitesCopy.shareAction;
@@ -2960,7 +2960,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       check('a block on the old Problems channel is not kept as a switch nobody can reach: it only queues the one-time note',
         !/problemsMuted|problems_muted/.test(gate) && /KEY_MOVED_NOTE, true/.test(gate));
     }
-    check('settings search finds the share setting', /"video-sites-share-action",\s*"When you share a link"/.test(read('utils/settingsIndex.ts')));
+    check('settings search finds the share setting', /"video-sites-share-action",\s*"分享链接时"/.test(read('utils/settingsIndex.ts')));
   }
   check('audio format setting: the default is Best quality; a saved M4A, Opus, Original or MP3 stays; an unknown value reads as Best quality', PB.defaultBrowserPrefs().audioFormat === 'best' && PB.normalizeBrowserPrefs({}).audioFormat === 'best' && ['m4a', 'opus', 'original', 'mp3', 'best'].every((f) => PB.normalizeBrowserPrefs({ audioFormat: f }).audioFormat === f) && PB.normalizeBrowserPrefs({ audioFormat: 'wma' }).audioFormat === 'best');
   const qsp = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickSharePrefs.kt');
@@ -3018,12 +3018,12 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const DCP = await import('../utils/downloadCopy.ts');
   const mp3Row = (muxProgress) => ({ id: 'a', name: 'S.mp3', state: 'verifying', audioConvert: { format: 'mp3', kbps: 0, title: '', artist: '', coverPath: '' }, muxProgress, size: 4100000, downloaded: 4100000, downBps: 0, eta: -1, folder: '/x' });
   const mp3Lead = (m) => DCP.downloadStatus(mp3Row(m), null, undefined, {}).lead;
-  check('mp3 row: says Making MP3 before the conversion has reported, with no number', mp3Lead(null) === 'Making MP3…' && mp3Lead(-1) === 'Making MP3…' && DCP.audioConvertFraction(mp3Row(null)) === null);
-  check('mp3 row: a percent shows all the way through, including the copy at 900 to 990', DCP.audioConvertFraction(mp3Row(500)) === 0.5 && DCP.audioConvertFraction(mp3Row(950)) === 0.95 && mp3Lead(990) === 'Making MP3…' && DCP.downloadStatus(mp3Row(995), null, undefined, {}).pct === '99%');
-  check('mp3 row: only 1000 (file in place) says Finishing, and a plain join still does', mp3Lead(1000) === 'Finishing' && DCP.downloadStatus({ ...mp3Row(null), audioConvert: null }, null, undefined, {}).lead === 'Finishing');
+  check('mp3 row: says Making MP3 before the conversion has reported, with no number', mp3Lead(null) === '正在生成 MP3…' && mp3Lead(-1) === '正在生成 MP3…' && DCP.audioConvertFraction(mp3Row(null)) === null);
+  check('mp3 row: a percent shows all the way through, including the copy at 900 to 990', DCP.audioConvertFraction(mp3Row(500)) === 0.5 && DCP.audioConvertFraction(mp3Row(950)) === 0.95 && mp3Lead(990) === '正在生成 MP3…' && DCP.downloadStatus(mp3Row(995), null, undefined, {}).pct === '99%');
+  check('mp3 row: only 1000 (file in place) says Finishing, and a plain join still does', mp3Lead(1000) === '正在完成' && DCP.downloadStatus({ ...mp3Row(null), audioConvert: null }, null, undefined, {}).lead === '正在完成');
   const opusRow = (muxProgress) => ({ ...mp3Row(muxProgress), name: 'S.opus', audioConvert: { format: 'opus', kbps: 0, title: '', artist: '', coverPath: '' } });
   const opusLead = (p) => DCP.downloadStatus(opusRow(p), null, undefined, {}).lead;
-  check('opus row: says Making the Opus file, never Making MP3, through the copy and until the file is in place', opusLead(null) === 'Making the Opus file…' && opusLead(500) === 'Making the Opus file…' && opusLead(990) === 'Making the Opus file…' && opusLead(1000) === 'Finishing' && DCP.audioConvertFraction(opusRow(950)) === 0.95);
+  check('opus row: says Making the Opus file, never Making MP3, through the copy and until the file is in place', opusLead(null) === '正在生成 Opus 文件…' && opusLead(500) === '正在生成 Opus 文件…' && opusLead(990) === '正在生成 Opus 文件…' && opusLead(1000) === '正在完成' && DCP.audioConvertFraction(opusRow(950)) === 0.95);
   check('opus route: the copy out of app storage reports its share (the MP3 route\'s own copy), after a rewrap that stops at the decode cap', /Mp3Route\.copyDurably\(work, tmp, isCancelled, onProgress\)/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/storage/OpusRoute.kt')) && /PERMILLE_CAP = Mp3Converter\.DECODE_PERMILLE_CAP/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/storage/OpusRoute.kt')));
   const convKt = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/storage/Mp3Converter.kt');
   const routeKt = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/storage/Mp3Route.kt');

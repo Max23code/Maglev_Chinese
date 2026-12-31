@@ -158,11 +158,11 @@ export function buildContext(
   toolsTokens: number = toolsTokenEstimate(),
 ): ContextResult {
   if (!(budget >= 0) || !Number.isFinite(budget)) {
-    throw new RangeError(`budget must be a finite non-negative number, got ${budget}`);
+    throw new RangeError(`预算必须是一个有限的非负数，收到 ${budget}`);
   }
 
   if (!(toolsTokens >= 0) || !Number.isFinite(toolsTokens)) {
-    throw new RangeError(`toolsTokens must be a finite non-negative number, got ${toolsTokens}`);
+    throw new RangeError(`工具令牌数必须是一个有限的非负数，收到 ${toolsTokens}`);
   }
 
   const systemMsg: ChatMessage = { role: 'system', content: system };
@@ -231,7 +231,7 @@ export function buildContext(
   const tokens = total();
   if (tokens > budget) {
     throw new RangeError(
-      `system and newest user message need ${tokens} tokens, budget is ${budget}`,
+      `系统消息和最新用户消息需要 ${tokens} 个令牌，预算为 ${budget}`,
     );
   }
 
@@ -358,9 +358,9 @@ export function digestToolResult(toolName: string, resultJson: string): string {
   try {
     v = JSON.parse(resultJson);
   } catch {
-    return cutAtEntry(`${name}: unreadable result`, MAX_DIGEST_CHARS);
+    return cutAtEntry(`${name}：结果无法读取`, MAX_DIGEST_CHARS);
   }
-  if (!isRecord(v)) return cutAtEntry(`${name}: unreadable result`, MAX_DIGEST_CHARS);
+  if (!isRecord(v)) return cutAtEntry(`${name}：结果无法读取`, MAX_DIGEST_CHARS);
   if (v.ok === false) {
     const err = isRecord(v.error) ? safeLabel(v.error.code) : null;
     return cutAtEntry(err ? `${name} failed: ${err}` : `${name} failed`, MAX_DIGEST_CHARS);

@@ -25,16 +25,16 @@ function check(name, cond, extra) {
   console.log('[decision]');
   check('first install never shows', H.highlightToShow('0.30', null, true, true) === null && H.highlightToShow('0.30', '0.20', true, true) === null);
   check('first install does not advance either (onboarding sets the version)', H.highlightPlan('0.30', null, true, true).advanceSilently === false);
-  check('an upgrade across 0.30 shows Subtitles', title(H.highlightToShow('0.30', '0.27', false, true)) === 'Subtitles');
-  check('an install that never stored a version counts as an upgrade', title(H.highlightToShow('0.30', null, false, true)) === 'Subtitles');
+  check('an upgrade across 0.30 shows Subtitles', title(H.highlightToShow('0.30', '0.27', false, true)) === '字幕');
+  check('an install that never stored a version counts as an upgrade', title(H.highlightToShow('0.30', null, false, true)) === '字幕');
   check('the same version shows nothing', H.highlightToShow('0.30', '0.30', false, true) === null);
   check('a downgrade shows nothing and does not move the version', H.highlightToShow('0.27', '0.30', false, true) === null && H.highlightPlan('0.27', '0.30', false, true).advanceSilently === false);
   check('versions compare numerically, not as text (0.9 < 0.28)', H.compareVersions('0.28', '0.9') > 0 && H.compareVersions('0.9', '0.28') < 0 && H.compareVersions('1.0', '0.99') > 0 && H.compareVersions('0.28.0', '0.28') === 0);
   check('0.100 shows after 0.28 numerically', title(H.highlightToShow('0.100', '0.28', false, true, { '0.100': { title: 'Big', body: '', icon: 'check', tryRoute: '/', tryLabel: 'x' } })) === 'Big');
 
   const T = (t) => ({ title: t, body: 'b', icon: 'check', tryRoute: '/x', tryLabel: 'Go' });
-  const table = { '0.26': T('Old'), '0.28': T('Mid'), '0.30': T('New'), '0.40': T('Future') };
-  check('skipped versions show the newest entry up to the installed one', title(H.highlightToShow('0.31', '0.25', false, true, table)) === 'New');
+  const table = { '0.26': T('Old'), '0.28': T('Mid'), '0.30': T('新'), '0.40': T('Future') };
+  check('skipped versions show the newest entry up to the installed one', title(H.highlightToShow('0.31', '0.25', false, true, table)) === '新');
   check('an entry above the installed version is not shown', title(H.highlightToShow('0.29', '0.25', false, true, table)) === 'Mid');
   check('an entry at or below the last seen version is not shown', H.highlightToShow('0.29', '0.28', false, true, table) === null);
   check('with no entry in the range nothing shows and the version moves forward silently', H.highlightToShow('0.27', '0.26', false, true, table) === null && H.highlightPlan('0.27', '0.26', false, true, table).advanceSilently === true);
@@ -47,7 +47,7 @@ function check(name, cond, extra) {
 
   console.log('[entry]');
   const e = HIGHLIGHTS['0.30'];
-  check('0.30 entry is exactly the agreed text', e && e.title === 'Subtitles' && e.body === "Find and save subtitles for videos you've downloaded, from free sources. No account needed." && e.icon === 'subtitles' && e.tryRoute === '/settings/subtitles' && e.tryLabel === 'Set up subtitles');
+  check('0.30 entry is exactly the agreed text', e && e.title === '字幕' && e.body === "Find and save subtitles for videos you've downloaded, from free sources. No account needed." && e.icon === 'subtitles' && e.tryRoute === '/settings/subtitles' && e.tryLabel === 'Set up subtitles');
   const gen = read('components/icons.generated.ts');
   check('the entry icon exists in the icon set', gen.includes(`"${e.icon}":`));
   const routeFile = `app${e.tryRoute}.tsx`;
@@ -77,16 +77,16 @@ function check(name, cond, extra) {
   check('showHighlights defaults on; only false turns it off', prefs.defaultUpdatePrefs().showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: false }).showHighlights === false && prefs.normalizeUpdatePrefs({ showHighlights: 0 }).showHighlights === true);
   check('UI only: toNativeConfig never reads it', !/showHighlights|highlights/i.test(read('modules/maglev-engine/src/toNativeConfig.ts')));
   const updates = read('app/settings/updates.tsx');
-  check('Settings > Updates has "Show new features after updates"', /highlightCopy\.settingTitle/.test(updates) && /prefs\.showHighlights/.test(updates) && /settingTitle: 'Show new features after updates'/.test(read('constants/copy.ts')));
+  check('Settings > Updates has "更新后显示新功能"', /highlightCopy\.settingTitle/.test(updates) && /prefs\.showHighlights/.test(updates) && /settingTitle: '更新后显示新功能'/.test(read('constants/copy.ts')));
   const { SETTINGS_INDEX } = await import('../utils/settingsIndex.ts');
-  check('the setting is in the search index under Updates', SETTINGS_INDEX.some((x) => x.title === 'Show new features after updates' && x.page === 'updates'));
+  check('the setting is in the search index under Updates', SETTINGS_INDEX.some((x) => x.title === '更新后显示新功能' && x.page === 'updates'));
   const kv = await import('../utils/prefs/highlights.ts');
   check('lastSeenVersion starts unset, then round-trips through kv', kv.getLastSeenVersion() === null && (kv.setLastSeenVersion('0.28'), kv.getLastSeenVersion() === '0.28'));
 
   console.log('[sheet]');
   const sheet = read('components/HighlightSheet.tsx');
   const copy = await import('../constants/copy.ts');
-  check('sheet copy is the exact text', copy.highlightCopy.notNow === 'Not now' && copy.highlightCopy.allNotes === 'All release notes' && copy.highlightCopy.footer === 'You can turn these off in Settings → Updates');
+  check('sheet copy is the exact text', copy.highlightCopy.notNow === '以后再说' && copy.highlightCopy.allNotes === '全部更新说明' && copy.highlightCopy.footer === '可在「设置 → 更新」中关闭');
   check('the sheet shows icon, title, body, the try button, Not now, All release notes and the footer', /highlight\.icon/.test(sheet) && /title=\{highlight\.title\}/.test(sheet) && /highlight\.body/.test(sheet) && /highlight\.tryLabel/.test(sheet) && /highlightCopy\.notNow/.test(sheet) && /highlightCopy\.allNotes/.test(sheet) && /highlightCopy\.footer/.test(sheet));
   check('it reuses the Dialog from components/ui (a centred modal, not a bottom sheet), closed with Not now', /Dialog\b[^;]*from '\.\/ui'/.test(sheet) && /<Dialog\b/.test(sheet) && !/\bSheet\b(?!\.|')/.test(sheet.replace(/HighlightSheet|highlight-sheet/g, '').replace(/\/\*[\s\S]*?\*\//g, '')) && /onClose=\{onNotNow\}/.test(sheet) && /testID="highlight-sheet"/.test(sheet));
   check('All release notes sits above the last row, where Not now is left of the try button', sheet.indexOf('onPress={onNotes}') < sheet.indexOf('<ButtonPair>') && /<ButtonPair>\s*<Button label=\{highlight\.tryLabel\}[^\n]*\n\s*<Button label=\{highlightCopy\.notNow\} variant="secondary"/.test(sheet));

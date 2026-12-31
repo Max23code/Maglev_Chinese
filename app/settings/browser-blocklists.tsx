@@ -206,7 +206,7 @@ export default function FilterListsSettings() {
                 haptic('select');
                 setRegionsOpen((o) => !o);
               }}
-              accessibilityHint={regionsOpen ? undefined : 'Shows the lists for languages and countries'}
+              accessibilityHint={regionsOpen ? undefined : '显示语言和国家的列表'}
             />
             {regionsOpen ? regions.map(catalogRow) : null}
           </Card>
@@ -235,7 +235,7 @@ export default function FilterListsSettings() {
         subtitle={c.addListSubtitle}
         initial="https://"
         placeholder="https://"
-        submitLabel="Add"
+        submitLabel="添加"
         validate={(raw) => (isHttpsUrl(raw) ? null : c.addListInvalid)}
         onClose={() => setAddOpen(false)}
         onSubmit={(raw) => {

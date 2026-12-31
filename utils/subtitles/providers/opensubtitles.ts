@@ -328,7 +328,7 @@ export async function probeOpenSubtitlesKey(opts: {
   now?: number;
 }): Promise<ProbeKeyResult> {
   const key = opts.apiKey.trim();
-  if (!key) return { ok: false, status: 401, message: 'Paste your OpenSubtitles API key.' };
+  if (!key) return { ok: false, status: 401, message: '粘贴你的 OpenSubtitles API 密钥。' };
   const f = opts.fetchFn ?? fetch;
   const base = normalizeApiBaseUrl(opts.baseUrl);
   const now = opts.now ?? Date.now();
@@ -340,18 +340,18 @@ export async function probeOpenSubtitlesKey(opts: {
       headers: requestHeaders({ apiKey: key, userAgent: opts.userAgent }),
     });
     if (res.status === 401 || res.status === 403) {
-      return { ok: false, status: res.status, message: "OpenSubtitles didn't accept this key. Check it on opensubtitles.com." };
+      return { ok: false, status: res.status, message: "OpenSubtitles 不接受此密钥。请在 opensubtitles.com 上核对。" };
     }
     if (res.status === 429) {
       return {
         ok: false,
         status: 429,
-        message: 'Too many requests. Wait a moment and test again.',
+        message: '请求过于频繁。请稍等片刻再测试。',
         retryAfterMs: parseRetryAfterMs(res.headers.get('retry-after'), now),
       };
     }
     if (!res.ok) {
-      return { ok: false, status: res.status, message: "Couldn't reach OpenSubtitles right now." };
+      return { ok: false, status: res.status, message: "暂时无法连接 OpenSubtitles。" };
     }
     if (opts.token) {
       const userRes = await f(`${base}/infos/user`, {
@@ -384,8 +384,8 @@ export async function probeOpenSubtitlesKey(opts: {
     };
   } catch (e) {
     const name = e instanceof Error ? e.name : '';
-    if (name === 'AbortError') return { ok: false, status: 'timeout', message: 'OpenSubtitles took too long to answer.' };
-    return { ok: false, status: 'net', message: "Couldn't reach OpenSubtitles. Check your connection." };
+    if (name === 'AbortError') return { ok: false, status: 'timeout', message: 'OpenSubtitles 响应超时。' };
+    return { ok: false, status: 'net', message: "无法连接 OpenSubtitles。请检查网络连接。" };
   }
 }
 
@@ -443,18 +443,18 @@ export async function loginOpenSubtitles(opts: {
       if (!keyProbe.ok && (keyProbe.status === 401 || keyProbe.status === 403)) {
         return { ok: false, status: keyProbe.status, reason: 'key_rejected', message: keyProbe.message };
       }
-      return { ok: false, status: res.status, reason: 'credentials', message: 'Check your OpenSubtitles username and password.' };
+      return { ok: false, status: res.status, reason: 'credentials', message: '请检查你的 OpenSubtitles 用户名和密码。' };
     }
     if (res.status === 429) {
-      return { ok: false, status: 429, reason: 'rate_limit', message: 'Too many requests. Wait a minute and try again.' };
+      return { ok: false, status: 429, reason: 'rate_limit', message: '请求过于频繁。请等一分钟再试。' };
     }
     if (!res.ok) {
-      return { ok: false, status: res.status, reason: 'other', message: "OpenSubtitles couldn't sign in right now." };
+      return { ok: false, status: res.status, reason: 'other', message: "OpenSubtitles 暂时无法登录。" };
     }
     const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     const token = typeof json?.token === 'string' ? json.token.trim() : '';
     if (!token) {
-      return { ok: false, status: 500, reason: 'other', message: 'OpenSubtitles sent an unexpected sign-in response.' };
+      return { ok: false, status: 500, reason: 'other', message: 'OpenSubtitles 返回了异常的登录响应。' };
     }
     const user = (json?.user && typeof json.user === 'object' ? json.user : null) as Record<string, unknown> | null;
     const initial = parseUserQuota(user, 20, now);
@@ -492,8 +492,8 @@ export async function loginOpenSubtitles(opts: {
     };
   } catch (e) {
     const name = e instanceof Error ? e.name : '';
-    if (name === 'AbortError') return { ok: false, status: 'timeout', reason: 'other', message: 'Sign-in took too long. Try again.' };
-    return { ok: false, status: 'net', reason: 'other', message: "Couldn't reach OpenSubtitles. Check your connection." };
+    if (name === 'AbortError') return { ok: false, status: 'timeout', reason: 'other', message: '登录超时了。请重试。' };
+    return { ok: false, status: 'net', reason: 'other', message: "无法连接 OpenSubtitles。请检查网络连接。" };
   }
 }
 
@@ -574,7 +574,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       const cached = readCache(cacheKey, now);
       if (cached) return cached;
       if (now < rateLimitedUntil) {
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', '请求过于频繁', 429);
       }
 
       const f = deps.fetchFn ?? fetch;
@@ -586,8 +586,8 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           headers: requestHeaders({ apiKey, token, userAgent: deps.userAgent }),
         });
       } catch (e) {
-        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-        throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+        if (ctx.signal.aborted) throw new ProviderError('cancelled', '已取消');
+        throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
       }
 
       if (res.status === 401 || res.status === 403) {
@@ -603,12 +603,12 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           // Key is fine: with a token and a 401 the 24 h JWT expired; otherwise it is a temporary failure.
           if (token && res.status === 401) await store.markTokenExpired();
         } else if (keyCheck.status === 401 || keyCheck.status === 403) await store.markRejected();
-        throw new ProviderError('blocked', "OpenSubtitles didn't accept this key", res.status);
+        throw new ProviderError('blocked', "OpenSubtitles 不接受此密钥", res.status);
       }
 
       if (res.status === 429) {
         recordRateLimit(res, now);
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', '请求过于频繁', 429);
       }
 
       if (!res.ok) {
@@ -616,7 +616,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       }
 
       const json = await res.json().catch(() => null);
-      if (!json) throw new ProviderError('parse', 'Unexpected OpenSubtitles response');
+      if (!json) throw new ProviderError('parse', 'OpenSubtitles 响应异常');
       const rows = parseSearchResults(json, q);
       writeCache(cacheKey, rows, now);
       return rows;
@@ -625,29 +625,29 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
     async download(c: SubtitleCandidate, ctx: SubtitleContext): Promise<SubtitlePayload> {
       const now = (deps.now ?? Date.now)();
       const store = deps.getStore();
-      if (!store) throw new SubtitleError('error', 'OpenSubtitles is not set up');
+      if (!store) throw new SubtitleError('error', 'OpenSubtitles 未设置');
       store.refreshReset(now);
       const prefs = store.get();
       if (!deps.hasConsent() || !deps.isSourceEnabled() || prefs.keyState !== 'working') {
-        throw new SubtitleError('error', 'OpenSubtitles is turned off');
+        throw new SubtitleError('error', 'OpenSubtitles 已关闭');
       }
       // Invariant `NoDownloadWhenExhausted`: never call POST /download while today's allowance is 0.
       const qState = effectiveAllowance(prefs as OpenSubtitlesState, now);
       if (qState.state === 'exhausted') {
-        throw new SubtitleError('limit', "You've used today's OpenSubtitles downloads.");
+        throw new SubtitleError('limit', "你已用完今天 OpenSubtitles 的下载次数。");
       }
 
       const parsed = decodeCandidateId(c.id);
-      if (!parsed) throw new ProviderError('parse', 'Invalid OpenSubtitles file id');
+      if (!parsed) throw new ProviderError('parse', 'OpenSubtitles 文件 ID 无效');
       const apiKey = await store.getApiKey();
       if (!apiKey) {
         await store.markRejected();
-        throw new SubtitleError('error', 'OpenSubtitles API key missing');
+        throw new SubtitleError('error', '缺少 OpenSubtitles API 密钥');
       }
       const token = await store.getToken(now);
       const base = normalizeApiBaseUrl(prefs.baseUrl ?? ctx.baseUrl);
       if (now < rateLimitedUntil) {
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', '请求过于频繁', 429);
       }
       const f = deps.fetchFn ?? fetch;
 
@@ -660,8 +660,8 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           body: JSON.stringify({ file_id: parsed.fileId }),
         });
       } catch (e) {
-        if (ctx.signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-        throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+        if (ctx.signal.aborted) throw new ProviderError('cancelled', '已取消');
+        throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
       }
 
       const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
@@ -669,7 +669,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
 
       if (res.status === 406) {
         store.markExhausted(resetAt, now);
-        throw new SubtitleError('limit', "You've used today's OpenSubtitles downloads.");
+        throw new SubtitleError('limit', "你已用完今天 OpenSubtitles 的下载次数。");
       }
 
       if (res.status === 401 || res.status === 403) {
@@ -685,12 +685,12 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
           // Key is fine: with a token and a 401 the 24 h JWT expired; otherwise it is a temporary failure.
           if (token && res.status === 401) await store.markTokenExpired();
         } else if (keyCheck.status === 401 || keyCheck.status === 403) await store.markRejected();
-        throw new ProviderError('blocked', "OpenSubtitles didn't accept this key", res.status);
+        throw new ProviderError('blocked', "OpenSubtitles 不接受此密钥", res.status);
       }
 
       if (res.status === 429) {
         recordRateLimit(res, now);
-        throw new ProviderError('http', 'Too many requests', 429);
+        throw new ProviderError('http', '请求过于频繁', 429);
       }
 
       if (!res.ok) {
@@ -698,7 +698,7 @@ export function createOpenSubtitlesProvider(deps: CreateProviderDeps): SubtitleP
       }
 
       const link = typeof body?.link === 'string' ? body.link.trim() : '';
-      if (!link) throw new ProviderError('parse', 'OpenSubtitles sent no download link');
+      if (!link) throw new ProviderError('parse', 'OpenSubtitles 未返回下载链接');
 
       const remaining = typeof body?.remaining === 'number' && Number.isFinite(body.remaining) ? body.remaining : null;
       const requests = typeof body?.requests === 'number' && Number.isFinite(body.requests) ? body.requests : null;

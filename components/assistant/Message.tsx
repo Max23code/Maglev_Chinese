@@ -53,7 +53,7 @@ export const Message = memo(function Message({ item, onTerm, onOpenSettings, onR
           </View>
           {item.action === 'settings' ? (
             <View style={styles.errorAction}>
-              <Button label="Open settings" variant="secondary" onPress={onOpenSettings} />
+              <Button label="打开设置" variant="secondary" onPress={onOpenSettings} />
             </View>
           ) : null}
           {item.action === 'retry' ? (

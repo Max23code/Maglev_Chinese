@@ -46,7 +46,7 @@ function fakeEngine() {
     cancelResolve(hash) {
       cancels.push(hash);
       const c = calls.find((x) => x.source.toLowerCase().includes(hash));
-      if (c) c.d.resolve({ ok: false, code: 'CANCELLED', message: 'Canceled' });
+      if (c) c.d.resolve({ ok: false, code: 'CANCELLED', message: '已取消' });
       return Promise.resolve({ ok: true });
     },
   };

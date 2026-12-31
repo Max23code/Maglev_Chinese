@@ -263,7 +263,7 @@ contract('C-SVC-1', 'P0',
   });
 
 contract('C-SVC-2', 'P0',
-  'Given a notification action, When "Pause all" is tapped, Then the service handles it and JS receives onNotificationAction',
+  'Given a notification action, When "全部暂停" is tapped, Then the service handles it and JS receives onNotificationAction',
   () => {
     const svcFiles = walk('modules/maglev-engine/android/src', ['.kt']).filter((f) => /MaglevTorrentService\.kt$/.test(f));
     const svc = svcFiles[0] ? code(svcFiles[0]) : '';

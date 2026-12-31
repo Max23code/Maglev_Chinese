@@ -141,7 +141,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
               router.push('/settings/subtitles' as never);
             }}
             accessibilityRole="button"
-            accessibilityLabel={`${CHANGE_LANGUAGES} subtitle languages`}
+            accessibilityLabel={`${CHANGE_LANGUAGES} 种字幕语言`}
             style={styles.change}
           >
             <Text style={styles.changeText}>{CHANGE_LANGUAGES}</Text>
@@ -213,7 +213,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
             const typed = pack ? undefined : names[a.key] ?? a.searchName;
             const word = phase ? (phase === 'needs-pick' && getRequests()[a.key]?.otherLang ? foundInOtherOnly(getRequests()[a.key].otherLang!) : PHASE_WORDS[phase]) : '';
             if (mode === 'choose' && !editingRow) {
-              const detailText = typed ? `Searching for ${typed}` : a.detail;
+              const detailText = typed ? `正在搜索 ${typed}` : a.detail;
               return (
                 <SelectionRow
                   key={a.key}
@@ -279,7 +279,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
                         {titles[i]}
                       </Text>
                       <Text style={styles.detail} numberOfLines={1}>
-                        {typed ? `Searching for ${typed}` : a.detail}
+                        {typed ? `正在搜索 ${typed}` : a.detail}
                       </Text>
                       {mode === 'status' && word ? <Text style={styles.phase}>{word}</Text> : null}
                     </>
@@ -310,7 +310,7 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
         {mode === 'choose' ? (
           <ButtonPair>
             <Button label={multiButton(ticked.length)} fullWidth disabled={ticked.length === 0} onPress={() => onConfirm(ticked.map((a) => a.key))} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+            <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
           </ButtonPair>
         ) : bestK >= 1 || prog ? (
           // Saves each qualifying run's stored best candidate; only on this tap.
@@ -322,10 +322,10 @@ export function MultiSubtitleSheet({ visible, asks, mode, onConfirm, onClose, no
               onPress={() => void bulk.start(keys)}
               testID="subtitles-use-best-match"
             />
-            <Button label="Close" variant="secondary" fullWidth onPress={onClose} />
+            <Button label="关闭" variant="secondary" fullWidth onPress={onClose} />
           </ButtonPair>
         ) : (
-          <Button label="Close" variant="secondary" fullWidth onPress={onClose} />
+          <Button label="关闭" variant="secondary" fullWidth onPress={onClose} />
         )}
       </View>
     </Sheet>

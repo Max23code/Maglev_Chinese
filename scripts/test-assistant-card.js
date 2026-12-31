@@ -38,10 +38,10 @@ async function main() {
     { type: 'execute', cardId: id },
   ]);
   expectStep('confirming + REVALIDATED not ok returns to proposed', at('confirming'), { type: 'REVALIDATED', ok: false, reason: 'x' }, 'proposed', []);
-  expectStep('executing + EXEC_OK is done and appends the tool note', at('executing'), { type: 'EXEC_OK', summary: 'Added.' }, 'done', [
+  expectStep('executing + EXEC_OK is done and appends the tool note', at('executing'), { type: 'EXEC_OK', summary: '已添加。' }, 'done', [
     { type: 'appendToolNote', cardId: id, payload: { executed: true } },
   ]);
-  expectStep('executing + EXEC_ERR fails', at('executing'), { type: 'EXEC_ERR', code: 'DISK_FULL', message: 'Storage full.' }, 'failed', []);
+  expectStep('executing + EXEC_ERR fails', at('executing'), { type: 'EXEC_ERR', code: 'DISK_FULL', message: '存储空间已满。' }, 'failed', []);
   expectStep('failed + RETRY revalidates again', at('failed'), { type: 'RETRY' }, 'confirming', [{ type: 'revalidate', cardId: id }]);
   expectStep('proposed + DISMISS dismisses', at('proposed'), { type: 'DISMISS' }, 'dismissed', []);
   expectStep('failed + DISMISS dismisses', at('failed'), { type: 'DISMISS' }, 'dismissed', []);
@@ -66,7 +66,7 @@ async function main() {
   // Extra tests from the spec.
   // A card for a removed torrent expires (the caller sends EXPIRE when the torrent is gone).
   const gone = m.cardStep(at('proposed'), { type: 'EXPIRE' }).state;
-  check('card for a removed torrent expires and shows the fixed caption', gone.kind === 'expired' && gone.caption === 'Expired. Ask again for a fresh plan.', JSON.stringify(gone));
+  check('card for a removed torrent expires and shows the fixed caption', gone.kind === 'expired' && gone.caption === '已过期。请重新请求一份新方案。', JSON.stringify(gone));
 
   // Admission failure keeps the card proposed with the reason.
   const refused = m.cardStep(at('confirming'), { type: 'REVALIDATED', ok: false, reason: 'needs 4.1 GB, 2.2 GB free' }).state;
@@ -75,8 +75,8 @@ async function main() {
   // EXEC_OK keeps the summary, EXEC_ERR keeps the message.
   const ok = m.cardStep(at('executing'), { type: 'EXEC_OK', summary: 'Freed 1.9 GB.' }).state;
   check('done card carries the summary', ok.summary === 'Freed 1.9 GB.', JSON.stringify(ok));
-  const err = m.cardStep(at('executing'), { type: 'EXEC_ERR', code: 'x', message: 'Storage full.' }).state;
-  check('failed card carries the message', err.error === 'Storage full.', JSON.stringify(err));
+  const err = m.cardStep(at('executing'), { type: 'EXEC_ERR', code: 'x', message: '存储空间已满。' }).state;
+  check('failed card carries the message', err.error === '存储空间已满。', JSON.stringify(err));
 
   // A card stays confirmable after a failed revalidation: the turn machine keeps it pending and the
   // card shows a live Confirm button, so CONFIRM must work again.
@@ -89,10 +89,10 @@ async function main() {
     check('a card with a failed revalidation can still be dismissed', dismissed.kind === 'dismissed');
   }
   {
-    const r = m.cardStep(at('proposed'), { type: 'EXPIRE', caption: 'A newer card replaced this one.' });
-    check('EXPIRE with a caption keeps it', r.state.kind === 'expired' && r.state.caption === 'A newer card replaced this one.', r.state);
-    const f = m.cardStep(at('failed', { error: 'x' }), { type: 'EXPIRE', caption: 'A newer card replaced this one.' });
-    check('failed + EXPIRE with a caption expires with it', f.state.kind === 'expired' && f.state.caption === 'A newer card replaced this one.', f.state);
+    const r = m.cardStep(at('proposed'), { type: 'EXPIRE', caption: '有更新的卡片替换了这张。' });
+    check('EXPIRE with a caption keeps it', r.state.kind === 'expired' && r.state.caption === '有更新的卡片替换了这张。', r.state);
+    const f = m.cardStep(at('failed', { error: 'x' }), { type: 'EXPIRE', caption: '有更新的卡片替换了这张。' });
+    check('failed + EXPIRE with a caption expires with it', f.state.kind === 'expired' && f.state.caption === '有更新的卡片替换了这张。', f.state);
     check('EXPIRE without a caption uses the default', m.cardStep(at('proposed'), { type: 'EXPIRE' }).state.caption === m.CARD_EXPIRED_CAPTION);
   }
   // cardSettledKind tells the runner what to report to the turn machine.
@@ -103,8 +103,8 @@ async function main() {
   // The card text keeps a stranger's name apart from the facts Maglev computed (source check; no RN renderer in Node).
   const src = (await import('node:fs')).readFileSync(new URL('../components/assistant/ProposalCard.tsx', import.meta.url), 'utf8');
   check('confirm sits right of dismiss, filled, red when it removes', /<ButtonPair>\s*<Button\s+label=\{confirmLabel\}\s+variant=\{view\.danger \? 'dangerFilled' : 'primary'\}[\s\S]*?label=\{view\.dismissLabel\} variant="secondary"/.test(src));
-  check('card shows sourceName under the label "Name from the source"', /view\.sourceName/.test(src) && src.includes('Name from the source'));
-  check('card footer separates checked facts from the source name', src.includes('Sizes and space are checked by Maglev. The name comes from the source.') && !src.includes('Facts above come from Maglev.'));
+  check('card shows sourceName under the label "名称来自源"', /view\.sourceName/.test(src) && src.includes('名称来自源'));
+  check('card footer separates checked facts from the source name', src.includes('大小和空间由 Maglev 检查。名称来自源。') && !src.includes('Facts above come from Maglev.'));
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

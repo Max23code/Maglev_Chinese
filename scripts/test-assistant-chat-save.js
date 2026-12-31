@@ -101,8 +101,8 @@ async function main() {
     fit: 'fits', fitText: '9 GB left after', reasons: [], tier: 'good',
   });
   const cardView = (cardId) => ({
-    cardId, tool: 'propose_change', title: 'Pause this download?', facts: ['Show.S01'], confirmLabel: 'Pause',
-    dismissLabel: 'Not now', danger: false, risky: false,
+    cardId, tool: 'propose_change', title: '暂停此下载？', facts: ['Show.S01'], confirmLabel: '暂停',
+    dismissLabel: '以后再说', danger: false, risky: false,
   });
 
   /** Build a controller with fakes. */
@@ -125,7 +125,7 @@ async function main() {
         },
         prepare: async (cardId) => cardView(cardId),
         revalidate: async () => ({ ok: true }),
-        execute: async () => ({ ok: true, summary: 'Paused.' }),
+        execute: async () => ({ ok: true, summary: '已暂停。' }),
       },
       run: (call, ctx) => {
         calls.run.push({ call, ctx });
@@ -292,8 +292,8 @@ async function main() {
         { kind: 'results', id: 'x1', results: [resultView('r1')] },
         { kind: 'card', id: 'c1', view: cardView('c1'), state: { kind: 'proposed', cardId: 'c1' } },
         { kind: 'card', id: 'c2', view: cardView('c2'), state: { kind: 'executing', cardId: 'c2' } },
-        { kind: 'card', id: 'c3', view: cardView('c3'), state: { kind: 'done', cardId: 'c3', summary: 'Paused.' } },
-        { kind: 'assistant', id: 'a1', text: 'Done', streaming: true },
+        { kind: 'card', id: 'c3', view: cardView('c3'), state: { kind: 'done', cardId: 'c3', summary: '已暂停。' } },
+        { kind: 'assistant', id: 'a1', text: '完成', streaming: true },
       ],
       false,
     );

@@ -84,7 +84,7 @@ interface Props {
 }
 
 /** The folder toast's words. The engine's own text is never shown: it can carry a path. */
-const CANT_OPEN_FOLDER = "Maglev can't open this folder.";
+const CANT_OPEN_FOLDER = "Maglev 无法打开此文件夹。";
 
 const nameOf = (id: string): string => SUBTITLE_PROVIDERS.find((p) => p.id === id)?.name ?? id;
 
@@ -461,7 +461,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
           <Text style={styles.mono} numberOfLines={2} ellipsizeMode="middle">
             {state.takenName}
           </Text>
-          {state.copiesFull ? null : <Text style={styles.hint}>{`Keep both saves a second file. ${KEEP_BOTH_NOTE}`}</Text>}
+          {state.copiesFull ? null : <Text style={styles.hint}>{`两个都保留会另存一份文件。${KEEP_BOTH_NOTE}`}</Text>}
           {state.copiesFull ? null : <Button label={NAME_TAKEN_ACTIONS.keepBoth} variant="secondary" fullWidth onPress={() => send({ type: 'CHOOSE', choice: 'keep-both' })} />}
           <ButtonPair>
             {/* It shows up where Download just was, so a second tap of that press must not replace the file. */}
@@ -497,7 +497,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
               />
             ))}
           </ScrollView>
-          <Button label="Back" variant="secondary" fullWidth onPress={() => setPicker(false)} />
+          <Button label="返回" variant="secondary" fullWidth onPress={() => setPicker(false)} />
         </View>
       );
     }
@@ -661,7 +661,7 @@ export function SubtitleSheet({ target, onClose, initial = 'results' }: Props) {
               disabled={!canDownload(state) && !busy}
               onPress={() => send({ type: 'DOWNLOAD' })}
             />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={requestClose} />
+            <Button label="取消" variant="secondary" fullWidth onPress={requestClose} />
           </ButtonPair>
         ) : null}
       </View>

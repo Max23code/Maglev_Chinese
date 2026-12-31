@@ -195,13 +195,13 @@ async function checkDuplicates() {
   assert.equal(pendingConflict(hit, [hit.id]), true);
   assert.equal(pendingConflict(hit, ['another']), false);
   assert.equal(pendingConflict(null, [hit.id]), false);
-  assert.equal(pendingConflict({ state: 'file' }, [hit.id]), false);
+  assert.equal(pendingConflict({ state: '个文件' }, [hit.id]), false);
   assert.deepEqual(choices(pausedPart), ['update', 'transfer', 'keep', 'cancel']);
   assert.deepEqual(choices(hit), ['transfer', 'keep', 'cancel']);
   for (const state of ['paused', 'needs_link', 'error']) {
     assert.deepEqual(choices({ ...hit, state, replaceable: true, resumable: true }), ['update', 'transfer', 'keep', 'replace', 'cancel']);
   }
-  for (const state of ['file', 'finished']) {
+  for (const state of ['个文件', 'finished']) {
     assert.deepEqual(choices({ ...hit, state, replaceable: true }), ['open', 'keep', 'cancel']);
   }
   m.step(1);
@@ -227,7 +227,7 @@ async function checkDuplicates() {
   let succeeds = false;
   const recover = error => lookupRecovery(error, async () => { calls.push('restart'); return succeeds; }, () => calls.push('poll'));
   const stopped = recover({ code: 'NOT_INITIALIZED' });
-  assert.equal(stopped.label, 'Start the downloader');
+  assert.equal(stopped.label, '启动下载器');
   assert.deepEqual(calls, []);
   await Promise.all([stopped.onPress(), stopped.onPress()]);
   assert.deepEqual(calls, ['restart']);
@@ -237,7 +237,7 @@ async function checkDuplicates() {
   const rejected = lookupRecovery({ code: 'NOT_INITIALIZED' }, async () => { throw Error('offline'); }, () => calls.push('poll'));
   assert.equal(await rejected.onPress(), false);
   const retry = recover({ code: 'INVALID_STATE' });
-  assert.equal(retry.label, 'Check Transfers again');
+  assert.equal(retry.label, '再次查看传输');
   await retry.onPress();
   assert.deepEqual(calls, ['restart', 'restart', 'poll', 'poll']);
   const panel = read('components/add/DuplicateChoices.tsx');
@@ -250,7 +250,7 @@ async function checkDuplicates() {
   assert.match(askUi, /above\.map\([\s\S]*?<ButtonPair>\s*\{choiceButton\(main, 'primary'\)\}\s*\{choiceButton\('cancel', 'secondary'\)\}\s*<\/ButtonPair>/,
     'the other choices sit above the last row, which is Cancel on the left and the main action on the right');
   assert.match(askUi, /above\.map\(c => choiceButton\(c, 'secondary'\)\)/, 'only the main action is filled');
-  assert.match(confirmUi, /<ButtonPair>[\s\S]*?'Replace'[\s\S]*?'Keep old link' : 'Cancel'[\s\S]*?<\/ButtonPair>/,
+  assert.match(confirmUi, /<ButtonPair>[\s\S]*?'替换'[\s\S]*?'保留旧链接' : '取消'[\s\S]*?<\/ButtonPair>/,
     'replacing is on the right and the way back on the left');
   assert.ok(panel.includes("if (!hit || hit.state === 'staging') return null"));
   assert.ok(panel.includes('pendingConflict(current?.hit, removingDl)'));
@@ -335,11 +335,11 @@ async function checkDuplicates() {
     assert.ok(s.includes('<LookupRecovery recovery={duplicate.recovery}'));
     assert.doesNotMatch(s, /duplicate\.checking \?[^:]*: duplicate\.recovery/, file + ' keeps its buttons while a name is checked');
     assert.match(s, /label=\{queueCopy\.addToQueue\}[^>]*?duplicate\.checking/, file + ' waits for the answer before Add to queue');
-    assert.match(s, /label="Start"[^>]*?duplicate\.checking/, file + ' waits for the answer before Start');
+    assert.match(s, /label="开始"[^>]*?duplicate\.checking/, file + ' waits for the answer before Start');
     assert.equal(s.match(/held=\{duplicate\.checking\}/g)?.length, 2, file + ' cannot be pressed during a check');
     assert.doesNotMatch(s, /disabled=\{[^}]*duplicate\.checking/, file + ' dims only for a slow check');
     assert.equal(s.match(/disabled=\{[^}]*duplicate\.slow/g)?.length, 2);
-    assert.ok(!/label="Cancel"[^>]*duplicate\.(checking|slow)/.test(s), file + ' can always be canceled');
+    assert.ok(!/label="取消"[^>]*duplicate\.(checking|slow)/.test(s), file + ' can always be canceled');
     assert.match(s, /<LookupRecovery recovery=\{duplicate\.recovery\}[^>]*onCancel=/, file + ' offers Cancel when the check fails');
     assert.ok(!s.includes('if (ok) void start(false, queuedAdd)'));
     assert.match(s, /await startDownload\((?:urlRef\.current|t\.url), \{[^;]*duplicateAction: 'check'/);

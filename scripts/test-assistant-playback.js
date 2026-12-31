@@ -18,7 +18,7 @@ const OLD_PHONE = { avc: 'hardware', hevc: 'hardware', hevc10: 'none', av1: 'non
 const FLAGSHIP = { avc: 'hardware', hevc: 'hardware', hevc10: 'hardware', av1: 'hardware', av1_10: 'hardware', vp9: 'hardware', dolbyVision: 'hardware', hdr10: true, hdr10plus: true, hlg: true };
 const SOFT_AV1 = { ...FLAGSHIP, av1: 'software', av1_10: 'software' };
 const NO_DV = { ...FLAGSHIP, dolbyVision: 'none' };
-const UNKNOWN = { avc: 'unknown', hevc: 'unknown', hevc10: 'unknown', av1: 'unknown', av1_10: 'unknown', vp9: 'unknown', dolbyVision: 'unknown', hdr10: null, hdr10plus: null, hlg: null };
+const UNKNOWN = { avc: '未知', hevc: '未知', hevc10: '未知', av1: '未知', av1_10: '未知', vp9: '未知', dolbyVision: '未知', hdr10: null, hdr10plus: null, hlg: null };
 
 const NAMES = {
   h264: 'Harbor.Lights.S02E05.1080p.AMZN.WEB-DL.DDP5.1.H.264-LUMEN',
@@ -46,9 +46,9 @@ async function main() {
     ['flagship: HEVC 10-bit smooth', NAMES.hevc10, FLAGSHIP, 'smooth'],
     ['flagship: HDR10 remux smooth', NAMES.hdr, FLAGSHIP, 'smooth'],
     ['software AV1 may stutter', NAMES.av1, SOFT_AV1, 'may_stutter'],
-    ['no codec in name is unknown', NAMES.nocodec, FLAGSHIP, 'unknown'],
+    ['no codec in name is unknown', NAMES.nocodec, FLAGSHIP, '未知'],
   ];
-  const labels = { smooth: 'Plays smoothly', may_stutter: 'May stutter', needs_other_player: 'Needs another player' };
+  const labels = { smooth: '播放流畅', may_stutter: '可能卡顿', needs_other_player: '需要其他播放器' };
   for (const [name, rel, sup, want] of cases) {
     const out = v(rel, sup);
     check(name, out.verdict === want, `got ${out.verdict}: ${out.reason}`);
@@ -61,8 +61,8 @@ async function main() {
     const out = v(rel, UNKNOWN);
     check(`unknown probe: ${k} stays unknown or cautious`, out.verdict !== 'smooth' && out.verdict !== 'needs_other_player', out.verdict);
   }
-  check('missing probe is unknown', v(NAMES.h264, undefined).verdict === 'unknown');
-  check('null probe is unknown', v(NAMES.h264, null).verdict === 'unknown');
+  check('missing probe is unknown', v(NAMES.h264, undefined).verdict === '未知');
+  check('null probe is unknown', v(NAMES.h264, null).verdict === '未知');
   check('unknown has no label', v(NAMES.h264, UNKNOWN).label === null);
 
   // Dolby Vision.
@@ -71,8 +71,8 @@ async function main() {
   check('DV without fallback, no DV decoder: needs other player', dv.verdict === 'needs_other_player', dv.verdict);
   const dvOk = playbackVerdict({ ...base, hdr: ['dv', 'hdr10'], dvFallback: true }, NO_DV);
   check('DV with HDR10 fallback plays', dvOk.verdict === 'smooth', dvOk.verdict);
-  const dvUnknown = playbackVerdict({ ...base, hdr: ['dv'], dvFallback: false }, { ...FLAGSHIP, dolbyVision: 'unknown' });
-  check('DV with unknown decoder is unknown', dvUnknown.verdict === 'unknown', dvUnknown.verdict);
+  const dvUnknown = playbackVerdict({ ...base, hdr: ['dv'], dvFallback: false }, { ...FLAGSHIP, dolbyVision: '未知' });
+  check('DV with unknown decoder is unknown', dvUnknown.verdict === '未知', dvUnknown.verdict);
 
   if (failed) {
     console.error(`\n${failed} check(s) failed`);

@@ -15,40 +15,40 @@ export default function AssistantSettings() {
   const p = useAssistantPrefs();
   const used = p.tokensUsed.input + p.tokensUsed.output;
   return (
-    <SettingsPage title="Assistant">
+    <SettingsPage title="助手">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
-          title="Assistant"
-          subtitle="Adds an Assistant tab. Nothing is sent while it's off."
+          title="助手"
+          subtitle="添加助手标签页。关闭时不会发送任何内容。"
           accessory={
             <Toggle
               value={p.enabled}
               onValueChange={(v) => assistantPrefs.update({ enabled: v })}
-              accessibilityLabel="Assistant"
+              accessibilityLabel="助手"
             />
           }
         />
         {used > 0 ? (
           <ListRow
-            title="Tokens used"
+            title="已用令牌"
             value={fmt(used)}
             subtitle={`${fmt(p.tokensUsed.input)} sent · ${fmt(p.tokensUsed.output)} received`}
           />
         ) : null}
         {p.warningAcceptedAt ? (
           <ListRow
-            title="Show the usage notice again"
-            subtitle="You'll see it next time you open the Assistant tab."
+            title="再次显示使用提示"
+            subtitle="下次打开助手标签页时会看到。"
             onPress={() => assistantPrefs.update({ warningAcceptedAt: null })}
           />
         ) : null}
       </Card>
       <View style={{ gap: spacing.sm }}>
         <ExperimentalTag />
-        <Caption>Experimental. It can be wrong, and features may change.</Caption>
+        <Caption>实验性功能。可能出错，功能也可能变化。</Caption>
       </View>
-      <SectionHeader title="Provider" />
+      <SectionHeader title="服务商" />
       <ProviderSection />
     </SettingsPage>
   );

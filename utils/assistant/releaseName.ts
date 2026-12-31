@@ -802,7 +802,7 @@ export function subtitleFiles(paths: readonly string[]): { count: number; langua
 
 /** "hindi" → "Hindi". */
 export function languageLabel(want: LanguageWant): string {
-  if (want === 'multi') return 'more than one';
+  if (want === 'multi') return '多个';
   return want.charAt(0).toUpperCase() + want.slice(1);
 }
 

@@ -263,7 +263,7 @@ export function parseJsonList(body: string): any[] {
     const v = JSON.parse(body);
     return Array.isArray(v) ? v : [];
   } catch {
-    if (/^\s*<(!doctype|html)/i.test(body)) throw new ProviderError('blocked', 'Blocked by a bot check');
-    throw new ProviderError('parse', 'Unexpected response');
+    if (/^\s*<(!doctype|html)/i.test(body)) throw new ProviderError('blocked', '被机器人检测拦截');
+    throw new ProviderError('parse', '意外响应');
   }
 }

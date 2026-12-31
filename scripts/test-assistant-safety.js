@@ -50,7 +50,7 @@ async function main() {
     name: 'Harbor.2023.1080p.WEB-DL.x265',
     files: [{ path: 'Harbor/Harbor.2023.1080p.mkv', sizeBytes: 2147483648 }],
   });
-  check('green text is the fixed wording', text(clean)[0] === "No warning signs in the file list. That isn't a guarantee." && GREEN_TEXT === text(clean)[0], text(clean)[0]);
+  check('green text is the fixed wording', text(clean)[0] === "文件列表里没有可疑迹象。但这不能保证什么。" && GREEN_TEXT === text(clean)[0], text(clean)[0]);
   check('green is one finding with code no_warning_signs', clean.level === 'green' && clean.findings.length === 1 && clean.findings[0].code === 'no_warning_signs');
   check('green never says "safe"', !text(clean).some((r) => /\bsafe\b/i.test(r)));
 

@@ -60,21 +60,21 @@ async function main() {
     for (const ext of exts) {
       const r = await mockEngine.sortPreview({ name: `sample.${ext.toUpperCase()}` });
       check(`.${ext} -> ${folder}`, eq(r, { folder, known: true }), JSON.stringify(r));
-      if (folder !== 'Other') {
+      if (folder !== '其他') {
         check(`sort.rs lists "${ext}"`, sortRs.includes(`"${ext}"`));
       }
     }
   }
 
   console.log('\npriority, Content-Type, paths, torrents, unknown');
-  check('extension without leading/trailing dot -> Other', eq(await mockEngine.sortPreview({ name: '.nomedia' }), { folder: 'Other', known: true }) && eq(await mockEngine.sortPreview({ name: 'README' }), { folder: 'Other', known: true }));
-  check('nested path uses basename extension', eq(await mockEngine.sortPreview({ name: 'Show.S01/Ep01.mkv' }), { folder: 'Videos', known: true }) && eq(await mockEngine.sortPreview({ name: 'dir.mp4/README' }), { folder: 'Other', known: true }));
-  check('extension wins over conflicting Content-Type', eq(await mockEngine.sortPreview({ name: 'song.mp3', contentType: 'video/mp4' }), { folder: 'Music', known: true }));
-  check('Content-Type fallback strips params', eq(await mockEngine.sortPreview({ name: 'download', contentType: 'video/mp4; codecs="avc1"' }), { folder: 'Videos', known: true }));
+  check('extension without leading/trailing dot -> Other', eq(await mockEngine.sortPreview({ name: '.nomedia' }), { folder: '其他', known: true }) && eq(await mockEngine.sortPreview({ name: 'README' }), { folder: '其他', known: true }));
+  check('nested path uses basename extension', eq(await mockEngine.sortPreview({ name: 'Show.S01/Ep01.mkv' }), { folder: '视频', known: true }) && eq(await mockEngine.sortPreview({ name: 'dir.mp4/README' }), { folder: '其他', known: true }));
+  check('extension wins over conflicting Content-Type', eq(await mockEngine.sortPreview({ name: 'song.mp3', contentType: 'video/mp4' }), { folder: '音乐', known: true }));
+  check('Content-Type fallback strips params', eq(await mockEngine.sortPreview({ name: 'download', contentType: 'video/mp4; codecs="avc1"' }), { folder: '视频', known: true }));
   check('Content-Type only (no name yet)', eq(await mockEngine.sortPreview({ contentType: 'application/pdf' }), { folder: 'Documents', known: true }));
   check('application/octet-stream without name -> unknown', eq(await mockEngine.sortPreview({ contentType: 'application/octet-stream' }), { folder: null, known: false }));
   check('binary/* without name -> unknown', eq(await mockEngine.sortPreview({ contentType: 'binary/octet-stream' }), { folder: null, known: false }));
-  check('application/octet-stream with name -> Other', eq(await mockEngine.sortPreview({ name: 'blob.bin', contentType: 'application/octet-stream' }), { folder: 'Other', known: true }));
+  check('application/octet-stream with name -> Other', eq(await mockEngine.sortPreview({ name: 'blob.bin', contentType: 'application/octet-stream' }), { folder: '其他', known: true }));
   check('empty request -> unknown', eq(await mockEngine.sortPreview({}), { folder: null, known: false }));
 
   check('torrent follows largest chosen file (name/size)', eq(await mockEngine.sortPreview({
@@ -83,21 +83,21 @@ async function main() {
       { name: 'Show/album.flac', size: 40_000_000 },
       { name: 'Show/Episode.mkv', size: 1_200_000_000 },
     ],
-  }), { folder: 'Videos', known: true }));
+  }), { folder: '视频', known: true }));
 
   check('torrent follows largest chosen file (path/length)', eq(await mockEngine.sortPreview({
     files: [
       { path: 'Pack/readme.txt', length: 100 },
       { path: 'Pack/installer.apk', length: 5_000_000 },
     ],
-  }), { folder: 'Apps', known: true }));
+  }), { folder: '应用', known: true }));
 
   check('torrent tie breaks in favour of first listed file', eq(await mockEngine.sortPreview({
     files: [
       { name: 'song.mp3', size: 1000 },
       { name: 'movie.mp4', size: 1000 },
     ],
-  }), { folder: 'Music', known: true }));
+  }), { folder: '音乐', known: true }));
 
   check('torrent with no chosen files -> unknown', eq(await mockEngine.sortPreview({ files: [] }), { folder: null, known: false }));
 

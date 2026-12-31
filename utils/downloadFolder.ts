@@ -26,7 +26,7 @@ export async function pickFolderForThisDownload(pick: () => Promise<PickFolderRe
   const path = res.path;
   if (typeof path === 'string' && path.length > 0) return { kind: 'ok', path, label: res.displayName || path };
   if (res.mode === 'staging' && res.permissionPersisted && res.stagingPath) {
-    return { kind: 'staging', path: res.stagingPath, label: res.displayName || 'Selected folder' };
+    return { kind: 'staging', path: res.stagingPath, label: res.displayName || '已选文件夹' };
   }
   return { kind: 'unsupported', label: res.displayName };
 }

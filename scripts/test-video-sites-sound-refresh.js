@@ -102,7 +102,7 @@ async function checkSoundRefresh() {
   const cases = [];
   for (const queued of [false, true]) for (const running of [false, true]) for (const stream of [false, true]) {
     const dub = sound('dub', 'de', -1, stream);
-    const name = [queued ? 'queue' : 'download', running ? 'during refresh' : 'expired', stream ? 'playlist' : 'file'].join(' ');
+    const name = [queued ? 'queue' : 'download', running ? 'during refresh' : 'expired', stream ? 'playlist' : '个文件'].join(' ');
     cases.push([name, { before: [english, dub], after: [dub], queued, running, notice: /German/ }]);
     cases.push([name + ' keeps the same sound', {
       before: [english], after: [sound('renewed', 'EN', 10, stream)], queued, running, review: false,
@@ -121,7 +121,7 @@ async function checkSoundRefresh() {
   }
   const renewed = { ...german, url: german.url + '?renewed' };
   const germanPlaylist = sound('german-list', 'de', -1, true);
-  const unknown = sound('unknown', null, null);
+  const unknown = sound('未知', null, null);
   const unnamed = { ...picture, acodec: 'mp4a.40.2', language: null };
   const combined = { ...picture, acodec: 'mp4a.40.2', language: 'de', language_preference: -1 };
   cases.push(

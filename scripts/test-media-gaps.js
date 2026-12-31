@@ -12,16 +12,16 @@ module.exports = async ({ read, check }) => {
     const js = ts.transpileModule(empty.slice(start, finish).replace('export function', 'function') + '\nEmptyBlock;', { compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React } }).outputText;
     const Value = class { interpolate() { return 0; } };
     const render = require('node:vm').runInNewContext(js, {
-      React, RISE: 6, Animated: { Value, View: 'AnimatedView' }, View: 'View', Text: 'Text', PixelIcon: 'PixelIcon', Button: 'Button', ButtonPair: 'ButtonPair',
+      React, RISE: 6, Animated: { Value, View: 'AnimatedView' }, View: '查看', Text: 'Text', PixelIcon: 'PixelIcon', Button: 'Button', ButtonPair: 'ButtonPair',
       useTheme: () => ({ colors: {} }), useMemo: (fn) => fn(), useReduceMotion: () => true, useEffect() {}, useRef: (value) => ({ current: value }), makeStyles: () => ({}),
     });
     for (const paired of [false, true]) {
       const calls = [];
-      const tree = render({ icon: 'warning', title: 'Error', pairedActions: paired, primary: { label: 'First', onPress: () => calls.push('first') }, secondary: { label: 'Browser', accessibilityLabel: "Open in Maglev's browser", onPress: () => calls.push('second') } });
+      const tree = render({ icon: 'warning', title: '错误', pairedActions: paired, primary: { label: '优先', onPress: () => calls.push('first') }, secondary: { label: '浏览器', accessibilityLabel: "在 Maglev 浏览器中打开", onPress: () => calls.push('second') } });
       const buttons = []; const pairs = [];
       const walk = (node) => { if (!React.isValidElement(node)) return; if (node.type === 'Button') buttons.push(node); if (node.type === 'ButtonPair') pairs.push(node); React.Children.forEach(node.props.children, walk); };
       walk(tree); buttons.forEach((button) => button.props.onPress());
-      check('error actions retain callbacks, order and spoken Browser name ' + (paired ? 'when paired' : 'by default'), buttons.map((b) => b.props.label).join('|') === 'First|Browser' && buttons[1].props.accessibilityLabel === "Open in Maglev's browser" && calls.join('|') === 'first|second' && (paired ? pairs.length === 1 && pairs[0].props.keepOrder : pairs.length === 0));
+      check('error actions retain callbacks, order and spoken Browser name ' + (paired ? 'when paired' : 'by default'), buttons.map((b) => b.props.label).join('|') === 'First|Browser' && buttons[1].props.accessibilityLabel === "在 Maglev 浏览器中打开" && calls.join('|') === 'first|second' && (paired ? pairs.length === 1 && pairs[0].props.keepOrder : pairs.length === 0));
     }
   }
   check('queue footer scrolls within the viewport when its actions grow', /<ScrollView[^>]*style=\{\[styles\.bottomScroll, \{ maxHeight:/.test(queue) && /<View style=\{styles\.bottom\}>/.test(queue));
@@ -32,10 +32,10 @@ module.exports = async ({ read, check }) => {
     for (const height of [320, 480, 800]) {
       let scrolls = 0;
       const footer = require('node:vm').runInNewContext(js, {
-        React, ScrollView: 'ScrollView', View: 'View', Text: 'Text', Button: 'Button', QueueActions: 'QueueActions',
+        React, ScrollView: 'ScrollView', View: '查看', Text: 'Text', Button: 'Button', QueueActions: 'QueueActions',
         footerScroll: { current: { scrollToEnd: ({ animated }) => { if (!animated) scrolls++; } } }, footerPositioned: { current: false }, windowHeight: height,
         styles: { bottomScroll: {}, bottom: {}, error: {} }, undoIncomplete: false, reopen: null, canTryWithAccount: () => false, bulkRetryCount: () => 1, queue: { state: 'done' }, noRoom: false,
-        retryable: 1, keepsWaiting: () => true, queuePaused: () => false, C: { tryAgainFailed: () => 'Try again' }, unreached: 0, workRowCopy: {}, busy: false, stopping: false,
+        retryable: 1, keepsWaiting: () => true, queuePaused: () => false, C: { tryAgainFailed: () => '重试' }, unreached: 0, workRowCopy: {}, busy: false, stopping: false,
         retry() {}, remove() {}, done() {},
       });
       footer.props.onContentSizeChange(); footer.props.onContentSizeChange();
@@ -47,7 +47,7 @@ module.exports = async ({ read, check }) => {
   const end = sign.indexOf('\n}', begin) + 2;
   if (begin >= 0 && end > begin) {
     const js = ts.transpileModule(sign.slice(begin, end) + '\nvisibleAccountButtons;', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
-    const select = require('node:vm').runInNewContext(js, { signInCopy: { openInBrowser: 'Browser' } });
+    const select = require('node:vm').runInNewContext(js, { signInCopy: { openInBrowser: '浏览器' } });
     const buttons = [{ id: 'signIn' }, { id: 'tryWithAccount' }, { id: 'openBrowser' }];
     check('missing-site recovery preserves retry and Browser order', Array.from(select('SITE_MAY_NEED_LOGIN', '', buttons, 'https://example.invalid/post'), b => b.id).join('|') === 'tryWithAccount|openBrowser');
     check('a known site and other error states retain their actions', select('SITE_MAY_NEED_LOGIN', 'example.invalid', buttons, 'https://example.invalid/post').length === 3);

@@ -32,7 +32,7 @@ const BY_ICON: Record<string, Category> = {
  * `magnet` for `resolveMagnet`. `infoHash` is a stand-in (`oxtorrent:<torrent id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<table|<tr/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const row of tableRows(body)) {
     const link = /<a href="(\/torrent\/(\d+)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/i.exec(row);
@@ -80,9 +80,9 @@ export const oxtorrent: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     const found = firstMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
-    if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+    if (!found) throw new ProviderError('parse', '页面上没有磁力链接');
     return found;
   },
 };

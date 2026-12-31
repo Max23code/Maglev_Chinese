@@ -66,20 +66,20 @@ export function importWatches(raw: unknown): void {
   for (const w of checkedWatches(raw)) {
     const match = current.find(x => x.id === w.id || watchIdentity(x) === watchIdentity(w));
     if (match) {
-      if (match.id !== w.id || watchIdentity(match) !== watchIdentity(w)) throw new Error('Conflicting watch');
+      if (match.id !== w.id || watchIdentity(match) !== watchIdentity(w)) throw new Error('监视项冲突');
       continue;
     }
     added.push({ ...w, paused: true, mobileData: false, seen: [], lastCheckedAt: 0, lastNewAt: 0, lastNewName: '' });
   }
   if (!added.length) return;
-  if (current.length + added.length > MAX_WATCHES) throw new Error('Watch list full');
+  if (current.length + added.length > MAX_WATCHES) throw new Error('监视列表已满');
   // Keep local rows byte-for-field, including fields unknown to this version.
   const encoded = JSON.stringify([...parsed, ...added]);
   Storage.setItemSync(WATCH_KEY, latest => {
-    if (latest !== saved) throw new Error('Watches changed during restore');
+    if (latest !== saved) throw new Error('恢复期间监视项已改变');
     return encoded;
   });
-  if (Storage.getItemSync(WATCH_KEY) !== encoded) throw new Error('Watch write failed');
+  if (Storage.getItemSync(WATCH_KEY) !== encoded) throw new Error('监视项写入失败');
   commit([...current, ...added]);
   void maglevEngine.noteNewsUse('watches');
 }

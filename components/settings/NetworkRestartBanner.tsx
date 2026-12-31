@@ -42,8 +42,8 @@ export function useNetworkStatus() {
       // The module's own restartEngine resolves with a result, never throws on failure.
       if (typeof maglevEngine.restartEngine === 'function') {
         const res = await maglevEngine.restartEngine();
-        if (!res || (res as { ok?: boolean }).ok === false) throw new Error('restart failed');
-      } else if (!(await restartWithSettings())) throw new Error('restart failed');
+        if (!res || (res as { ok?: boolean }).ok === false) throw new Error('重启失败');
+      } else if (!(await restartWithSettings())) throw new Error('重启失败');
       showNotice({ message: copy.restarted }, 4000);
     } catch {
       showNotice({ message: copy.restartFailed });

@@ -5,7 +5,7 @@ const folder = 'peer-blocklists/';
 const generated = /^\d+-[a-z0-9]+--/;
 
 function localPath(uri: string): string {
-  if (!uri.startsWith('file:///')) throw new Error('Expected a local file');
+  if (!uri.startsWith('file:///')) throw new Error('应为本地文件');
   return decodeURIComponent(uri.slice('file://'.length));
 }
 
@@ -28,7 +28,7 @@ async function removeOld(fs: Storage, path: string) {
 /** Publish a new path for each replacement so the engine can detect that it needs a restart. */
 export async function storeBlocklist(fs: Storage, uri: string, name: string,
   publish: (path: string) => string | false): Promise<void> {
-  if (!fs.documentDirectory) throw new Error('No document directory');
+  if (!fs.documentDirectory) throw new Error('没有文档目录');
   const root = fs.documentDirectory + folder;
   const label = Array.from(name.replace(/[\\/\x00-\x1f]/g, '_')).slice(0, 55).join('') || 'blocklist';
   const target = root + Date.now() + '-' + Math.random().toString(36).slice(2) + '--' + encodeURIComponent(label);
@@ -37,7 +37,7 @@ export async function storeBlocklist(fs: Storage, uri: string, name: string,
   try {
     await fs.copyAsync({ from: uri, to: target });
     const file = await fs.getInfoAsync(target);
-    if (!file.exists || file.isDirectory || file.size < 2) throw new Error('Empty blocklist');
+    if (!file.exists || file.isDirectory || file.size < 2) throw new Error('屏蔽列表为空');
     previous = publish(localPath(target));
   } finally {
     if (previous === false) await fs.deleteAsync(target, { idempotent: true }).catch(() => {});

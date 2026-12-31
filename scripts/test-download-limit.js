@@ -21,7 +21,7 @@ check('upload group hidden in download mode', /mode !== 'download'|mode === 'bot
 check('download mode says link, torrent copy kept', /Only for this download/.test(sheet) && /Only for this torrent/.test(sheet));
 // The per-transfer limit is the Settings slider (same stops, No limit at the right end), not a row of preset chips.
 check('limit is the shared SliderSetting, no chips', /<SliderSetting/.test(sheet) && !/ChipGroup/.test(sheet) && /SPEED_STOPS/.test(sheet));
-check('Custom opens the exact-value field', /customLabel="Custom"/.test(sheet) && /onCustom=\{\(\) => setCustom\('down'\)\}/.test(sheet) && /parseMb\(raw\)/.test(sheet));
+check('Custom opens the exact-value field', /customLabel="自定义"/.test(sheet) && /onCustom=\{\(\) => setCustom\('down'\)\}/.test(sheet) && /parseMb\(raw\)/.test(sheet));
 check('SliderSetting Custom can be handled by its owner', /onCustom \? onCustom\(\) : setOpen\(true\)/.test(read('components/settings/SliderSetting.tsx')));
 
 const settingSlider = read('components/settings/SliderSetting.tsx');
@@ -30,7 +30,7 @@ check('large text can move the speed value and Custom below the label',
 
 const ds = read('app/download/[id].tsx');
 check('download page imports SpeedLimitSheet', /SpeedLimitSheet/.test(ds));
-check('download page has Speed limit row', /label="Speed limit"/.test(ds));
+check('download page has Speed limit row', /label="速度限制"/.test(ds));
 check('row shows No limit or formatted limit', /No limit/.test(ds) && /formatLimit\(/.test(ds));
 check('row reads downLimitBps', /downLimitBps/.test(ds));
 check('page sets the limit through the shared handler', /await actions\.setLimit\(downId, bps\)/.test(ds) && /onChange=\{\(l\) => setLimit\(d\.id, l\.downBps\)\}/.test(ds));
@@ -57,8 +57,8 @@ check('reader increment and decrement bypass the between-stops touch guard', /if
   check('typed 4 MB/s saves 4 MB and sits between the 3 and 5 stops', L.parseMb('4') === 4 && L.mbToBps(4) === 4 * MB && stopPosition(L.SPEED_STOPS, 4) === 4.5);
   check('decrement from 4 MB/s goes to 3 MB/s', L.SPEED_STOPS[Math.ceil(stopPosition(L.SPEED_STOPS, 4)) - 1] === 3);
   check('typed values: comma decimal, range 0.1 to 1000', L.parseMb('2,5') === 2.5 && L.parseMb('0.05') === null && L.parseMb('1001') === null);
-  check('sheet and page row use the same words', L.formatLimitMb(0.5) === L.formatLimit(512 * 1024) && L.formatLimitMb(0.5) === '512 KB/s' && L.formatLimitMb(Infinity) === 'No limit');
-  check('Settings uses the same words, typed values keep two decimals', L.formatMb(0.25) === '256 KB/s' && L.formatMb(Infinity) === 'No limit' && L.formatLimitMb(2.55) === '2.55 MB/s' && L.formatLimitMb(7.5) === '7.5 MB/s');
+  check('sheet and page row use the same words', L.formatLimitMb(0.5) === L.formatLimit(512 * 1024) && L.formatLimitMb(0.5) === '512 KB/s' && L.formatLimitMb(Infinity) === '不限速');
+  check('Settings uses the same words, typed values keep two decimals', L.formatMb(0.25) === '256 KB/s' && L.formatMb(Infinity) === '不限速' && L.formatLimitMb(2.55) === '2.55 MB/s' && L.formatLimitMb(7.5) === '7.5 MB/s');
   if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
   console.log('\nall passed');
 })();

@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, radius, type } from '../../constants/theme';
 import { useFocusRing } from '../ui/useFocusRing';
 
-const PROMPT = 'Search or type an address';
+const PROMPT = '搜索或输入网址';
 
 /**
  * The address while it is not being edited: a label that opens the text field.
@@ -29,8 +29,8 @@ export function IdleAddress({ text, ready, onEdit }: { text: string; ready: bool
       onFocus={ring.onFocus}
       onBlur={ring.onBlur}
       accessibilityRole="button"
-      accessibilityLabel={text ? `Address, ${text}` : 'Address, search or type an address'}
-      accessibilityHint="Double tap to type an address"
+      accessibilityLabel={text ? `Address, ${text}` : '地址、搜索或输入地址'}
+      accessibilityHint="双击输入地址"
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'activate') edit();

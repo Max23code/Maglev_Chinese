@@ -20,7 +20,7 @@ impl MaglevEngine {
                 return Err(if pending {
                     EngineError::new(
                         ErrorCode::Unsupported,
-                        "Wait until this torrent has its info, then move it",
+                        "等该种子获取信息后再移动",
                     )
                 } else {
                     EngineError::not_found()
@@ -41,14 +41,14 @@ impl MaglevEngine {
         if matches!(state.state, TorrentState::Checking | TorrentState::Initializing) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "Wait until the torrent has been checked, then move it",
+                "等该种子检查完成后再移动",
             ));
         }
         let dest = dest_dir.trim();
         if dest.is_empty() {
             return Err(EngineError::new(
                 ErrorCode::InvalidSource,
-                "Pick a folder to move this torrent to",
+                "选择要移动此种子的目标文件夹",
             ));
         }
         let dest = PathBuf::from(dest);
@@ -66,7 +66,7 @@ impl MaglevEngine {
                     md.torrent_bytes.clone(),
                 )
             })
-            .map_err(|_| EngineError::internal("This torrent has no info to move yet"))?;
+            .map_err(|_| EngineError::internal("该种子暂无信息可供移动"))?;
         let old_folder = h.output_folder().to_path_buf();
         let new_folder = destination_folder(&dest, &name, file_count);
         let own_folder = subfolder_for(&name, file_count).is_some();
@@ -80,7 +80,7 @@ impl MaglevEngine {
         if moves.iter().any(|m| m.to.exists()) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "That folder already has files with the same names",
+                "该文件夹中已有同名文件",
             ));
         }
         probe_writable(&new_folder).map_err(|e| {
@@ -112,7 +112,7 @@ impl MaglevEngine {
             if mv.contains_key(&id) {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "This torrent is moving. Wait for the move to finish.",
+                    "该种子正在移动。请等待移动完成。",
                 ));
             }
             mv.insert(id.clone(), entry);

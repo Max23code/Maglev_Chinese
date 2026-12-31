@@ -34,7 +34,7 @@ async function runQueuedPress(reduced) {
   await app.mount(app.React.createElement(Screen));
   try {
     let retries = 0;
-    await app.run(() => actions.showNotice({ message: 'Failed', actionLabel: 'Retry', onAction: () => retries++ }));
+    await app.run(() => actions.showNotice({ message: '失败', actionLabel: 'Retry', onAction: () => retries++ }));
     for (const e of [event(30), event(70, 100), event(90, 0, true)]) {
       await end(app, gesture(app), e);
       await app.run(press('Retry'));
@@ -45,7 +45,7 @@ async function runQueuedPress(reduced) {
     await app.run(retry);
     assert.equal(retries, 3, 'an accepted swipe rejects a queued Retry');
     let views = 0;
-    await app.run(() => actions.showNotice({ message: 'Added', brief: true, actionLabel: 'View', onAction: () => views++ }));
+    await app.run(() => actions.showNotice({ message: '添加时间', brief: true, actionLabel: '查看', onAction: () => views++ }));
     const view = press('Added View');
     await end(app, gesture(app), event(-90));
     await app.run(view);
@@ -54,7 +54,7 @@ async function runQueuedPress(reduced) {
     if (!reduced) await pause(app);
     let undos = 0;
     const hidden = () => actions.showNotice({
-      message: 'Message hidden.', keep: true, actionLabel: 'Undo',
+      message: '消息已隐藏。', keep: true, actionLabel: 'Undo',
       onAction: () => { undos++; actions.dismissNotice(); },
     }, 5000);
     await app.run(hidden);
@@ -66,7 +66,7 @@ async function runQueuedPress(reduced) {
     assert.equal(undos, 0, 'a superseded handler must not dismiss the new error before commit');
     assert.equal(notice.message, 'Replacement failure');
     await app.run(() => actions.dismissNotice());
-    assert.equal(notice.message, 'Message hidden.', 'the displaced Undo still gets its turn');
+    assert.equal(notice.message, '消息已隐藏。', 'the displaced Undo still gets its turn');
     await app.run(press('Undo'));
     assert.equal(undos, 1);
     if (!reduced) {
@@ -80,7 +80,7 @@ async function runQueuedPress(reduced) {
       assert.equal(notice, null);
     }
 
-    const added = () => actions.showNotice({ message: 'Added', brief: true, actionLabel: 'View', onAction: () => { views++; hidden(); } });
+    const added = () => actions.showNotice({ message: '添加时间', brief: true, actionLabel: '查看', onAction: () => { views++; hidden(); } });
     await app.run(added);
     const previousView = press('Added View');
     await app.run(() => { added(); previousView(); });
@@ -88,7 +88,7 @@ async function runQueuedPress(reduced) {
     const currentView = press('Added View');
     await app.run(() => { currentView(); currentView(); });
     assert.equal(views, 1, 'dismiss before navigation, even when View is pressed twice');
-    assert.equal(notice.message, 'Message hidden.', 'View leaves the notice raised by its action intact');
+    assert.equal(notice.message, '消息已隐藏。', 'View leaves the notice raised by its action intact');
     await app.run(press('Undo'));
     assert.equal(undos, 2);
 
@@ -104,7 +104,7 @@ async function runQueuedPress(reduced) {
     if (!reduced) {
       await app.run(hidden);
       assert.equal(notice.actionLabel, 'Undo');
-      assert.notEqual(notice.message, 'Message hidden.', 'a kept notice waits through the exit');
+      assert.notEqual(notice.message, '消息已隐藏。', 'a kept notice waits through the exit');
     }
     await app.run(() => actions.removeTransfers([second]));
     const current = notice.id;
@@ -116,7 +116,7 @@ async function runQueuedPress(reduced) {
     await app.run(press('Undo'));
     assert.equal(released('b'), true, 'the new Undo still works');
     if (!reduced) {
-      assert.equal(notice.message, 'Message hidden.', 'the kept message follows both removals');
+      assert.equal(notice.message, '消息已隐藏。', 'the kept message follows both removals');
       await app.run(press('Undo'));
       assert.equal(undos, 3);
     }
@@ -163,7 +163,7 @@ async function runRoot(reduced) {
       await pause(app);
       assert.match(app.text, /Same words/, 'accepted swipe cannot clear a replacement during its exit');
     }
-    await app.run(() => actions.showNotice({ message: 'Waiting' }, 5000));
+    await app.run(() => actions.showNotice({ message: '等待中' }, 5000));
     const left = event(-90);
     await begin(app, gesture(app), left);
     await end(app, gesture(app), left);
@@ -183,7 +183,7 @@ async function runRoot(reduced) {
     assert.doesNotMatch(app.text, /Accessible notice/);
     assert.equal(calls, 0, 'TalkBack dismiss never invokes Undo');
 
-    await app.run(() => show('View this', { actionLabel: 'View', brief: true }));
+    await app.run(() => show('View this', { actionLabel: '查看', brief: true }));
     const view = app.find('Pressable', (p) => p.accessibilityLabel === 'View this View');
     assert.ok(view, 'the View pill stays tappable');
     await app.run(() => view.onPress());
@@ -452,8 +452,8 @@ async function runDetail() {
 
     const folderAction = app.find('OpenFolderButton');
     let opened = 0;
-    const offer = () => folderAction.onNotice({ tone: 'info', text: 'Saved here', actionLabel: 'Open', onAction: () => opened++ });
-    const open = () => app.find('Pressable', (p) => p.accessibilityLabel === 'Open').onPress;
+    const offer = () => folderAction.onNotice({ tone: 'info', text: 'Saved here', actionLabel: '打开', onAction: () => opened++ });
+    const open = () => app.find('Pressable', (p) => p.accessibilityLabel === '打开').onPress;
     for (const kind of ['accessibility', 'button']) {
       await app.run(offer);
       const message = app.find('Text', (p) => p.children === 'Saved here');

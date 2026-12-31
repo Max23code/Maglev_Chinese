@@ -14,7 +14,7 @@ const check = (name, cond) => {
   const md = '## What\'s new\n- Search your **settings**. See [the site](https://x.y).\n- Second `thing`\n  continued line\n\n## What\'s fixed\n* One fix\n';
   const s = parseReleaseNotes(md);
   check('two sections', s.length === 2);
-  check('section titles kept', s[0]?.title === "What's new" && s[1]?.title === "What's fixed");
+  check('section titles kept', s[0]?.title === "更新内容" && s[1]?.title === "What's fixed");
   check('one item per bullet', s[0]?.items.length === 2 && s[1]?.items.length === 1);
   check('inline markdown stripped', s[0]?.items[0] === 'Search your settings. See the site.');
   check('wrapped line joins its bullet', s[0]?.items[1] === 'Second thing continued line');

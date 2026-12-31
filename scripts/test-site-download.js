@@ -111,7 +111,7 @@ check('dialog: older versions exclude the latest, 4 of them, 4 files each', dAnd
 check('dialog: All releases link and next-step line', dAnd.allReleasesUrl === 'https://github.com/Kaos599/Maglev/releases' && /Step 2 below/.test(dAnd.next));
 const dDesk = dl.buildDialog(latest, { userAgent: MAC, platform: 'MacIntel' }, all);
 check('dialog desktop: heading says get it on your phone', dDesk.heading === 'Get Maglev on your phone');
-check('dialog desktop: no "started", "Download again" or "tap the file" lines', dDesk.retryUrl === '' && dDesk.next === '' && dDesk.summary === '');
+check('dialog desktop: no "started", "重新下载" or "tap the file" lines', dDesk.retryUrl === '' && dDesk.next === '' && dDesk.summary === '');
 check('dialog desktop: QR leads with the Android-phone title and copy', dDesk.qr && dDesk.qr.title === 'Scan with your Android phone' && dDesk.qr.text === 'Maglev is an Android app. Scan this with your phone to get it.');
 check('dialog desktop: "Or download a file" with universal Recommended', dDesk.pickTitle === 'Or download a file' && dDesk.files.length === 4 && dDesk.files.find((f) => f.picked).part === 'universal' && dDesk.files.find((f) => f.picked).badge === 'Recommended');
 check('dialog desktop: still has older versions and All releases', dDesk.older.length === 4 && /releases$/.test(dDesk.allReleasesUrl));

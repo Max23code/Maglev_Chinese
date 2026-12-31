@@ -97,7 +97,7 @@ async function main() {
     const { rememberSnapshots, deriveStats } = await import('../utils/stats/derive.ts');
     const { newsHistory } = await import('../utils/news.ts');
     const { privateReadMode } = await import('../utils/signIn.ts');
-    const entry = { id: 'first', title: 'First', url: 'https://example.org/video' };
+    const entry = { id: 'first', title: '优先', url: 'https://example.org/video' };
     for (const mode of ['private', 'ordinary', 'native-private']) {
       const privateOpen = mode === 'private';
       const privateUrl = { current: mode === 'native-private' ? 'https://example.org/list' : undefined };
@@ -105,7 +105,7 @@ async function main() {
       let queue;
       await require('vm').runInNewContext(submit + '\nstart()', {
         privateOpen, privateUrl, privateReadMode, modeRef: { current: undefined }, startingRef: { current: false }, count: 1, entries: [entry], picked: new Set([entry.url]),
-        total: 1, title: 'Playlist', url: 'https://example.org/list', chosen: '720p', prefs: {}, C: { addLimit: 10 },
+        total: 1, title: '播放列表', url: 'https://example.org/list', chosen: '720p', prefs: {}, C: { addLimit: 10 },
         accountSite: null, privateSite: null, setStarting() {}, setStartError() {}, haptic() {}, settleMorph() {}, router: { replace() {} }, leave: go => go(), inFront: () => true, token: { current: 0 }, showNotice() {},
         maglevEngine: { videoQueueStart(spec) { queue = spec; return { ok: true, id: 'q' }; } },
       });

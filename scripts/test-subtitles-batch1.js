@@ -63,9 +63,9 @@ async function rejects(fn, kind, status) {
   check('subtitles parse', gs.length === 4 && gs.every((c) => c.providerId === 'gestdown' && c.language === 'en' && c.format === 'srt' && c.matchedBy === 'title'));
   check('release name carries show, episode and version', gs[0].releaseName === 'Breaking Bad S01E01 0tv' && gs[1].releaseName === 'Breaking Bad S01E01 DVDRip ORPHEUS', gs[1].releaseName);
   check('downloads, date and id', gs[0].downloads === 436 && gs[0].uploadedAt === Math.floor(Date.parse('2022-05-17T02:28:20.084012Z') / 1000) && gs[0].id === '3Df15bUM1njyzL2GHv0PaX');
-  check('unfinished subtitles are dropped', gd.parseSubtitles(JSON.stringify({ matchingSubtitles: [{ subtitleId: 'abc', completed: false, language: 'English', version: 'x' }] }), 'S', 1, 1).length === 0);
-  check('hearing impaired flag', gd.parseSubtitles(JSON.stringify({ matchingSubtitles: [{ subtitleId: 'abc', completed: true, hearingImpaired: true, language: 'French', version: 'a,b' }] }), 'S', 1, 2)[0].hearingImpaired === true);
-  check('language names', gd.gestdownLanguage('pt-BR') === 'Portuguese (Brazilian)' && gd.gestdownLanguage('es-419') === 'Spanish' && gd.gestdownLanguage('zh-TW') === null && gd.gestdownLanguage('xx') === null);
+  check('unfinished subtitles are dropped', gd.parseSubtitles(JSON.stringify({ matchingSubtitles: [{ subtitleId: 'abc', completed: false, language: '英语', version: 'x' }] }), 'S', 1, 1).length === 0);
+  check('hearing impaired flag', gd.parseSubtitles(JSON.stringify({ matchingSubtitles: [{ subtitleId: 'abc', completed: true, hearingImpaired: true, language: '法语', version: 'a,b' }] }), 'S', 1, 2)[0].hearingImpaired === true);
+  check('language names', gd.gestdownLanguage('pt-BR') === 'Portuguese (Brazilian)' && gd.gestdownLanguage('es-419') === '西班牙语' && gd.gestdownLanguage('zh-TW') === null && gd.gestdownLanguage('xx') === null);
   check('urls', gd.showsUrl('https://api.gestdown.info/', 'Breaking Bad') === 'https://api.gestdown.info/shows/search/Breaking%20Bad' && gd.subtitlesUrl('https://api.gestdown.info', 'abc', 1, 2, 'Portuguese (Brazilian)') === 'https://api.gestdown.info/subtitles/get/abc/1/2/Portuguese%20(Brazilian)' && gd.downloadUrl('https://api.gestdown.info', 'a/b') === null);
   check('a download is text with a format', (() => { const p = H.toPayload(u8(raw('gestdown', 'download_head.srt')), 'en'); return p.kind === 'text' && p.format === 'srt'; })());
   check('movies are skipped', (await BATCH_1.find((p) => p.id === 'gestdown').search(q(), { signal: new AbortController().signal, baseUrl: 'https://x.test' })).length === 0);
@@ -80,7 +80,7 @@ async function rejects(fn, kind, status) {
     const sub = (id, language) => ({ subtitleId: id, completed: true, language, version: 'x' });
     globalThis.fetch = async (url) => {
       const u = String(url);
-      if (u.includes('/shows/search/')) return new Response(JSON.stringify({ shows: [{ id: 'one', name: 'Show' }, { id: 'two', name: 'Show' }] }), { headers: { 'content-type': 'application/json' } });
+      if (u.includes('/shows/search/')) return new Response(JSON.stringify({ shows: [{ id: 'one', name: '显示' }, { id: 'two', name: '显示' }] }), { headers: { 'content-type': 'application/json' } });
       const [show, , , language] = u.split('/subtitles/get/')[1].split('/').map(decodeURIComponent);
       const turn = got.push(`${show} ${language}`);
       open++;
@@ -88,18 +88,18 @@ async function rejects(fn, kind, status) {
       await new Promise((r) => setTimeout(r, 60 - turn * 5));
       open--;
       if (language === broken) return new Response('x', { status: 500 });
-      if (language === 'French') return new Response('', { status: 404 });
-      if (language === 'German') return new Response('', { status: 423 });
+      if (language === '法语') return new Response('', { status: 404 });
+      if (language === '德语') return new Response('', { status: 423 });
       return new Response(JSON.stringify({ matchingSubtitles: [sub(`${show}${language}`, language), sub(`both${language}`, language)] }), { headers: { 'content-type': 'application/json' } });
     };
     try {
-      const search = () => gd.gestdown.search(q({ title: 'Show', season: 1, episode: 2, episodeConfidence: 'sure', languages: ['en', 'fr', 'es', 'de', 'it'] }), { signal: new AbortController().signal, baseUrl: 'https://x.test' });
+      const search = () => gd.gestdown.search(q({ title: '显示', season: 1, episode: 2, episodeConfidence: 'sure', languages: ['en', 'fr', 'es', 'de', 'it'] }), { signal: new AbortController().signal, baseUrl: 'https://x.test' });
       const found = await search();
       check('every show and language is asked once', got.length === 10 && new Set(got).size === 10, got.join());
       check('they are asked side by side, not one after another', most === 10, `at most ${most} at once`);
       check('results keep the order of shows and languages, a language with nothing yet is skipped and a repeat is dropped',
         found.map((c) => c.id).join() === 'oneEnglish,bothEnglish,oneSpanish,bothSpanish,oneItalian,bothItalian,twoEnglish,twoSpanish,twoItalian', found.map((c) => c.id).join());
-      broken = 'Spanish';
+      broken = '西班牙语';
       check('a server error still fails the source', await rejects(search, 'http', 500));
     } finally {
       globalThis.fetch = realFetch;

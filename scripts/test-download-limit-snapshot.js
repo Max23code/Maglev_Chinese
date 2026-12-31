@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A link download reports its own speed limit (0 = no limit), so the sheet never invents "No limit" after a restart.
+// A link download reports its own speed limit (0 = no limit), so the sheet never invents "不限速" after a restart.
 process.removeAllListeners('warning');
 const fs = require('fs');
 const { readRustModule } = require('./lib/rust-module');

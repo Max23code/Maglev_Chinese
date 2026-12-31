@@ -59,7 +59,7 @@ impl Outbox {
 }
 
 pub(crate) fn unavailable() -> crate::EngineError {
-    crate::EngineError::internal("Download history isn't available yet.")
+    crate::EngineError::internal("下载历史暂不可用。")
 }
 
 impl Book {

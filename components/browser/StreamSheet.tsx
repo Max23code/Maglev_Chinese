@@ -416,7 +416,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
           {message ? <Banner tone="danger" title={message} /> : null}
           <ButtonPair>
             <Button label={RELINK.useForThis} accessibilityLabel={RELINK.useForThisLabel} icon="link" fullWidth loading={relinking} onPress={() => void giveLink()} />
-            <Button label="Cancel" variant="secondary" fullWidth disabled={relinking} onPress={closeSheet} />
+            <Button label="取消" variant="secondary" fullWidth disabled={relinking} onPress={closeSheet} />
           </ButtonPair>
         </View>
       </FloatingSheet>
@@ -442,7 +442,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
                   disabled={adding || relinking}
                   key={v.id}
                   title={qualityLabel(v, probe.variants)}
-                  description={v.audio === 'none' ? 'No sound' : streamBitrate(v.bandwidth)}
+                  description={v.audio === 'none' ? '无声音' : streamBitrate(v.bandwidth)}
                   icon="file"
                   selected={v.id === variantId}
                   onPress={() => {
@@ -491,7 +491,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
               minLines={1}
               size="lg"
               editable={!adding}
-              accessibilityLabel="File name"
+              accessibilityLabel="文件名"
             />
             <SaveToCard save={save} disabled={adding} />
           </>
@@ -504,7 +504,7 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
         <View style={styles.footer}>
           {/* The quieter actions sit above the pair, so Start stays the lowest button. */}
           <Button
-            label="Copy link"
+            label="复制链接"
             icon={copiedNow ? 'check' : 'copy'}
             variant="secondary"
             fullWidth
@@ -528,15 +528,15 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
             />
           )}
           {phase === 'error' && !canRetry ? (
-            <Button label="Close" fullWidth onPress={closeSheet} />
+            <Button label="关闭" fullWidth onPress={closeSheet} />
           ) : (
             <ButtonPair>
               {phase === 'error' ? (
-                <Button label="Try again" fullWidth onPress={() => setTries((n) => n + 1)} />
+                <Button label="重试" fullWidth onPress={() => setTries((n) => n + 1)} />
               ) : (
-                <MorphButton label="Start" morphed={adding && !queuedAdd} disabled={phase !== 'ready' || !variant || !selection || doesntFit || save.blocked || relinking} onPress={() => void start()} />
+                <MorphButton label="开始" morphed={adding && !queuedAdd} disabled={phase !== 'ready' || !variant || !selection || doesntFit || save.blocked || relinking} onPress={() => void start()} />
               )}
-              <Button label="Cancel" variant="secondary" size="lg" fullWidth disabled={adding || relinking} onPress={closeSheet} />
+              <Button label="取消" variant="secondary" size="lg" fullWidth disabled={adding || relinking} onPress={closeSheet} />
             </ButtonPair>
           )}
         </View>

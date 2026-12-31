@@ -354,7 +354,7 @@ const SCREENS = {
     await app.tick({ downloads: [link('one', { size: 9 * GB })] });
     check('another download that takes the room turns Start off', start().disabled === true && /Biggest first/i.test(app.text));
     await app.tick({ downloads: [] });
-    check('and on again once it is gone and the space is read', await (async () => { await app.run(() => app.find('Button', (p) => p.label === 'Check again')?.onPress()); return start().disabled === false; })());
+    check('and on again once it is gone and the space is read', await (async () => { await app.run(() => app.find('Button', (p) => p.label === '重新检查')?.onPress()); return start().disabled === false; })());
     await app.unmount();
     // The same magnet lands in Transfers (a share, a feed) while this screen still reads it.
     const late = createApp({ params: { magnet: `magnet:?xt=urn:btih:${hash('c')}` }, engine: { resolveMetadata: () => new Promise((resolve) => { answer = resolve; }) } });
@@ -362,7 +362,7 @@ const SCREENS = {
     await late.run(() => {});
     await late.tick({ torrents: [torrent(hash('c'))] });
     await late.run(() => answer(meta));
-    check('a torrent added while its files were read is told as already there', late.find('EmptyBlock')?.primary?.label === 'Open it');
+    check('a torrent added while its files were read is told as already there', late.find('EmptyBlock')?.primary?.label === '打开');
     await late.unmount();
   },
   'useSeasonBulk': async () => {

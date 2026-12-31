@@ -48,7 +48,7 @@ async function main() {
   console.log('\n[dates] relative and formatted dates');
   check('"8 days ago"', dates.parseRelative('8 days ago', NOW) === NOW - 8 * 86_400e3);
   check('"1 year, 8 months"', dates.parseRelative('1 year, 8 months', NOW) === NOW - (365 + 240) * 86_400e3);
-  check('"Yesterday" and "Last month"', dates.parseRelative('Yesterday', NOW) === NOW - 86_400e3 && dates.parseRelative('Last month', NOW) === NOW - 30 * 86_400e3);
+  check('"昨天" and "Last month"', dates.parseRelative('昨天', NOW) === NOW - 86_400e3 && dates.parseRelative('Last month', NOW) === NOW - 30 * 86_400e3);
   check('unknown text -> undefined', dates.parseRelative('soon', NOW) === undefined && dates.parseRelative('', NOW) === undefined);
   check('"11 Nov 2026 18:04:58"', dates.parseDayMonthYear('11 Nov 2026 18:04:58') === Date.UTC(2026, 10, 11, 18, 4, 58));
   check('"11 February 2026"', dates.parseDayMonthYear('11 February 2026') === Date.UTC(2026, 1, 11));

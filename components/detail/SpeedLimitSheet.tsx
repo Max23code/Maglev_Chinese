@@ -99,42 +99,42 @@ export function SpeedLimitSheet({ visible, onClose, limits, onChange, mode = 'bo
 
   return (
     <>
-      <Sheet visible={visible && custom === null} onClose={onClose} title="Speed limit" subtitle={mode === 'download' ? 'Only for this download' : 'Only for this torrent'}>
+      <Sheet visible={visible && custom === null} onClose={onClose} title="速度限制" subtitle={mode === 'download' ? '仅对此下载' : '仅对此种子'}>
         <SliderSetting
-          label="Download limit"
+          label="下载限制"
           stops={SPEED_STOPS}
           value={bpsToMb(shown.downBps)}
           format={formatLimitMb}
           exactPosition
           onChange={(mb) => set('down', mbToBps(mb))}
-          customLabel="Custom"
+          customLabel="自定义"
           onCustom={() => setCustom('down')}
         />
         {mode !== 'download' ? (
           <SliderSetting
-            label="Upload limit"
+            label="上传限制"
             stops={SPEED_STOPS}
             value={bpsToMb(shown.upBps)}
             format={formatLimitMb}
             exactPosition
             onChange={(mb) => set('up', mbToBps(mb))}
-            customLabel="Custom"
+            customLabel="自定义"
             onCustom={() => setCustom('up')}
           />
         ) : null}
         {(mode === 'download' ? globalDown > 0 : globalDown > 0 || globalUp > 0) ? (
-          <Caption>The overall limit in Settings still applies. The lower of the two wins.</Caption>
+          <Caption>设置中的总限制仍然生效，以两者中较低者为准。</Caption>
         ) : null}
       </Sheet>
       <InputSheet
         visible={visible && custom !== null}
-        title={custom === 'up' ? 'Custom upload limit' : 'Custom download limit'}
-        subtitle="Enter a speed from 0.1 to 1000 MB/s. Drag the slider to the right end for No limit."
+        title={custom === 'up' ? '自定义上传限制' : '自定义下载限制'}
+        subtitle="输入 0.1 到 1000 MB/s 的速度。将滑块拖到最右端表示「无限制」。"
         initial={custom && bps(custom) > 0 ? String(parseFloat(bpsToMb(bps(custom)).toFixed(2))) : ''}
         unit="MB/s"
         numeric
         decimal
-        validate={(raw) => (parseMb(raw) === null ? 'Enter a number from 0.1 to 1000.' : null)}
+        validate={(raw) => (parseMb(raw) === null ? '请输入 0.1 到 1000 之间的数字。' : null)}
         onClose={() => setCustom(null)}
         onSubmit={(raw) => {
           const mb = parseMb(raw);

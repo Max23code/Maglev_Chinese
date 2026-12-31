@@ -638,7 +638,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
   const nameProblem = baseNameProblem(baseName);
   // Save subtitles is on but no language is picked: nothing would be saved, so Download waits and says why.
   const needsLanguage = activeMode === 'video' && subsOn && (info?.subtitles.length ?? 0) > 0 && subLangs.length === 0;
-  const nameError = nameProblem === 'empty' ? 'Enter a file name.' : nameProblem === 'slash' ? "A file name can't contain a slash." : null;
+  const nameError = nameProblem === 'empty' ? '请输入文件名。' : nameProblem === 'slash' ? "文件名不能包含斜杠。" : null;
 
   /** Another link has taken the screen, or the person has left it: only the app's notice can still say the add failed. */
   const sayIfUnseen = (res: Parameters<typeof startFailedNotice>[0]) => {
@@ -730,7 +730,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
     if (activeMode === 'video' && tier && !selectedTier) {
       setTier(null);
       setAddStopped(false);
-      setAddError(`${C.qualityChanged} Tap Download or Add to queue again to confirm.`);
+      setAddError(`${C.qualityChanged} 请再次点按「下载」或「加入队列」确认。`);
       return;
     }
     addingRef.current = true;
@@ -773,7 +773,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
             durationSec: durationSec ?? undefined,
             ...(privateOpen ? { noSite: true, ...(accountOn ? { account: true } : {}) } : {}),
           }),
-          name: `${sanitizeFileName(baseName.trim()) || 'Video'}.${outExt}`,
+          name: `${sanitizeFileName(baseName.trim()) || '视频'}.${outExt}`,
           ...saveOptions(save.target),
           ...(queued ? { paused: true, queued: true } : {}),
           // A video Maglev joins (or rewraps from a stream) carries its title, channel, date, description, chapters and
@@ -862,8 +862,8 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
       if (asked?.rate && !sound?.rate) setTier(null);
       const notice = rateChanged || (sound && asked && !sound.label && !asked.label)
         ? C.qualityChanged
-        : sound?.label ? `The sound track is now ${sound.label}.` : "We couldn't confirm the sound track.";
-      setAddError(`${notice} Tap Download or Add to queue again to confirm.`);
+        : sound?.label ? `音轨现在是 ${sound.label}。` : "无法确认音轨。";
+      setAddError(`${notice} 请再次点按「下载」或「加入队列」确认。`);
       return;
     }
     if (!picked && !itemMode) return;
@@ -902,7 +902,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
           <View style={styles.loadingBar}>
             <ProgressBar indeterminate decorative />
           </View>
-          <Button label="Cancel" variant="ghost" onPress={close} />
+          <Button label="取消" variant="ghost" onPress={close} />
         </View>
       </Screen>
     );
@@ -1097,7 +1097,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
       <View style={styles.footerBlock}>
         {single || itemCount > 0 ? null : <Text style={styles.meta} accessibilityLiveRegion="polite">{all ? photoCopy.pickOneItem : photoCopy.pickOne}</Text>}
         <TextField
-          label="File name"
+          label="文件名"
           value={baseName}
           onChangeText={(t) => {
             setNameTouched(true);
@@ -1110,7 +1110,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
           // Only the extension: the numbered names are explained under the field, and a longer suffix got cut off beside a wrapped name.
           trailing={<Text style={styles.ext}>{dotExt(firstExt)}</Text>}
           error={nameError ?? undefined}
-          accessibilityLabel="File name"
+          accessibilityLabel="文件名"
         />
         {single ? null : <Text style={styles.meta}>{all ? photoCopy.itemNamesHint : photoCopy.namesHint(firstExt)}</Text>}
         {all ? <Text style={styles.meta}>{photoCopy.allOneByOne(allQueueQuality(videoPrefs.streamQuality))}</Text> : null}
@@ -1167,7 +1167,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
                 disabled={adding || nameProblem !== null || itemCount === 0 || save.blocked}
                 onPress={() => void download()}
               />
-              <Button label="Cancel" variant="secondary" size="lg" fullWidth disabled={adding} onPress={close} />
+              <Button label="取消" variant="secondary" size="lg" fullWidth disabled={adding} onPress={close} />
             </ButtonPair>
           </View>
         </View>
@@ -1194,7 +1194,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
   const mobileNote = mobileDataLine(onMeteredNetwork, settings.network.wifiOnly, shownPicked.estBytes, shownPicked.sizeExact);
   // Best quality is shown as the file it turns out to be ("Opus audio", "M4A audio", "Original audio (FLAC)").
   const shownFormat: AudioFormatPref = audioSource ? resolvedFormat(audioSource, audioFormat) : audioFormat;
-  const audioRate = mp3Mode ? (mp3Rate === 'variable' ? 'Variable' : `${mp3Rate} kbps`) : rung?.lossless ? 'Lossless' : audioSource?.kbps ? `${audioSource.kbps} kbps` : null;
+  const audioRate = mp3Mode ? (mp3Rate === 'variable' ? '可变' : `${mp3Rate} kbps`) : rung?.lossless ? '无损' : audioSource?.kbps ? `${audioSource.kbps} kbps` : null;
   const summary = youllGet({
     mode: activeMode,
     picked: shownPicked,
@@ -1311,7 +1311,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
         ) : null}
 
         <TextField
-          label="File name"
+          label="文件名"
           value={baseName}
           onChangeText={(t) => {
             setNameTouched(true);
@@ -1323,7 +1323,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
           minLines={1}
           trailing={<Text style={styles.ext}>{dotExt(outExtShown)}</Text>}
           error={nameError ?? undefined}
-          accessibilityLabel="File name"
+          accessibilityLabel="文件名"
         />
         {destBlock}
 
@@ -1341,7 +1341,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
         )}
         <ButtonPair>
           <MorphButton label={C.download} morphed={(adding || startAfterRead) && !queuedAdd} disabled={blocked || ((adding || startAfterRead) && queuedAdd)} onPress={() => void download()} />
-          <Button label="Cancel" variant="secondary" size="lg" fullWidth disabled={adding} onPress={close} />
+          <Button label="取消" variant="secondary" size="lg" fullWidth disabled={adding} onPress={close} />
         </ButtonPair>
       </View>
       </View>

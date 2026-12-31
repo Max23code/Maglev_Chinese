@@ -425,7 +425,7 @@ test('a changed torrent instance fails export before creating a file', async (t)
 
 test('same-second replacement cannot mix one torrent with another selection', async (t) => {
   const f = fixture(t);
-  const original = { ...listed, name: 'Original', addedAt: 100, finishedAt: 100 };
+  const original = { ...listed, name: '原声', addedAt: 100, finishedAt: 100 };
   f.engine.listTorrents = async () => ({ ok: true, torrents: [original] });
   f.engine.getDetail = async () => ({ ok: true, snapshot: { ...original, name: 'Replacement', backupInstanceId: 'b'.repeat(32) },
     files: [{ index: 0, included: false }, { index: 1, included: true }], trackers: [] });
@@ -750,7 +750,7 @@ test('a partial legacy schedule keeps the local switch and cannot turn a malform
   const sent = [];
   engine.setSchedule = async config => { sent.push(config); return { ok: true }; };
   const rule = { ...pause.rules[0], action: 'limit', downBps: 4096 };
-  const failed = await restore('schedule', { [K.schedule]: { enabled: true, rules: [{ ...rule, action: 'unknown' }] } });
+  const failed = await restore('schedule', { [K.schedule]: { enabled: true, rules: [{ ...rule, action: '未知' }] } });
   assert.deepEqual(failed.prefsApplied, []);
   assert.deepEqual(read(K.schedule), disabled);
   assert.deepEqual(sent, []);
@@ -1414,7 +1414,7 @@ for (const rejected of [K.bookmarks, K.bookmarkFolders]) {
     f.seed(K.bookmarks, pages);
     f.seed(K.bookmarkFolders, folders);
     const sibling = rejected === K.bookmarks ? K.bookmarkFolders : K.bookmarks;
-    const incoming = sibling === K.bookmarks ? [{ id: 'new', url: 'https://new.invalid/' }] : ['New'];
+    const incoming = sibling === K.bookmarks ? [{ id: 'new', url: 'https://new.invalid/' }] : ['新'];
     const { parseBackup } = require('../utils/backup/migrate.ts');
     const restore = async (v, prefs) => {
       const parsed = parseBackup(JSON.stringify({ format: 'maglev-backup', v, prefs }));
@@ -1444,8 +1444,8 @@ for (const v of [1, 2]) {
     const prefs = {
       [K.bookmarkFolders]: {
         kind: 'maglev-bookmark-restore-v1',
-        bookmarks: [{ id: 'new', url: 'https://new.invalid/', folder: 'New' }],
-        folders: ['New'],
+        bookmarks: [{ id: 'new', url: 'https://new.invalid/', folder: '新' }],
+        folders: ['新'],
       },
       [K.browser]: { desktopMode: true },
     };
@@ -1468,7 +1468,7 @@ test('discarded bookmark writes roll back both lists without publishing', async 
     const bookmarks = compile('utils/browser/bookmarks.ts')(f.mocks);
     const io = ioModule({...f.mocks, '../browser/bookmarks': bookmarks});
     f.db.exec(`CREATE TRIGGER ignored BEFORE INSERT ON storage WHEN NEW.key = '${key}' BEGIN SELECT RAISE(IGNORE); END`);
-    const prefs = {[K.bookmarks]: [{id: 'first', url: 'https://first.invalid/x', folder: 'news', title: 'First', addedAt: 5}],
+    const prefs = {[K.bookmarks]: [{id: 'first', url: 'https://first.invalid/x', folder: 'news', title: '优先', addedAt: 5}],
       [K.bookmarkFolders]: ['news']};
     const result = await io.applyBackup({settings: null, prefs, torrents: [], downloads: []}, new Set(['bookmarks']));
     assert.deepEqual(result.prefsApplied, []);
@@ -1517,7 +1517,7 @@ test('a selected settings export round trips with device-bound fields omitted', 
   source.bandwidth.stopWhenDone = true;
   source.network.proxy.username = 'source';
   source.network.proxy.password = 'source-password';
-  source.downloadFolder = {uri: 'content://source', displayName: 'Source', mode: 'direct'};
+  source.downloadFolder = {uri: 'content://source', displayName: '源', mode: 'direct'};
   from.seed('maglev_settings', {version: types.SETTINGS_SCHEMA_VERSION, settings: source});
   from.reboot();
 
@@ -1682,7 +1682,7 @@ test('missing or unreadable download snapshot does not prevent independent brows
 });
 
 test('a backup refuses ambiguous or unproved ordinary download addresses', async t => {
-  const plain = {id: 'a', name: 'File', state: 'paused', urlDisplay: 'https://example.invalid/file', backupLinkWhole: true};
+  const plain = {id: 'a', name: '文件', state: 'paused', urlDisplay: 'https://example.invalid/file', backupLinkWhole: true};
   for (const downloads of [
     [plain, {...plain, id: 'b', name: 'Another file'}],
     [{...plain, backupLinkWhole: undefined}],
@@ -1891,14 +1891,14 @@ test('assistant backup preserves absent choices and refuses malformed and unknow
   });
   const saved = f.read(K.assistant);
   for (const incoming of [{}, { enabled: false }, { model: 22 }, { presetId: 'invalid' },
-    { baseUrl: 'bad' }, { model: 'New', modelName: false }, { model: 'New', unknown: true },
+    { baseUrl: 'bad' }, { model: '新', modelName: false }, { model: '新', unknown: true },
     { presetId: 'openai' }]) {
     assert.deepEqual((await apply(incoming)).prefsApplied, [], JSON.stringify(incoming));
     assert.deepEqual(f.read(K.assistant), saved);
     assert.deepEqual(f.assistant.get(), local);
   }
-  assert.deepEqual((await apply({ model: 'New' })).prefsApplied, [K.assistant]);
-  const edited = { ...local, model: 'New', modelName: null };
+  assert.deepEqual((await apply({ model: '新' })).prefsApplied, [K.assistant]);
+  const edited = { ...local, model: '新', modelName: null };
   assert.deepEqual(f.read(K.assistant), { version: 1, ...edited });
   assert.deepEqual(f.assistant.get(), edited);
 
@@ -1930,16 +1930,16 @@ test('cold assistant restore requires a usable address when switching to custom'
   const saved = { version: 1, presetId: 'openai', model: 'Old' };
   f.seed(K.assistant, saved);
   for (const address of [{ baseUrl: '' }, { baseUrl: ' ' }, { baseUrl: 'bad' }, { baseUrl: null }, {}]) {
-    assert.deepEqual((await apply({ presetId: 'custom', model: 'New', ...address })).prefsApplied, [], JSON.stringify(address));
+    assert.deepEqual((await apply({ presetId: 'custom', model: '新', ...address })).prefsApplied, [], JSON.stringify(address));
     assert.deepEqual(f.read(K.assistant), saved);
     assert.equal(f.assistant.get().presetId, 'openai');
     assert.equal(f.assistant.get().model, 'Old');
   }
   const baseUrl = 'https://assistant.example/v1';
-  assert.deepEqual((await apply({ presetId: 'custom', model: 'New', baseUrl })).prefsApplied, [K.assistant]);
+  assert.deepEqual((await apply({ presetId: 'custom', model: '新', baseUrl })).prefsApplied, [K.assistant]);
   const custom = f.assistant.get();
   assert.equal(custom.presetId, 'custom');
-  assert.equal(custom.model, 'New');
+  assert.equal(custom.model, '新');
   assert.equal(custom.baseUrl, baseUrl);
   for (const blank of ['', ' ', 'bad', null]) {
     assert.deepEqual((await apply({ baseUrl: blank })).prefsApplied, []);
@@ -2131,7 +2131,7 @@ test('download restore checks the portable projection of a locally redacted vide
 });
 
 for (const enabled of [false, true]) {
-  test(`Site icons ${enabled ? 'On' : 'Off'} survive a Browser backup and restore without transferring History`, async (t) => {
+  test(`Site icons ${enabled ? 'On' : '关闭'} survive a Browser backup and restore without transferring History`, async (t) => {
     const source = fixture(t);
     const receiver = fixture(t);
     const sourceHistory = createHistoryStore(source.history, () => ({ saveHistory: true, clearHistoryOnClose: false }));

@@ -9,7 +9,7 @@ import { guardedFetch, readCapped, stoppable } from '../guardedFetch.ts';
 import { archiveKind, decodeSubtitleText, decodeUtf8Strict, detectFormat, hasSubtitleCues } from './payload.ts';
 import type { SubFormat, SubtitlePayload } from './types.ts';
 
-export const UNSUPPORTED_TYPE = "This subtitle's file type isn't supported";
+export const UNSUPPORTED_TYPE = "不支持此字幕的文件类型";
 
 export interface BytesOptions {
   signal: AbortSignal;
@@ -75,23 +75,23 @@ export async function httpBytes(url: string, opts: BytesOptions): Promise<BytesR
   try {
     res = await guardedFetch(url, { method: opts.method ?? 'GET', signal: request.signal, headers, body: opts.body, credentials: 'omit' });
     const read = await readCapped(res, max, request.stop);
-    if (!read) throw new ProviderError('parse', 'The file is too large');
+    if (!read) throw new ProviderError('parse', '文件过大');
     bytes = read;
   } catch (e) {
     if (e instanceof ProviderError) throw e;
-    if (opts.signal.aborted) throw new ProviderError('cancelled', 'Canceled');
-    throw new ProviderError('network', e instanceof Error ? e.message : 'Network error');
+    if (opts.signal.aborted) throw new ProviderError('cancelled', '已取消');
+    throw new ProviderError('network', e instanceof Error ? e.message : '网络错误');
   }
   const contentType = res.headers.get('content-type') ?? '';
   if (opts.okStatuses?.includes(res.status)) return { status: res.status, bytes, contentType };
-  if (res.status === 429) throw new ProviderError('http', 'Too many requests', 429);
+  if (res.status === 429) throw new ProviderError('http', '请求过于频繁', 429);
   if (res.status === 403 || res.status === 503) {
     const head = latin1(bytes);
     const html = /html/i.test(contentType) || /^\s*<(!doctype|html)/i.test(head);
     if (isCloudflareChallenge(res.status, res.headers, head) || (html && BOT_CHECK.test(head))) {
-      throw new ProviderError('challenge', 'Needs a quick check', res.status);
+      throw new ProviderError('challenge', '需要快速检查', res.status);
     }
-    if (res.status === 403) throw new ProviderError('blocked', 'Blocked by a bot check', 403);
+    if (res.status === 403) throw new ProviderError('blocked', '被机器人检测拦截', 403);
   }
   if (res.status === 502 || res.status === 503 || res.status === 504) {
     throw new ProviderError('http', res.status === 503 ? 'Down for maintenance' : 'Not answering right now', res.status);
@@ -175,13 +175,13 @@ export function toPayload(bytes: Uint8Array, options: PayloadOptions | string = 
   const kind = archiveKind(bytes);
   if (kind === 'zip') return { kind: 'zip', bytes };
   if (kind === 'rar' || kind === '7z') throw new ProviderError('parse', UNSUPPORTED_TYPE);
-  if (bytes.length === 0) throw new ProviderError('parse', 'The source sent an empty file');
+  if (bytes.length === 0) throw new ProviderError('parse', '源返回了空文件');
   const r = decodeSubtitleText(bytes, opts.language);
   const text = r.ok ? r.text : latin1(bytes);
-  if (/^\s*<(!doctype|html|\?xml|head|body)/i.test(text)) throw new ProviderError('parse', 'The source sent a web page instead of a subtitle');
+  if (/^\s*<(!doctype|html|\?xml|head|body)/i.test(text)) throw new ProviderError('parse', '源返回的是网页而不是字幕');
   // Every provider's body must hold a cue, whatever the provider passed.
   if (opts.requireCues !== false && !hasSubtitleCues(text)) {
-    throw new ProviderError('parse', 'The source has no file for this subtitle right now');
+    throw new ProviderError('parse', '源暂未提供此字幕的文件');
   }
   const format = (opts.nameHint ? formatFromName(opts.nameHint) : undefined) ?? (r.ok ? detectFormat(r.text) : detectFormat(latin1(bytes, 2048)));
   return { kind: 'text', bytes, format };

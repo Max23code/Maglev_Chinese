@@ -20,10 +20,10 @@ function check(name, cond, extra) {
   const m = f && f.pickAnchor;
   check('settingsFocusMatch exports pickAnchor', typeof m === 'function');
   if (m) {
-    const keys = [f.rowKey('Max active downloads'), f.sectionKey('Adding downloads'), f.rowKey('Other')];
-    check('row title wins', m({ title: 'Max active downloads', section: 'Adding downloads' }, keys) === f.rowKey('Max active downloads'));
+    const keys = [f.rowKey('Max active downloads'), f.sectionKey('添加下载'), f.rowKey('其他')];
+    check('row title wins', m({ title: 'Max active downloads', section: '添加下载' }, keys) === f.rowKey('Max active downloads'));
     check('match ignores case and spacing', m({ title: '  max ACTIVE  downloads ' }, keys) === keys[0]);
-    check('falls back to section', m({ title: 'Missing', section: 'Adding downloads' }, keys) === f.sectionKey('Adding downloads'));
+    check('falls back to section', m({ title: 'Missing', section: '添加下载' }, keys) === f.sectionKey('添加下载'));
     check('none when nothing matches', m({ title: 'Missing', section: 'Nope' }, keys) === null);
     check('none when no section and no row', m({ title: 'Missing' }, keys) === null);
   }

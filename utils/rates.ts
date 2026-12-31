@@ -31,8 +31,8 @@ export function etaSecs(remainingBytes: number, smoothedBps: number): number {
 
 const UNKNOWN = '—';
 // Short on purpose: a row's left side shares one line with the percent, size and speed, and "under a minute left" got cut off.
-const UNDER_MINUTE = '<1 min';
-const OVER_DAY = 'over a day';
+const UNDER_MINUTE = '<1 分钟';
+const OVER_DAY = '超过一天';
 const DAY = 86_400;
 
 type Band = 'under' | 'min' | 'hour' | 'day';
@@ -49,12 +49,12 @@ function labelFor(secs: number): string {
     case 'under':
       return UNDER_MINUTE;
     case 'min':
-      return `${Math.max(1, Math.round(secs / 60))} min`;
+      return `${Math.max(1, Math.round(secs / 60))} 分钟`;
     case 'hour': {
       const total = Math.min(24 * 60 - 5, Math.round(secs / 300) * 5);
       const h = Math.floor(total / 60);
       const m = total % 60;
-      return m === 0 ? `${h} h` : `${h} h ${m} min`;
+      return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分`;
     }
     default:
       return OVER_DAY;
@@ -67,8 +67,14 @@ export function etaLabelSecs(label: string): number {
   if (label === OVER_DAY) return DAY;
   const hm = /^(\d+) h(?: (\d+) min)?$/.exec(label);
   if (hm) return Number(hm[1]) * 3600 + Number(hm[2] ?? 0) * 60;
+  const zh = /^(\d+) 小时(?: (\d+) 分)?$/.exec(label);
+  if (zh) return Number(zh[1]) * 3600 + Number(zh[2] ?? 0) * 60;
   const m = /^(\d+) min$/.exec(label);
   if (m) return Number(m[1]) * 60;
+  const mzh = /^(\d+) 分钟$/.exec(label);
+  if (mzh) return Number(mzh[1]) * 60;
+  const mzh2 = /^(\d+) 分$/.exec(label);
+  if (mzh2) return Number(mzh2[1]) * 60;
   return NaN;
 }
 

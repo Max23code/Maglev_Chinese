@@ -32,8 +32,8 @@ function check(name, cond) {
   check('1 subtitle / 3 subtitles', copy.groupFoundLine(1) === '1 subtitle' && copy.groupFoundLine(3) === '3 subtitles');
   check('"1 needs you" / "2 need you" in the summary and the pack line', copy.statusSummary({ saved: 0, needsYou: 1, waiting: 0 }) === '1 needs you' && copy.rowPackLine({ saved: 0, total: 5, needYou: 1 }) === '0 of 5 saved · 1 needs you' && copy.statusSummary({ saved: 21, needsYou: 2, waiting: 0 }) === '21 saved · 2 need you');
   check('non-video footnote follows the count', copy.nonVideoMany(2) === '2 other adds are not videos, so they get no subtitles.' && copy.nonVideoMany(1) === '1 other add is not a video, so it gets no subtitles.');
-  check('sources off: 1 source / 2 sources', copy.offSourcesTail(1) === '1 source off' && copy.offSourcesTail(2) === '2 sources off');
-  check('bulk copy: button, progress, result', copy.useBestMatchFor(18) === 'Use the best match for 18' && copy.bulkProgress(3, 18) === 'Saving 3 of 18…' && copy.USE_BEST_MATCH === 'Use best match');
+  check('sources off: 1 source / 2 sources', copy.offSourcesTail(1) === '1 个源未开启' && copy.offSourcesTail(2) === '2 sources off');
+  check('bulk copy: button, progress, result', copy.useBestMatchFor(18) === 'Use the best match for 18' && copy.bulkProgress(3, 18) === 'Saving 3 of 18…' && copy.USE_BEST_MATCH === '使用最佳匹配');
   check('bulk result: second part left out at 0, "1 still needs you" at 1', copy.bulkResult(18, 0) === 'Saved 18.' && copy.bulkResult(18, 5) === 'Saved 18. 5 still need you.' && copy.bulkResult(22, 1) === 'Saved 22. 1 still needs you.');
 
   console.log('[a pack gives one row per file]');
@@ -53,9 +53,9 @@ function check(name, cond) {
   check('the title is dropped when the name has none, and release tags are not a title', S.episodeLabel('The.Mentalist.S02E02.720p.HDTV.x264-CTU.mkv') === 'S02E02' && S.episodeLabel('Show.S01E05-GRP.mkv') === 'S01E05' && S.episodeLabel('Show S01E05 Pilot.mkv') === 'S01E05 · Pilot');
   check('second line: size, then the result in words', rows[0].detail === '1.0 GB · Close match · pick');
   check('saved names its language', rows.find((r) => r.phase === 'saved').detail.endsWith('Saved · English'));
-  check('result words: none, getting, waiting, failed', S.episodeWord('none', null) === 'None found · edit name' && S.episodeWord('searching', null) === 'Getting…' && S.episodeWord('queued', null) === 'Waiting for the file' && S.episodeWord('failed', null) === "Sources didn't answer");
-  check('saved with no known language says "Saved"', S.episodeWord('saved', null) === 'Saved');
-  check('a row without a known size shows only the words', rows.find((r) => r.phase === 'queued').detail === 'Waiting for the file');
+  check('result words: none, getting, waiting, failed', S.episodeWord('none', null) === '未找到 · 修改名称' && S.episodeWord('searching', null) === 'Getting…' && S.episodeWord('queued', null) === '等待文件' && S.episodeWord('failed', null) === "源无响应");
+  check('saved with no known language says "已保存"', S.episodeWord('saved', null) === '已保存');
+  check('a row without a known size shows only the words', rows.find((r) => r.phase === 'queued').detail === '等待文件');
   // A searching episode opens its sheet, which takes it over from the automatic search; a queued one may have no file yet.
   check('a tap opens results for needs-pick, saved and searching, the name field for none, nothing while queued', S.episodeStart('needs-pick') === 'results' && S.episodeStart('saved') === 'results' && S.episodeStart('searching') === 'results' && S.episodeStart('none') === 'edit-name' && S.episodeStart('queued') === null);
   check('phase counts feed the summary', JSON.stringify(S.phaseCounts(rows.map((r) => r.phase))) === JSON.stringify({ saved: 1, needsYou: 1, waiting: 1 }));
@@ -94,20 +94,20 @@ function check(name, cond) {
   check('only the run whose best candidate qualifies counts (k = 1)', q.length === 1 && q[0].fileKey === 'S02/The.Mentalist.S02E01.mkv' && q[0].ctx.season === 2 && q[0].ctx.episode === 1);
   check('a needs-pick run with nothing stored does not count', S.qualifyingRuns(pk({ 'S02/The.Mentalist.S02E02.mkv': { phase: 'needs-pick', tries: 1 } }), EN).length === 1);
   check('a single-video request is never a bulk', S.qualifyingRuns({ ask: { key: 't:x', title: 'Movie' }, files: { 'a.S01E01.mkv': mk(1) } }, EN).length === 0);
-  check('the context needs a sure season and episode in the file name', S.runCtx('Show - 047.mkv', 'Show', EN) === null && S.runCtx('The.Mentalist.S02E07.mkv', 'The Mentalist S02 · 6 episodes', EN).episode === 7);
+  check('the context needs a sure season and episode in the file name', S.runCtx('Show - 047.mkv', '显示', EN) === null && S.runCtx('The.Mentalist.S02E07.mkv', 'The Mentalist S02 · 6 episodes', EN).episode === 7);
   check('a file with no show in its name uses the pack title', S.runCtx('S02E07.mkv', 'The Mentalist S02 · 6 episodes', EN).show === 'The Mentalist');
 
   console.log('[the page row]');
-  check('k >= 1: "Use best match"; k = 0: "See all"', S.pageRowAction(1) === 'use-best' && S.pageRowAction(5) === 'use-best' && S.pageRowAction(0) === 'see-all');
+  check('k >= 1: "使用最佳匹配"; k = 0: "查看全部"', S.pageRowAction(1) === 'use-best' && S.pageRowAction(5) === 'use-best' && S.pageRowAction(0) === 'see-all');
   const base = { fileListKnown: true, started: true, canOpenSheet: false, phase: 'needs-pick', pack: { total: 23, saved: 0, needYou: 23 } };
   let m = M.rowModel({ ...base, bestK: 4 });
-  check('a pack with a qualifying run: button "Use best match"', m.button.label === 'Use best match' && m.button.action === 'use-best');
-  check('"See all" stays one tap away', m.extra && m.extra.label === 'See all' && m.extra.action === 'see-all');
+  check('a pack with a qualifying run: button "使用最佳匹配"', m.button.label === '使用最佳匹配' && m.button.action === 'use-best');
+  check('"查看全部" stays one tap away', m.extra && m.extra.label === '查看全部' && m.extra.action === 'see-all');
   check('the line stays "{s} of {n} saved · {p} need you"', m.line === '0 of 23 saved · 23 need you');
   m = M.rowModel({ ...base, bestK: 0 });
-  check('a pack with none qualifying keeps "See all"', m.button.label === 'See all' && m.button.action === 'see-all' && !m.extra);
+  check('a pack with none qualifying keeps "查看全部"', m.button.label === '查看全部' && m.button.action === 'see-all' && !m.extra);
   m = M.rowModel({ ...base });
-  check('no bestK given: "See all"', m.button.action === 'see-all');
+  check('no bestK given: "查看全部"', m.button.action === 'see-all');
   m = M.rowModel({ ...base, bestK: 4, bulk: { done: 2, total: 4 } });
   check('while it runs the button reads "Saving 3 of 4…" and does nothing', m.button.label === 'Saving 3 of 4…' && m.button.action === 'busy');
   m = M.rowModel({ ...base, bestK: 4, bulk: { done: 4, total: 4 } });

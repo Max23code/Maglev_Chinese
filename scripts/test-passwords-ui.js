@@ -28,7 +28,7 @@ function check(name, fn) {
   const { passwordCopy: copy } = await import('../constants/passwordCopy.ts');
   const ACTION_NOTICE_MS = Number(/ACTION_NOTICE_MS = (\d+)/.exec(read('utils/openFile.ts'))[1]);
   // The words of the engine's own storage error, on every page.
-  const storageFailed = "Maglev couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.";
+  const storageFailed = "Maglev 无法保存到此文件夹。请重试。如果在 SD 卡上，请检查卡是否已插入。";
   const { backInFront, onLeave, watchFocus } = await import('../utils/passwords/front.ts').catch(() => ({}));
 
   // A phone that leaves and comes back, for the answers that arrive meanwhile. lookAway: only the window loses the focus,
@@ -65,7 +65,7 @@ function check(name, fn) {
     const row = { id: 'p1', origin: 'https://a.example', host: 'a.example', username: 'anna', realm: null, lost: false, hasPrevious: false, worked: true };
     const list = { data: { entries: [row], never: [] }, error: null, reload() {} };
     const s = screen(file, { name, props, modules: {
-      'react-native': { AppState: app, Platform: { OS: os }, BackHandler: { addEventListener: () => ({ remove() {} }) }, StyleSheet: { create: (x) => x }, Text: 'Text', View: 'View', ScrollView: 'ScrollView', useWindowDimensions: () => ({ height: 800 }),
+      'react-native': { AppState: app, Platform: { OS: os }, BackHandler: { addEventListener: () => ({ remove() {} }) }, StyleSheet: { create: (x) => x }, Text: 'Text', View: '查看', ScrollView: 'ScrollView', useWindowDimensions: () => ({ height: 800 }),
         AccessibilityInfo: { announceForAccessibility: (t) => spoken.push([app.currentState, t]) } },
       'expo-router': { Stack: { Screen: 'Screen' }, useLocalSearchParams: () => ({ id: 'p1' }), useRouter: () => ({ back: () => gone.push('back'), push() {}, replace() {} }), useFocusEffect: (fn) => { onFocus = fn; } },
       'expo-clipboard': {}, 'maglev-engine': { PasswordBox: 'PasswordBox', onPasswordBoxFocus: hear('box'), finishPhoneSignIn: async () => {}, maglevEngine: { onNetworkChanged: hear('network'), addBlocksListener: hear('blocks') } },
@@ -1104,12 +1104,12 @@ function check(name, fn) {
     for (const undo of [null, { added: 1, replaced: 2 }]) {
       const status = { phoneApp: { set: false, name: null }, inCharge: 'maglev', chosen: 'maglev', canSave: true, whyNot: null, asking: true, saved: 5, lost: 0, never: 0, undo };
       const p = open('app/settings/passwords.tsx', {}, { modules: {
-        'expo-file-system': {}, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => 'Example Keys' },
+        'expo-file-system': {}, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => '示例密钥' },
         usePasswords: { moveOldSignIns: async () => {}, usePasswordsStatus: () => ({ data: status, error: null, reload() {} }) },
       } });
       assert.equal(p.one('ListRow', { title: copy.page.never }).subtitle, copy.page.neverCount(0));
       const rows = p.all('ListRow').map(r => rowKey(r.props.title));
-      const group = sectionKey('Saved in Maglev');
+      const group = sectionKey('保存在 Maglev 中');
       assert.equal(rows.includes(rowKey(entry.title)), !!undo);
       assert.equal(pickAnchor(entry, [...rows, group]), undo ? rowKey(entry.title) : group);
     }
@@ -1167,7 +1167,7 @@ function check(name, fn) {
     const p = open('components/browser/ClearHistorySheet.tsx', { passwordsClear: async () => ({ ok: false, code: 'PW_STORE_UNREADABLE' }) }, {
       name: 'ClearHistorySheet', props: { visible: true, mode: 'browsing-data', onClose() {} }, modules: {
         'maglev-engine': { clearBrowserData: async (what) => { cleared.push(what); return { ok: true }; }, clearSiteIcons: async () => {}, clearTabStates: async () => {} },
-        copy: { historyCopy: { sheet: { clear: 'Clear', retry: 'Try again', cancel: 'Cancel', ranges: {} } }, notices: { browser: { dataCleared: 'Cleared' } } },
+        copy: { historyCopy: { sheet: { clear: 'Clear', retry: '重试', cancel: '取消', ranges: {} } }, notices: { browser: { dataCleared: 'Cleared' } } },
         PixelIcon: names, history: { clearHistoryRange: async () => { cleared.push('history'); } }, search: { clearSiteChecks() {} }, siteIcons: { forgetSiteIcons() {} },
       } });
     const box = () => p.all('PressableScale').at(-1).props;
@@ -1177,7 +1177,7 @@ function check(name, fn) {
     assert.equal(p.one('Banner').title, copy.clear.unreadable);
     assert.match(copy.clear.unreadable, /^Nothing was cleared.*can't read.*Settings → Browser → Passwords/);
     box().onPress();
-    await p.tap('Try again');
+    await p.tap('重试');
     assert.deepEqual(cleared, [{ cookies: true, cache: true }, 'history']);
     assert.deepEqual(p.notices, ['Cleared']);
   });
@@ -1185,9 +1185,9 @@ function check(name, fn) {
   await later('a tap on the one that is in charge only by default stores it, and one that is stored is left alone', async () => {
     const pick = async (icon, who) => {
       const stored = [];
-      const status = { phoneApp: { set: true, name: 'Example Keys' }, canSave: true, whyNot: null, asking: true, saved: 0, lost: 0, never: 0, undo: null, ...who };
+      const status = { phoneApp: { set: true, name: '示例密钥' }, canSave: true, whyNot: null, asking: true, saved: 0, lost: 0, never: 0, undo: null, ...who };
       const p = open('app/settings/passwords.tsx', { passwordsSetCharge: async (to) => { stored.push(to); return { ok: true }; } }, { modules: {
-        'expo-file-system': {}, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => 'Example Keys' },
+        'expo-file-system': {}, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => '示例密钥' },
         usePasswords: { moveOldSignIns: async () => {}, usePasswordsStatus: () => ({ data: status, error: null, reload() {} }) },
       } });
       p.one('RadioCard', { icon }).onPress();
@@ -1205,7 +1205,7 @@ function check(name, fn) {
     const said = async (reply) => {
       const status = { phoneApp: { set: false, name: null }, inCharge: 'maglev', chosen: 'maglev', canSave: true, whyNot: null, asking: true, saved: 5, lost: 0, never: 0, undo: null };
       const p = open('app/settings/passwords.tsx', { passwordsExport: async () => ({ ok: true, name: 'p.csv', lost: 0, ...reply }) }, { modules: {
-        'expo-file-system': { Directory: { pickDirectoryAsync: async () => ({ uri: 'content://folder' }) } }, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => 'Example Keys' },
+        'expo-file-system': { Directory: { pickDirectoryAsync: async () => ({ uri: 'content://folder' }) } }, 'maglev-engine': { useWebViewAvailable: () => true }, UndoImport: names, picker: {}, logic: { phoneAppName: () => '示例密钥' },
         usePasswords: { moveOldSignIns: async () => {}, usePasswordsStatus: () => ({ data: status, error: null, reload() {} }) },
       } });
       p.one('ListRow', { title: copy.page.export }).onPress();
@@ -1310,7 +1310,7 @@ function check(name, fn) {
     p.close();
     assert.deepEqual(Object.values(p.ears).map((s) => s.size).concat(p.app.heard.size), [0, 0, 0, 0, 0], 'a closed page listens to nothing');
   });
-  await later('TalkBack hears "Signing in" once for each tap', async () => {
+  await later('TalkBack hears "登录中" once for each tap', async () => {
     let done;
     const p = await signIns([NAMES], { onPick: () => new Promise((r) => { done = r; }) });
     assert.deepEqual(p.spoken, []);
@@ -1357,7 +1357,7 @@ function check(name, fn) {
     const spoken = [], app = phone('active'), time = { now: 0 };
     let blur;
     const given = {
-      'react-native': { StyleSheet: { create: (x) => x }, Text: 'Text', View: 'View', AppState: app, useWindowDimensions: () => ({ fontScale: 1 }), AccessibilityInfo: { announceForAccessibility: (t) => spoken.push(t) } },
+      'react-native': { StyleSheet: { create: (x) => x }, Text: 'Text', View: '查看', AppState: app, useWindowDimensions: () => ({ fontScale: 1 }), AccessibilityInfo: { announceForAccessibility: (t) => spoken.push(t) } },
       front: { backInFront: (from) => backInFront(from, () => time.now) },
       'expo-router': { useLocalSearchParams: () => ({ id: 'd1' }), useRouter: () => actions, useFocusEffect: (fn) => { blur ??= fn(); } }, 'expo-clipboard': { getStringAsync: async () => '' }, bridge: { passwordsApi: api }, errors: { signInLine },
       'maglev-engine': { isDownloadLink: (t) => /^https?:/.test(t), normalizeIncoming: (t) => t.trim() }, videoSiteRefresh: { pastedLinkUse: () => 'file', pasteNeedsRead: () => false },
@@ -1379,18 +1379,18 @@ function check(name, fn) {
   await later('while a saved name is on the page of a download, no line on it asks for a new link', async () => {
     const p = downloadPage();
     const asks = () => p.lines().filter((t) => /link|paste/i.test(t));
-    assert(asks().length > 0 && p.one('ProgressBadge').label === 'Needs sign-in · Paste new link', 'with no name a new link is the way on');
+    assert(asks().length > 0 && p.one('ProgressBadge').label === '需要登录 · 粘贴新链接', 'with no name a new link is the way on');
     p.one('SavedSignIn').onNames(true);
     assert.deepEqual(asks(), []);
     assert.equal(p.one('ProgressBadge').label, sessionCopy.signin.lead);
-    assert(p.lines().includes('Why it stopped') && p.all('LinkFields').length === 1, 'the title and the field stay');
+    assert(p.lines().includes('停止原因') && p.all('LinkFields').length === 1, 'the title and the field stay');
     p.one('SavedSignIn').onNames(false);
     assert(asks().length > 0, 'the last name is gone');
   });
 
   await later('a refused link says to add it again only when no link can help', async () => {
     const asked = { error: { code: 'AUTH_REQUIRED', message: 'raw', httpStatus: null } };
-    for (const [code, line] of [['AUTH_REQUIRED', "Couldn't use that link."], ['ADD_AGAIN', "Couldn't use that link. Remove this download and add the link again."]]) {
+    for (const [code, line] of [['AUTH_REQUIRED', "无法使用该链接。"], ['ADD_AGAIN', "无法使用该链接。请移除此下载并重新添加链接。"]]) {
       const p = downloadPage(asked, {}, { newLink: async () => ({ ok: false, code }) });
       p.one('LinkFields').onChangeText('https://nas.example/a.bin?token=SECRET');
       p.one('LinkFields').onUse();
@@ -1429,7 +1429,7 @@ function check(name, fn) {
     assert.equal(p.one('LinkFields').error, storageFailed);
     refused.code = 'PERMISSION';
     await paste(p, 'LinkFields');
-    assert.equal(p.one('LinkFields').error, "Maglev can't write to that folder.");
+    assert.equal(p.one('LinkFields').error, "Maglev 无法写入该文件夹。");
     refused.code = 'AUTH_REQUIRED';
 
     // Where the site's page is a way on too, the link is pasted in a sheet, which would hide the name.
@@ -1514,7 +1514,7 @@ function check(name, fn) {
     assert.equal(failure({ ok: false, code: 'PW_EXPORT_FAILED', message: 'Part of it is still in that folder.' }).action, 'pickFolder');
     assert.equal(failure({ ok: false, code: 'PW_UNLOCK_CANCELLED', message: 'x' }), null);
     assert.equal(failure({ ok: false, code: 'PW_FILE_NOT_PASSWORDS', message: 'That file has bookmarks, not passwords.' }).text, 'That file has bookmarks, not passwords.');
-    assert.equal(failure({ ok: false, code: 'PW_BUSY' }).text, "Your phone didn't open the passwords. Try again.");
+    assert.equal(failure({ ok: false, code: 'PW_BUSY' }).text, "你的手机没有打开密码。请重试。");
     assert.equal(failure({ ok: false, code: 'SOMETHING_NEW', message: 'java.lang.Boom: hunter' }).text, copy.unknownError);
   });
   check('a file can be deleted until its page closes, so the import is dropped only then', () => {
@@ -1585,13 +1585,13 @@ function check(name, fn) {
   });
 
   console.log('who is in charge');
-  const status = (more) => ({ inCharge: 'maglev', phoneApp: { set: true, name: 'Example Keys' }, canSave: true, ...more });
+  const status = (more) => ({ inCharge: 'maglev', phoneApp: { set: true, name: '示例密钥' }, canSave: true, ...more });
   check('the line names the app of the page, and never says that Maglev saves when it can\'t', () => {
     assert.equal(chargeLine(status(), 'maglev'), copy.charge.line('Maglev'));
-    assert.equal(chargeLine(status(), 'phone'), copy.charge.line('Example Keys'), 'a page that is open keeps its app after a new choice');
+    assert.equal(chargeLine(status(), 'phone'), copy.charge.line('示例密钥'), 'a page that is open keeps its app after a new choice');
     assert.equal(chargeLine(status({ phoneApp: { set: true, name: null } }), 'phone'), copy.charge.line(copy.phoneApp));
     assert.equal(chargeLine(status({ canSave: false }), 'maglev'), null);
-    assert.equal(chargeLine(status({ canSave: false }), 'phone'), copy.charge.line('Example Keys'));
+    assert.equal(chargeLine(status({ canSave: false }), 'phone'), copy.charge.line('示例密钥'));
   });
   check('the first sign-in box brings the line, also with nothing saved or the phone\'s app in charge', () => {
     assert(/onPasswordCharge: \(e: ChargeEvent\) => h\.onPasswordCharge\(id, e\)/.test(read('components/browser/TabWebView.tsx')));
@@ -1635,14 +1635,14 @@ function check(name, fn) {
     assert.equal(signInLine({ ok: false, code: 'FILE_CHANGED' }), copy.download.otherFile);
     assert(copy.download.otherFile && !/link/i.test(copy.download.otherFile));
     // You did, and the site is not to blame.
-    assert.equal(signInLine({ ok: false, code: 'FILE_CHANGED' }, true), 'That link is a different file. Paste a new link to the same file.');
+    assert.equal(signInLine({ ok: false, code: 'FILE_CHANGED' }, true), '该链接指向另一个文件。请粘贴指向同一文件的新链接。');
     assert.equal(signInLine({ ok: false, code: 'AUTH_REQUIRED' }, true), copy.download.refused);
     // Nothing could be compared, so nobody says that it is another file.
-    assert.equal(signInLine({ ok: false, code: 'ADD_AGAIN' }, true), "Couldn't use that link. Remove this download and add the link again.");
+    assert.equal(signInLine({ ok: false, code: 'ADD_AGAIN' }, true), "无法使用该链接。请移除此下载并重新添加链接。");
     // The bytes on disk can't be read now, as with the SD card out. They may all be there, so nobody is told to remove the download.
     assert.equal(signInLine({ ok: false, code: 'STORAGE_UNAVAILABLE', message: 'raw engine text' }, true), storageFailed);
     // Neither the link nor another try is the way on then.
-    assert.equal(signInLine({ ok: false, code: 'PERMISSION', message: 'raw engine text' }, true), "Maglev can't write to that folder.");
+    assert.equal(signInLine({ ok: false, code: 'PERMISSION', message: 'raw engine text' }, true), "Maglev 无法写入该文件夹。");
     assert(/signInLine\(await passwordsApi\.passwordSignInDownload\(id, entryId\), d\?\.linkUnproven === true\)/.test(read('app/download/[id].tsx')));
   });
   check('a link added with a saved password makes way like every other add, so a link shared meanwhile is not covered', () => {
@@ -1661,7 +1661,7 @@ function check(name, fn) {
     assert(page.indexOf('<SavedSignIn') > page.indexOf('problem.body') && page.indexOf('<SavedSignIn') < page.indexOf('<LinkFields'), 'between why it stopped and the link');
     // "Sign in in your browser and paste the link again" is not the way on while one tap is.
     assert(/onNames=\{setNameOffered\}/.test(page) && /signsInHere = waitsForSignIn\(d\) && nameOffered;/.test(page) && /\{signsInHere \? null : <Text style=\{styles\.whyBody\}>\{problem\.body\}/.test(page), 'the old way on goes while a name is offered');
-    assert(/code === 'AUTH_REQUIRED' && res\.httpStatus === 401/.test(add) && /<SavedSignIn/.test(add), 'Add a link');
+    assert(/code === 'AUTH_REQUIRED' && res\.httpStatus === 401/.test(add) && /<SavedSignIn/.test(add), '添加链接');
     assert(/signsInHere = !!signInLink && signInLink\.view === errorView && nameOffered;/.test(add) && /body=\{signsInHere \? undefined : errorView\?\.body\}/.test(add) && /<SavedSignIn from=\{signInLink\.link\} onNames=\{setNameOffered\}/.test(add), 'Add a link asks for no new link either while a name is offered');
   });
   check('no reply about a download has a field for a password, and Kotlin wipes its copy whatever happens', () => {

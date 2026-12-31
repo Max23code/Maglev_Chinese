@@ -149,8 +149,8 @@ pub(super) fn selection_keys(raw: &str) -> Result<Option<Vec<String>>, EngineErr
     match serde_json::from_str::<Value>(raw) {
         Ok(Value::String(s)) if s == "all" => Ok(None),
         Ok(v) => serde_json::from_value::<Vec<String>>(v).map(Some)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those files aren't valid")),
-        Err(_) => Err(EngineError::new(ErrorCode::InvalidArgument, "Those files aren't valid")),
+            .map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "这些文件无效")),
+        Err(_) => Err(EngineError::new(ErrorCode::InvalidArgument, "这些文件无效")),
     }
 }
 
@@ -164,7 +164,7 @@ struct AddArgs {
 }
 
 fn service_of(s: &str) -> Result<Service, EngineError> {
-    Service::parse(s).ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "Unknown debrid service"))
+    Service::parse(s).ok_or_else(|| EngineError::new(ErrorCode::InvalidArgument, "未知的 Debrid 服务"))
 }
 
 fn account_json(a: &AccountInfo, limits: super::AccountLimits) -> Value {
@@ -242,17 +242,17 @@ impl MaglevEngine {
             "free" => Plan::Free,
             "paid" => Plan::Paid,
             "unknown" => Plan::Unknown,
-            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "That debrid plan isn't valid")),
+            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "该 Debrid 方案无效")),
         };
         let key = key.trim();
         if key.is_empty() {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "The service didn't send a key"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "服务未返回密钥"));
         }
         self.debrid.commit_account(svc, key, account_id, plan, save_credential)
     }
 
     pub fn debrid_add(&self, source: &str, options_json: &str) -> Result<Value, EngineError> {
-        let a: AddArgs = serde_json::from_str(options_json).map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "Those options aren't valid"))?;
+        let a: AddArgs = serde_json::from_str(options_json).map_err(|_| EngineError::new(ErrorCode::InvalidArgument, "这些选项无效"))?;
         let svc = service_of(&a.service)?;
         refuse_if_in_maglev(source, |id| Self::parse_id(id).map(|(_, h)| self.is_known(id, h)).unwrap_or(false))?;
         let id = self.debrid.add(
@@ -273,7 +273,7 @@ impl MaglevEngine {
             "resend" => self.debrid.resend(id)?,
             "forget" => self.debrid.forget(id)?,
             "magnet" => return Ok(json!({ "magnet": self.debrid.magnet(id)? })),
-            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "Unknown action")),
+            _ => return Err(EngineError::new(ErrorCode::InvalidArgument, "未知操作")),
         }
         Ok(json!({}))
     }
@@ -282,7 +282,7 @@ impl MaglevEngine {
         let expected = serde_json::from_str::<BTreeMap<String, String>>(child_instances_json)
             .map_err(|_| crate::transfer_instance::stale())?;
         let outcome = self.debrid.cancel_selected(id, &expected)?;
-        serde_json::to_value(outcome).map_err(|_| EngineError::internal("Couldn't encode the cancellation result"))
+        serde_json::to_value(outcome).map_err(|_| EngineError::internal("无法编码取消结果"))
     }
 
     /// `files_json` is `"all"` or a list of file keys.

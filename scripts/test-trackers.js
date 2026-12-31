@@ -54,7 +54,7 @@ async function main() {
   const sheet = require('node:fs').readFileSync(require.resolve('../components/detail/TorrentMoreSheet.tsx'), 'utf8');
   check('restricted tracker hostnames are read-only',
     detail.includes('onRemove={moving || snap.privateDiscovery ? undefined') &&
-    detail.includes('!snap.privateDiscovery && (\n            <Button\n              label="Add tracker"'));
+    detail.includes('!snap.privateDiscovery && (\n            <Button\n              label="添加追踪器"'));
   check('a restricted transfer cannot share, copy or retry through an earlier public source',
     ['handleCopyMagnet', 'handleShareMagnet', 'handleSaveTorrent', 'handleTryTorrent'].every(name =>
       detail.split('const ' + name + ' =')[1]?.split('}, [')[0].includes('snap.privateDiscovery')) &&

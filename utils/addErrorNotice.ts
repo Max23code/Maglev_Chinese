@@ -1,8 +1,8 @@
 import { empty, notices, refusedSourceCopy } from '../constants/copy.ts';
 
 /** Button labels (buttons are not sentences, so they live here and not in the copy voice lint). */
-export const START_ENGINE_LABEL = 'Start the downloader';
-const PICK_FOLDER_LABEL = 'Pick folder again';
+export const START_ENGINE_LABEL = '启动下载器';
+const PICK_FOLDER_LABEL = '重新选择文件夹';
 
 export interface AddNotice {
   tone: 'info' | 'danger';

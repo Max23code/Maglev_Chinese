@@ -80,7 +80,7 @@ export function SearchEngineSheet({ visible, onClose, editing, onSave }: Props) 
         />
         <ButtonPair>
           <Button label={copy.save} variant="primary" fullWidth disabled={!valid} onPress={save} />
-          <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+          <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
         </ButtonPair>
       </View>
     </Sheet>

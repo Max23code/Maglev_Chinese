@@ -96,7 +96,7 @@ export async function syncRestoredFeeds(feeds: Feed[], mergedRules?: FeedRule[])
   if (mergedRules) cache = { ...current, rules: mergedRules };
   const synced = push(buildNativeConfig(getFeedAutomation(), feeds));
   if (mergedRules) listeners.forEach((l) => l());
-  if (!await synced) throw new Error('Feed configuration was not synced');
+  if (!await synced) throw new Error('订阅源配置未同步');
 }
 
 export function updateFeedAutomation(
@@ -143,7 +143,7 @@ export function newFeedRule(): FeedRule {
 
 /** Short value for the Settings list. */
 export function feedAutomationSummary(p: FeedAutomationPrefs): string {
-  if (!p.enabled) return 'Off';
+  if (!p.enabled) return '关闭';
   const n = p.rules.length;
-  return `Every ${p.intervalMins} min · ${n} ${n === 1 ? 'rule' : 'rules'}`;
+  return `每 ${p.intervalMins} 分钟 · ${n} ${n === 1 ? 'rule' : 'rules'}`;
 }

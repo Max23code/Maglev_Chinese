@@ -40,7 +40,7 @@ export interface TabPrefs {
 export function tabSpokenName(title: string, label?: string, count?: number, dot?: boolean): string {
   const name = label?.trim() || title;
   if (count) return name + ', ' + count + ' new';
-  return dot ? name + ', new reply' : name;
+  return dot ? name + '，有新回复' : name;
 }
 
 /** Height of the bar in dp, without the system navigation area below it. Never under 48, or a tab gets hard to hit. */

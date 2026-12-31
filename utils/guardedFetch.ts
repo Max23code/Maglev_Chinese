@@ -14,8 +14,8 @@
 import { hostOf, isOwnNetworkHost } from './ownNetwork.ts';
 
 /** Same words as the Kotlin side, so a refused link reads the same wherever it was fetched. */
-export const OWN_NETWORK_REFUSED = 'That link sent Maglev to a device on your own network or to this phone, so it was not followed.';
-export const UNCLEAR_LINK = 'That link is not valid.';
+export const OWN_NETWORK_REFUSED = '该链接把 Maglev 指向你自己网络中的设备或本机，因此未跟随。';
+export const UNCLEAR_LINK = '该链接无效。';
 
 /** A link refused by the own-network rule, or one whose host two parsers could read differently. */
 export class LinkRefused extends Error {
@@ -136,7 +136,7 @@ export async function guardedFetch(url: string, init: GuardedInit = {}): Promise
     } catch {
       // A body that cannot be canceled is left to the garbage collector.
     }
-    if (hop >= MAX_HOPS) throw new TypeError('Too many redirects');
+    if (hop >= MAX_HOPS) throw new TypeError('重定向次数过多');
     const nextOwn = isOwnNetworkLink(next);
     if (!own && nextOwn) throw new LinkRefused(OWN_NETWORK_REFUSED);
     own = nextOwn;

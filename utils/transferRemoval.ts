@@ -41,7 +41,7 @@ export function removalSummary(results: readonly RemovalOutcome[]): string | nul
   const unconfirmed = results.filter((result) => result === 'unconfirmed').length;
   const retired = results.length - failed - unconfirmed;
   const outcome = failed
-    ? retired ? notices.bulk.someFailed(retired, failed, 'Removed') : notices.bulk.allFailed(failed, 'remove')
+    ? retired ? notices.bulk.someFailed(retired, failed, '已移除') : notices.bulk.allFailed(failed, 'remove')
     : partial || (retired && unconfirmed) ? notices.bulk.removed(retired) : null;
   return [
     outcome,

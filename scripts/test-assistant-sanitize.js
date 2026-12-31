@@ -153,14 +153,14 @@ async function main() {
   const r1 = reg.issue('result', 'b3f1c0de9a8b7c6d5e4f30112233445566778899');
   const r2 = reg.issue('result', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
   const t1 = reg.issue('transfer', 42);
-  const f1 = reg.issue('file', '42:3');
+  const f1 = reg.issue('个文件', '42:3');
   const c1 = reg.issue('card', 'card-x');
   check('handles are r1, r2, t1, f1, c1', [r1, r2, t1, f1, c1].join() === 'r1,r2,t1,f1,c1', [r1, r2, t1, f1, c1]);
   check('handle never contains a hash', !/[0-9a-f]{20,}/i.test(r1 + r2));
   check('same id gives same handle', reg.issue('result', 'b3f1c0de9a8b7c6d5e4f30112233445566778899') === 'r1');
   check('resolve r1 gives the real id', reg.resolve('r1', 'result') === 'b3f1c0de9a8b7c6d5e4f30112233445566778899');
   check('resolve t1 gives numeric id', reg.resolve('t1') === 42);
-  check('resolve f1 gives composite id', reg.resolve('f1', 'file') === '42:3');
+  check('resolve f1 gives composite id', reg.resolve('f1', '个文件') === '42:3');
   check('resolve c1 gives card id', reg.resolve('c1', 'card') === 'card-x');
   check('reverse lookup r2', reg.handleFor('result', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') === 'r2');
   check('reverse lookup numeric transfer', reg.handleFor('transfer', 42) === 't1');

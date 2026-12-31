@@ -17,10 +17,10 @@ export const WhatsInside = memo(function WhatsInside({ details }: { details: Res
     <Collapsible
       open={open}
       onToggle={() => setOpen((o) => !o)}
-      accessibilityLabel={`What's inside. ${summary}`}
+      accessibilityLabel={`里面有什么。${summary}`}
       header={
         <>
-          <Text style={styles.title}>What's inside</Text>
+          <Text style={styles.title}>里面有什么</Text>
           <Text style={styles.summary}>{summary}</Text>
         </>
       }

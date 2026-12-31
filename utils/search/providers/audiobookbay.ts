@@ -12,7 +12,7 @@ export const ID = 'audiobookbay';
  * `resolveMagnet` reads the "Info Hash" on the post page. `infoHash` is a stand-in (`audiobookbay:<slug>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const post of body.split(/<div class="post">/i).slice(1)) {
     const link = /<div class="postTitle"><h2><a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(post);
@@ -42,7 +42,7 @@ export function parse(body: string, ctx: ParseContext): SearchResult[] {
 export function parseDetail(body: string, name: string): { magnet: string; infoHash: string } {
   const raw = /<td>\s*Info Hash:\s*<\/td>\s*<td>\s*([0-9A-Za-z]+)\s*<\/td>/i.exec(body)?.[1];
   const hash = normalizeInfoHash(raw);
-  if (!hash) throw new ProviderError('parse', 'No info hash on the page');
+  if (!hash) throw new ProviderError('parse', '页面上没有 info hash');
   return { magnet: buildMagnet(hash, name), infoHash: hash };
 }
 
@@ -64,7 +64,7 @@ export const audiobookbay: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     return parseDetail(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }), result.name);
   },
 };

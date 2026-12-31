@@ -109,7 +109,7 @@ function iconFor(code: string): SignInIcon {
 }
 
 /** Buttons for a video that needs your account (steps 2, 3 and 6 of "A video needs your account"). */
-export const BROWSER_ACTION_ACCESSIBILITY_LABEL = "Open in Maglev's browser";
+export const BROWSER_ACTION_ACCESSIBILITY_LABEL = "在 Maglev 浏览器中打开";
 
 function needsAccountButtons(site: string, status: SignInBlockInput['status']): { line: string | null; buttons: SignInButton[] } {
   const canSignIn = status ? status.browser.available : true;
@@ -138,9 +138,9 @@ function needsAccountButtons(site: string, status: SignInBlockInput['status']): 
  */
 export function signInBlock(input: SignInBlockInput): SignInBlockModel {
   const { code, details, status, post } = input;
-  const site = details?.site?.trim() || 'this site';
+  const site = details?.site?.trim() || '此站点';
   // The titles are fixed phrases that name a video; swapping the one word keeps them in step with the body.
-  const title = post ? signInTitle(code, details).replace("can't watch this", "can't see this").replace(/\bvideo\b/, 'post') : signInTitle(code, details);
+  const title = post ? signInTitle(code, details).replace("无法观看", "无法查看").replace(/\bvideo\b/, 'post') : signInTitle(code, details);
   const body = videoSiteErrorMessage(code, details, post);
   let line: string | null = null;
   let buttons: SignInButton[];

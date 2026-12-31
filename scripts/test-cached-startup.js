@@ -40,7 +40,7 @@ function layout({ cache = true, pathname = '/', onboarded = true } = {}) {
   const shareEffects = [];
   const createElement = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity) });
   const Stack = Object.assign(() => {}, { Protected: 'Protected', Screen: 'Screen' });
-  const names = ['View', 'Text', 'ActivityIndicator', 'StatusBar', 'NavigationBarSync', 'NavigationBarBackdrop',
+  const names = ['查看', 'Text', 'ActivityIndicator', 'StatusBar', 'NavigationBarSync', 'NavigationBarBackdrop',
     'UiTraceHost', 'DebugActionHost', 'NoticeHost', 'AfterFirstPaint', 'ShareHandoff', 'HighlightSheet', 'EngineErrorScreen',
     'Screen', 'EmptyBlock'];
   const bindings = Object.fromEntries(names.map((name) => [name, name]));
@@ -170,7 +170,7 @@ test('a launch route waits in the stack and a genuine storage failure keeps the 
   assert.equal(waitingCopy?.props.title, empty.engineStarting.title);
   assert.equal(waitingCopy?.props.body, empty.engineStarting.body);
   app.at(18000);
-  app.status({ kind: 'unavailable', code: 'STORAGE_UNAVAILABLE', message: 'Pick the folder again' });
+  app.status({ kind: 'unavailable', code: 'STORAGE_UNAVAILABLE', message: '重新选择文件夹' });
   assert.ok(app.shows('add-torrent', 'EngineErrorScreen'), 'the retained route must show the genuine failure');
   app.status({ kind: 'starting' });
   assert.equal(app.shows('add-torrent', 'Scene'), false);
@@ -254,7 +254,7 @@ test('the newest of two shares wins a long start, and a failed start keeps it fo
   app.at(40000);
   app.share('/add-torrent?source=newer');
   app.at(130000);
-  app.status({ kind: 'unavailable', message: 'Storage' });
+  app.status({ kind: 'unavailable', message: '存储' });
   assert.ok(app.shows('(tabs)', 'EngineErrorScreen'));
   assert.deepEqual(app.handoffs, []);
   app.at(260000);

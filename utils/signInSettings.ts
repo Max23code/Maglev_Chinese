@@ -2,7 +2,7 @@ import { signInCopy } from '../constants/copy.ts';
 import type { SignInStatusWord } from '../modules/maglev-engine/src/MaglevEngine.types.ts';
 
 /** Shown when a Settings call to the engine fails and there is no code worth turning into words. */
-export const SIGN_IN_SETTINGS_FAILED = "That didn't work. Try again.";
+export const SIGN_IN_SETTINGS_FAILED = "没有成功。请重试。";
 
 /** The caption of Video sites' "Sites that use your account" row: "None yet", "youtube.com" or "youtube.com and 2 more". */
 export function signInRowCaption(sites: readonly string[]): string {
@@ -15,10 +15,10 @@ export function signInRowCaption(sites: readonly string[]): string {
 export function coveredList(sites: readonly string[]): string {
   if (sites.length <= 2) return sites.join(' and ');
   if (sites.length === 3) return `${sites[0]}, ${sites[1]} and ${sites[2]}`;
-  return `${sites.slice(0, 3).join(', ')} and ${sites.length - 3} more`;
+  return `${sites.slice(0, 3).join(', ')} 及另外 ${sites.length - 3} 个`;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 /** The short date the cookies-file row shows: `2 Dec`. */
 export function shortDate(ms: number): string {

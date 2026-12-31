@@ -25,7 +25,7 @@ export function usableServices(accounts: readonly DebridAccount[]): DebridServic
   return DEBRID_SERVICES.filter((s) => accounts.some((a) => a.service === s && a.connected && a.state === 'ok' && !isFreeTorBox(a)));
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 /** "3 Jan 2027". Written out, so it reads the same on every phone and in every test. */
 export function formatPremiumDate(unixSec: number): string {
@@ -51,7 +51,7 @@ export function sheetSubtitle(a: DebridAccount): string {
   const problem = accountCheckProblem(a);
   if (problem) return problem.title;
   if (a.state === 'checking') return copy.checkingAccount;
-  return ['Connected', planText(a)].filter(Boolean).join(' · ');
+  return ['已连接', planText(a)].filter(Boolean).join(' · ');
 }
 
 /** The subtitle of a service's row. */

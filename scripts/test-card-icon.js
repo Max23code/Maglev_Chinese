@@ -21,7 +21,7 @@ function check(name, cond) {
   check('mp4 -> video', d('clip.mp4', false) === 'file-video');
   check('mp3 -> audio', d('a.MP3', false) === 'file-audio');
   check('zip -> archive', d('x.zip', false) === 'file-archive');
-  check('unknown link -> file', d('download', false) === 'file');
+  check('unknown link -> file', d('download', false) === '个文件');
   check('nameless stream -> video', d('Some title', true) === 'file-video');
   check('audio-named stream -> audio', d('track.m4a', true) === 'file-audio');
 
@@ -33,7 +33,7 @@ function check(name, cond) {
   check('folder name looks like video', t('Show.S01.1080p.WEB-DL') === 'file-video');
   check('folder name looks like audio', t('Artist - Discography FLAC') === 'file-audio');
   check('folder name looks like book', t('Some Books epub') === 'file-doc');
-  check('nothing to go on -> file', t('Random stuff') === 'file');
+  check('nothing to go on -> file', t('Random stuff') === '个文件');
 
   console.log('[setting]');
   const types = await import('../modules/maglev-engine/src/MaglevSettings.types.ts');

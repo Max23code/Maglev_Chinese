@@ -14,7 +14,7 @@ function cleanName(s: string): string {
 /** Parses the JSON from POST /bts/data/api/search. A DHT index: every row has an info hash and no counts. */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
   const json = parseJson(body);
-  if (!json || typeof json !== 'object' || !Array.isArray(json.data)) throw new ProviderError('parse', 'Unexpected response');
+  if (!json || typeof json !== 'object' || !Array.isArray(json.data)) throw new ProviderError('parse', '意外响应');
   const base = ctx.baseUrl.replace(/\/+$/, '');
   const out: SearchResult[] = [];
   for (const row of json.data) {
@@ -43,7 +43,7 @@ export const btsow: SearchProvider = {
   mirrors: ['https://btsow.live'],
   categories: ['other'],
   nsfw: false,
-  unsafeReason: 'Anyone can list files here and nobody checks them, so fake and harmful files turn up. Check the name and size before opening anything.',
+  unsafeReason: '任何人都能在这里列出文件，没人审核，所以会出现假文件和有害文件。打开任何东西之前，先核对名称和大小。',
   enabledByDefault: false,
   method: 'json',
   canPage: false,

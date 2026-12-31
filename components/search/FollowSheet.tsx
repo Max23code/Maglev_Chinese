@@ -15,8 +15,8 @@ export interface FollowSheetProps {
 }
 
 const SOURCE_NOTE = {
-  anime: 'Maglev watches Nyaa for new episodes of this show.',
-  tv: "Maglev watches EZTV's latest releases. An episode posted during a very busy hour can be missed.",
+  anime: 'Maglev 会在 Nyaa 上关注此剧的新剧集。',
+  tv: "Maglev 会关注 EZTV 的最新发布。在高峰时段发布的剧集可能会漏掉。",
 } as const;
 
 /** Confirm sheet for "Follow this". Automatic download starts off. */
@@ -46,14 +46,14 @@ export function FollowSheet({ target, onClose, onDone }: FollowSheetProps) {
   };
 
   return (
-    <Sheet visible={!!target} onClose={onClose} title={target ? `Follow ${target.title}?` : 'Follow'} subtitle="New episodes appear in Feeds.">
+    <Sheet visible={!!target} onClose={onClose} title={target ? `Follow ${target.title}?` : '关注'} subtitle="新剧集会显示在订阅源中。">
       {target ? (
         <View style={styles.body}>
           <Text style={styles.note}>{SOURCE_NOTE[target.kind]}</Text>
           <ListRow
-            title="Download new episodes automatically"
-            subtitle={auto && globalOff ? 'This also turns on automatic downloads for feeds.' : undefined}
-            accessory={<Toggle value={auto} onValueChange={setAuto} accessibilityLabel="Download new episodes automatically" />}
+            title="自动下载新剧集"
+            subtitle={auto && globalOff ? '这也会开启订阅源的自动下载。' : undefined}
+            accessory={<Toggle value={auto} onValueChange={setAuto} accessibilityLabel="自动下载新剧集" />}
           />
           {error ? (
             <Text style={styles.error} accessibilityLiveRegion="assertive">
@@ -61,8 +61,8 @@ export function FollowSheet({ target, onClose, onDone }: FollowSheetProps) {
             </Text>
           ) : null}
           <ButtonPair>
-            <Button label={busy ? 'Following…' : 'Follow'} fullWidth onPress={submit} disabled={busy} />
-            <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+            <Button label={busy ? 'Following…' : '关注'} fullWidth onPress={submit} disabled={busy} />
+            <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
           </ButtonPair>
         </View>
       ) : null}

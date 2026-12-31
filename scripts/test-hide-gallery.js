@@ -69,7 +69,7 @@ async function main() {
   check('toggle writes settings.storage.hideFromGallery', /hideFromGallery: v/.test(ui));
   {
     const dl = read('app/settings/downloads.tsx');
-    check('clipboard setting under Adding downloads (Downloads page since 0.25)', /SectionHeader title="Adding downloads"/.test(dl) && /<ClipboardSetting \/>/.test(dl));
+    check('clipboard setting under Adding downloads (Downloads page since 0.25)', /SectionHeader title="添加下载"/.test(dl) && /<ClipboardSetting \/>/.test(dl));
   }
 
   if (failed) {

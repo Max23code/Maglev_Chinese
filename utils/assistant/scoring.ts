@@ -117,7 +117,7 @@ export interface ScoreOutput {
 }
 
 /** Said once per list, not on every row. */
-export const SEEDER_NOTE = 'Sharing counts come from the sites and can be out of date.';
+export const SEEDER_NOTE = '共享数来自各站点，可能已经过时。';
 
 // ---------------------------------------------------------------- tables
 
@@ -231,7 +231,7 @@ function seasonSpan(seasons: readonly number[]): string {
   const first = seasons[0];
   const last = seasons[seasons.length - 1];
   if (seasons.length === last - first + 1) return `seasons ${first}\u2013${last}`;
-  return `seasons ${seasons.slice(0, -1).join(', ')} and ${last}`;
+  return `第 ${seasons.slice(0, -1).join(', ')} 和 ${last} 季`;
 }
 
 /** A pack that holds more than the one season the user asked for. */
@@ -323,7 +323,7 @@ function wrongRawName(name: string, q: ScoreContext['query']): TitleVerdict {
   const missing = missingTokens(want, have);
   // A version number the user typed must be there: "ubuntu 22.04" is not "ubuntu 24.04".
   if (missing.length > 1 || (missing.length === 1 && want.length < 2) || missing.some((t) => /^\d+$/.test(t))) {
-    return { reason: `The name does not match "${q.raw ?? q.title}".`, partial: false };
+    return { reason: `文件名与「${q.raw ?? q.title}」不匹配。`, partial: false };
   }
   return { reason: null, partial: missing.length === 1 };
 }
@@ -339,36 +339,36 @@ function wrongTitle(parsed: ParsedRelease, q: ScoreContext['query'], browse = fa
   const want = browse ? [] : titleTokens(q.title);
   if (want.length > 0) {
     const have = titleTokens(parsed.title ?? '');
-    if (have.length === 0) return { reason: 'The name does not show a title.', partial };
+    if (have.length === 0) return { reason: '文件名里没有显示标题。', partial };
     const missing = missingTokens(want, have);
     // Exclude when more than one word is missing. One missing word is a partial match only in a title of 3+ words:
     // in a two-word one it is the other film ("Prime Suspect" is not "Prime Time").
     if (missing.length > 1 || (missing.length === 1 && want.length < 3)) {
-      return { reason: `The title does not match "${q.title}".`, partial };
+      return { reason: `标题与「${q.title}」不匹配。`, partial };
     }
     if (missing.length === 1) partial = true;
     // A sequel or part number the user did not ask for means a different film.
     const wantSet = new Set(want);
     const extra = have.find((t) => !wantSet.has(t) && (/^\d+$/.test(t) || SEQUEL_WORDS.has(t)));
-    if (extra !== undefined) return { reason: `This looks like a different film or part than "${q.title}".`, partial };
+    if (extra !== undefined) return { reason: `这看起来是另一部影片或另一个部分，而不是「${q.title}」。`, partial };
   }
   // A year that differs by more than 1 is a different film.
   if (q.year !== undefined && parsed.year !== undefined && Math.abs(parsed.year - q.year) > 1) {
-    return { reason: `It is from ${parsed.year}, but you asked for ${q.year}.`, partial };
+    return { reason: `它是 ${parsed.year} 年的，但你要的是 ${q.year} 年。`, partial };
   }
   if (q.season !== undefined && parsed.season !== undefined) {
     const covered = coveredSeasons(parsed);
     if (!covered.includes(q.season)) {
       return {
         reason: covered.length > 1
-          ? `It covers ${seasonSpan(covered)}, but you asked for season ${q.season}.`
-          : `It is season ${parsed.season}, but you asked for season ${q.season}.`,
+          ? `它覆盖 ${seasonSpan(covered)}，但你要的是第 ${q.season} 季。`
+          : `它是第 ${parsed.season} 季，但你要的是第 ${q.season} 季。`,
         partial,
       };
     }
   }
   if (q.episode !== undefined && parsed.episodes && parsed.episodes.length > 0 && !parsed.episodes.includes(q.episode)) {
-    return { reason: `It is not episode ${q.episode}.`, partial };
+    return { reason: `它不是第 ${q.episode} 集。`, partial };
   }
   return { reason: null, partial };
 }
@@ -527,13 +527,13 @@ function headline(r: MergedResult, parsed: ParsedRelease, adm: Ranked['admission
   if (codec) parts.push(codec);
   let head = parts.join(' ');
   if (parsed.bitDepth === 10 && head) head += ' 10-bit';
-  const size = r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : 'size unknown';
-  const sharing = r.seeders === undefined ? 'no sharing count' : `${r.seeders} sharing`;
+  const size = r.sizeBytes !== undefined && r.sizeBytes > 0 ? formatBytes(r.sizeBytes) : '大小未知';
+  const sharing = r.seeders === undefined ? '无共享数' : `${r.seeders} 人在做种`;
   let fit: string;
-  if (!adm) fit = 'fit unknown';
-  else if (adm.result === 'Fits') fit = `fits with ${formatBytes(adm.leftAfter)} to spare`;
-  else if (adm.result === 'Tight') fit = `fits, leaves ${formatBytes(adm.leftAfter)} free`;
-  else fit = `doesn't fit by ${formatBytes(-adm.leftAfter)}`;
+  if (!adm) fit = '是否放得下未知';
+  else if (adm.result === 'Fits') fit = `放得下，还剩 ${formatBytes(adm.leftAfter)}`;
+  else if (adm.result === 'Tight') fit = `放得下，剩余 ${formatBytes(adm.leftAfter)} 空闲`;
+  else fit = `放不下，还差 ${formatBytes(-adm.leftAfter)}`;
   return [head, size, sharing, fit].filter((x) => x.length > 0).join(', ');
 }
 
@@ -546,27 +546,27 @@ function extraReasons(
     switch (f) {
       case 'risky_source': {
         const names = riskySources(r, ctx.providers, ctx.warnUnsafe);
-        const list = names && names.length > 0 ? names.join(' and ') : 'some sites';
-        out.push(`Maglev flags ${list} as unsafe, and only ${names && names.length > 1 ? 'those sites list' : `${list} lists`} this one.`);
+        const list = names && names.length > 0 ? names.join(' and ') : '部分站点';
+        out.push(`Maglev 把 ${list} 标记为不安全，而只有 ${names && names.length > 1 ? 'those sites list' : `${list} lists`}了这一项。`);
         break;
       }
-      case 'size_unknown': out.push('The site gave no size, so the fit and the size check could not run.'); break;
-      case 'too_small_for_claim': out.push(`The file is far smaller than a real ${res}copy should be. It is probably not what the name says.`); break;
-      case 'small_for_quality': out.push(`Smaller than usual for ${res}video, so expect lower quality.`); break;
-      case 'bigger_than_needed': out.push(`Bigger than usual for ${res}video. A smaller copy would likely look the same on a phone.`); break;
-      case 'dv_no_fallback': out.push('Dolby Vision only. On phones without it, colors can look green or purple.'); break;
-      case 'lossless_audio_only': out.push("The sound track is disc-quality and adds gigabytes a phone can't use."); break;
-      case 'hardcoded_subs': out.push('Subtitles are burned into the picture.'); break;
-      case 'over_size_cap': out.push(`Bigger than your limit of ${formatBytes(ctx.maxBytes ?? 0)}.`); break;
-      case 'partial_fits': out.push(`The whole pack does not fit, but ${partial} episode${partial === 1 ? '' : 's'} would.`); break;
+      case 'size_unknown': out.push('站点没给出大小，所以无法检查是否放得下，也无法做大小检查。'); break;
+      case 'too_small_for_claim': out.push(`文件比真正的 ${res}副本小得多。它可能不是文件名所说的内容。`); break;
+      case 'small_for_quality': out.push(`比通常的 ${res}视频要小，所以预计画质较低。`); break;
+      case 'bigger_than_needed': out.push(`比通常的 ${res}视频更大。更小的副本在手机上看起来大概一样。`); break;
+      case 'dv_no_fallback': out.push('只有 Dolby Vision。在不支持的手机上，颜色可能发绿或发紫。'); break;
+      case 'lossless_audio_only': out.push("音轨是碟片级音质，多出来的好几 GB 在手机上根本用不上。"); break;
+      case 'hardcoded_subs': out.push('字幕已烧进画面。'); break;
+      case 'over_size_cap': out.push(`超过你设置的上限 ${formatBytes(ctx.maxBytes ?? 0)}。`); break;
+      case 'partial_fits': out.push(`整个合集放不下，但 ${partial} 集${partial === 1 ? '' : 's'}可以。`); break;
       case 'multi_season_pack': {
-        const span = parsed.seasons && parsed.seasons.length > 1 ? seasonSpan(parsed.seasons) : 'complete series';
-        out.push(`Pack: ${span} (bigger download)`);
+        const span = parsed.seasons && parsed.seasons.length > 1 ? seasonSpan(parsed.seasons) : '整季合集';
+        out.push(`合集：${span}（下载更大）`);
         break;
       }
-      case 'title_partial': out.push('The title is close, but one word you searched for is missing from the name.'); break;
-      case 'no_sharing': out.push('Nobody is sharing it right now, so it would not download.'); break;
-      case 'unsafe_files': out.push('The file list has a serious warning sign.'); break;
+      case 'title_partial': out.push('标题很接近，但你搜索的一个词没出现在文件名里。'); break;
+      case 'no_sharing': out.push('现在没人分享，所以下载不下来。'); break;
+      case 'unsafe_files': out.push('文件列表里有严重的警告迹象。'); break;
       default: break;
     }
   }
@@ -594,35 +594,35 @@ function preferenceOf(name: string, ctx: ScoreContext): Preference | null {
     const label = languageLabel(audioWant);
     if (audioWant === 'multi') {
       pref.audio = info.multiAudio ? 'yes' : 'no';
-      if (info.multiAudio) pref.good.push(info.audio.length > 1 ? `Has ${info.audio.map(languageLabel).join(' and ')} audio` : 'Has more than one audio track');
-      else pref.bad.push('No sign of more than one audio track in the name');
+      if (info.multiAudio) pref.good.push(info.audio.length > 1 ? `有 ${info.audio.map(languageLabel).join(' and ')} 音轨` : '有多条音轨');
+      else pref.bad.push('文件名里看不出有多条音轨');
     } else if (hasAudioLanguage(info, audioWant)) {
       pref.audio = 'yes';
-      pref.good.push(`Has ${label} audio`);
+      pref.good.push(`有 ${label} 音轨`);
     } else if (info.multiAudio && info.audio.length < 2) {
       pref.audio = 'maybe';
-      pref.good.push(`Has more than one audio track, but the name doesn't say if ${label} is one`);
+      pref.good.push(`有多条音轨，但文件名没说明是否有 ${label}`);
     } else {
       pref.audio = 'no';
-      pref.bad.push(`No sign of ${label} audio in the name`);
+      pref.bad.push(`文件名里看不出有 ${label} 音轨`);
     }
   }
   if (subWant !== undefined) {
     if (subWant === 'any' || subWant === 'multi') {
       pref.subtitles = info.subtitles ? 'yes' : 'no';
-      if (info.subtitles) pref.good.push(info.subtitleLanguages.length > 0 ? `Has ${info.subtitleLanguages.map(languageLabel).join(' and ')} subtitles` : 'Has subtitles');
-      else pref.bad.push('No sign of subtitles in the name');
+      if (info.subtitles) pref.good.push(info.subtitleLanguages.length > 0 ? `有 ${info.subtitleLanguages.map(languageLabel).join(' and ')} 字幕` : '有字幕');
+      else pref.bad.push('文件名里看不出有字幕');
     } else {
       const label = languageLabel(subWant);
       if ((info.subtitleLanguages as string[]).includes(subWant)) {
         pref.subtitles = 'yes';
-        pref.good.push(`Has ${label} subtitles`);
+        pref.good.push(`有 ${label} 字幕`);
       } else if (info.subtitles) {
         pref.subtitles = 'maybe';
-        pref.good.push(info.multiSubs ? `Has subtitles in several languages; ${label} is likely but not named` : `Has subtitles, but the name doesn't say ${label}`);
+        pref.good.push(info.multiSubs ? `有多种语言的字幕；可能有 ${label}，但没写明` : `有字幕，但文件名没写 ${label}`);
       } else {
         pref.subtitles = 'no';
-        pref.bad.push(`No sign of ${label} subtitles in the name`);
+        pref.bad.push(`文件名里看不出有 ${label} 字幕`);
       }
     }
   }
@@ -828,10 +828,10 @@ export function canPropose(
 ): ProposeCheck {
   const level = result?.safety?.level ?? result?.level;
   if (level === 'red' || result?.flags?.includes('unsafe_files')) {
-    return { ok: false, reason: "The file list has a serious warning sign, so Maglev won't add it." };
+    return { ok: false, reason: "文件列表里有严重的警告迹象，所以 Maglev 不会添加它。" };
   }
   if (result?.flags?.includes('too_small_for_claim')) {
-    return { ok: false, reason: "The file is far smaller than the name claims, so Maglev won't add it." };
+    return { ok: false, reason: "文件比文件名所说的小得多，所以 Maglev 不会添加它。" };
   }
   return { ok: true };
 }
@@ -859,7 +859,7 @@ export function scoreResults(results: readonly MergedResult[], ctx: ScoreContext
     const parsed = parseRelease(r.name);
     // Adult content is never recommended, and never goes into a shortlist.
     if (r.category === 'adult') {
-      excluded.push({ id: hash, result: r, reason: 'adult', detail: 'Adult content is never suggested.' });
+      excluded.push({ id: hash, result: r, reason: 'adult', detail: '成人内容永远不会被推荐。' });
       continue;
     }
     // Browse queries skip the title match; non-video releases are matched on their raw name (no year or
@@ -874,14 +874,14 @@ export function scoreResults(results: readonly MergedResult[], ctx: ScoreContext
     if (EARLY_SOURCES.has(parsed.source) && !ctx.allowEarlySources) {
       excluded.push({
         id: hash, result: r, reason: 'cam_source',
-        detail: 'Recorded in a cinema or from an early source. The picture and sound are poor.',
+        detail: '录自影院或早期来源。画面和声音都很差。',
       });
       continue;
     }
     if (brokenSize(r, parsed)) {
       excluded.push({
         id: hash, result: r, reason: 'broken_size',
-        detail: 'The size is far too small for a video, so it is probably a fake or broken upload.',
+        detail: '对视频来说体积太小了，所以可能是虚假或有问题的上传。',
       });
       continue;
     }

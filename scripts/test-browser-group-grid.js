@@ -20,7 +20,7 @@ async function run() {
   const moved = [], selected = [], closed = [], menus = [], removed = [];
   const edits = [];
   const editorBackRef = { current: null };
-  let group = { id: 'g', name: 'Group', color: 'blue', private: false };
+  let group = { id: 'g', name: '分组', color: 'blue', private: false };
   const page = () => h(GroupPage, { group, tabs, activeId: 'a', editorBackRef, onUpdateGroup: meta => edits.push(meta),
     renderTabIcon: () => null, onSelect: id => selected.push(id), onCloseTab: id => closed.push(id),
     onTabMenu: (...args) => menus.push(args), onMove: (...args) => moved.push(args), onRemove: id => removed.push(id),
@@ -33,33 +33,33 @@ async function run() {
   });
   const press = label => tap('PressableScale', label);
   const radios = () => app.all('PressableScale').filter(p => p.accessibilityRole === 'radio');
-  const field = () => app.find('TextField', p => p.accessibilityLabel === 'Group name');
+  const field = () => app.find('TextField', p => p.accessibilityLabel === '分组名称');
   await press('Color: blue. Change color');
   assert.equal(radios().length, 10, 'open the palette next to the chip');
-  assert.equal(radios().filter(p => p.accessibilityState.checked)[0].accessibilityLabel, 'Blue');
+  assert.equal(radios().filter(p => p.accessibilityState.checked)[0].accessibilityLabel, '蓝色');
   assert(!field());
   assert(app.find('ScrollView').accessibilityElementsHidden, 'TalkBack avoids the covered cards');
-  assert(app.find('View', p => p.accessibilityRole === 'radiogroup' && p.accessibilityLabel === 'Color'));
-  await press('Orange');
+  assert(app.find('查看', p => p.accessibilityRole === 'radiogroup' && p.accessibilityLabel === '颜色'));
+  await press('橙色');
   assert.deepEqual(edits, [{ color: 'orange' }]);
   assert.equal(radios().length, 0);
   group = { ...group, color: 'orange' };
   await app.show(page());
-  await tap('IconButton', 'Group options');
-  await tap('ListRow', 'Change color');
-  assert.equal(radios().find(p => p.accessibilityState.checked).accessibilityLabel, 'Orange');
-  await press('Orange');
+  await tap('IconButton', '分组选项');
+  await tap('ListRow', '更改颜色');
+  assert.equal(radios().find(p => p.accessibilityState.checked).accessibilityLabel, '橙色');
+  await press('橙色');
   assert.equal(edits.length, 1, 'same colour dismisses without a write');
   await press('Color: orange. Change color');
   await app.run(() => assert(editorBackRef.current()));
   assert.equal(radios().length, 0, 'Back dismisses the palette only');
   await press('Color: orange. Change color');
-  await press('Cancel');
+  await press('取消');
   assert(!radios().length && edits.length === 1, 'outside tap cancels without writing');
-  await tap('IconButton', 'Group options');
-  await tap('ListRow', 'Rename');
+  await tap('IconButton', '分组选项');
+  await tap('ListRow', '重命名');
   assert(field().autoFocus && field().selectTextOnFocus);
-  assert.equal(field().value, 'Group');
+  assert.equal(field().value, '分组');
   await app.run(() => field().onChangeText('  Trip <Tokyo> & "Kyoto"  '));
   const entry = field();
   await app.run(() => { entry.onSubmitEditing(); entry.onBlur(); });
@@ -100,7 +100,7 @@ async function run() {
   assert.equal(more.size, 24);
   const { touch } = app.use('constants/theme');
   assert(touch.min >= 44);
-  const dividers = app.all('View').filter(p => p.pointerEvents === 'none' && p.style?.position === 'absolute' &&
+  const dividers = app.all('查看').filter(p => p.pointerEvents === 'none' && p.style?.position === 'absolute' &&
     p.style.start === touch.min && p.style.width === 1);
   assert.equal(dividers.length, tabs.length, 'one divider per card outside the touch layout');
   await app.run(() => close.onPress());

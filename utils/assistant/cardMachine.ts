@@ -37,10 +37,10 @@ export interface CardStep {
 }
 
 /** Caption of a card a newer card for the same target replaced. */
-export const CARD_REPLACED_CAPTION = 'A newer card replaced this one.';
+export const CARD_REPLACED_CAPTION = '有更新的卡片替换了这张。';
 
 /** Fixed copy for an expired card. */
-export const CARD_EXPIRED_CAPTION = 'Expired. Ask again for a fresh plan.';
+export const CARD_EXPIRED_CAPTION = '已过期。请重新请求一份新方案。';
 
 /** One step of the card machine. Returns the next state and the effects to run. */
 export function cardStep(state: CardState, event: CardEvent): CardStep {

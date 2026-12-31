@@ -47,7 +47,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   r = P('Show.S01E02E03.720p.mkv');
   check('S01E02E03 gives the first episode', r.season === 1 && r.episode === 2 && r.episodeConfidence === 'sure');
   r = P('Show - 1x07 - Title.avi');
-  check('1x07 is sure', r.title === 'Show' && r.season === 1 && r.episode === 7 && r.episodeConfidence === 'sure');
+  check('1x07 is sure', r.title === '显示' && r.season === 1 && r.episode === 7 && r.episodeConfidence === 'sure');
   r = P('Film.Title.2024.1080p.BluRay.x264-GRP.mkv');
   check('Title.2024. gives the year, no episode', r.title === 'Film Title' && r.year === 2024 && r.episodeConfidence === 'none' && r.episode === undefined);
   r = P('Film Title (2024).mp4');
@@ -61,7 +61,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   r = P('[SubsPlease] Show Name - 047 [1080p].mkv');
   check('anime absolute numbering is a guess', r.title === 'Show Name' && r.absoluteEpisode === 47 && r.episodeConfidence === 'guess' && r.episode === undefined);
   r = P('[Group] Show - 12v2 (BD 1080p).mkv');
-  check('anime with a version suffix', r.title === 'Show' && r.absoluteEpisode === 12 && r.episodeConfidence === 'guess');
+  check('anime with a version suffix', r.title === '显示' && r.absoluteEpisode === 12 && r.episodeConfidence === 'guess');
   r = P('Some Random Video.mp4');
   check('anything else is none', r.title === 'Some Random Video' && r.episodeConfidence === 'none');
   r = P('Foo.1920x1080.mkv');
@@ -71,7 +71,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
     check(`extra file "${n}" is none`, x.episodeConfidence === 'none' && x.extra === true && x.episode === undefined);
   }
   check('"Resample" is not a sample', P('Resample.Story.S01E01.mkv').episodeConfidence === 'sure');
-  check('folders are ignored', P('/storage/emulated/0/Download/Maglev/Show.S03E04.mkv').title === 'Show');
+  check('folders are ignored', P('/storage/emulated/0/Download/Maglev/Show.S03E04.mkv').title === '显示');
   const rel = pn.parseRelease('Show.S01E02.1080p.WEB-DL.DDP5.1.H.264-NTB.mkv');
   check('release info: group, source, resolution', rel.group === 'ntb' && rel.source === 'webdl' && rel.resolution === '1080p');
   check('release info: BluRay and HDTV', pn.parseRelease('X.2020.720p.BluRay.x264-AMIABLE').source === 'bluray' && pn.parseRelease('X.S01E01.HDTV.x264-LOL').source === 'hdtv' && pn.parseRelease('X.S01E01.WEBRip.x264-ION10').source === 'webrip');
@@ -80,11 +80,11 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   // ------------------------------------------------------------------ languages
   console.log('[languages]');
   const N = lang.normalizeLanguage;
-  check('639-2 and names', N('eng') === 'en' && N('English') === 'en' && N('ENG') === 'en' && N('fre') === 'fr' && N('fra') === 'fr' && N('ger') === 'de' && N('Deutsch') === 'de' && N('jpn') === 'ja');
+  check('639-2 and names', N('eng') === 'en' && N('英语') === 'en' && N('ENG') === 'en' && N('fre') === 'fr' && N('fra') === 'fr' && N('ger') === 'de' && N('德语') === 'de' && N('jpn') === 'ja');
   check('pt-BR in every spelling providers use', ['pob', 'pt-BR', 'pt_br', 'PT-BR', 'Portuguese (Brazil)', 'Brazilian', 'ptbr', 'pt-br'].every((x) => N(x) === 'pt-BR'));
-  check('plain Portuguese and pt-PT', N('por') === 'pt' && N('Portuguese') === 'pt' && N('pt-PT') === 'pt');
+  check('plain Portuguese and pt-PT', N('por') === 'pt' && N('葡萄牙语') === 'pt' && N('pt-PT') === 'pt');
   check('zh variants', N('chs') === 'zh-CN' && N('zh-Hans') === 'zh-CN' && N('zh-Hans-CN') === 'zh-CN' && N('cht') === 'zh-TW' && N('zh-Hant') === 'zh-TW' && N('zh_TW') === 'zh-TW' && N('Chinese (Simplified)') === 'zh-CN' && N('chi') === 'zh' && N('zh-HK') === 'zh-TW');
-  check('es-419 and Spain Spanish', N('es-419') === 'es-419' && N('es-MX') === 'es-419' && N('Spanish (Latin America)') === 'es-419' && N('spa') === 'es' && N('es-ES') === 'es' && N('Spanish') === 'es');
+  check('es-419 and Spain Spanish', N('es-419') === 'es-419' && N('es-MX') === 'es-419' && N('西班牙语（拉丁美洲）') === 'es-419' && N('spa') === 'es' && N('es-ES') === 'es' && N('西班牙语') === 'es');
   check('regional English and French fold to the base', N('en-US') === 'en' && N('en_GB') === 'en' && N('fr-CA') === 'fr');
   check('unknown and empty give null', N('klingon') === null && N('') === null && N(null) === null && N('xx') === null);
   check('every listed code normalises to itself', lang.LANGUAGES.every((l) => N(l.code) === l.code));
@@ -111,7 +111,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
     opt,
   );
   check('group first: hash, then release match, then the rest', eq(rows.map((x) => x.candidate.id), ['hash-de', 'prob-en', 'maybe-en']) && eq(rows.map((x) => x.group), ['fits', 'probably', 'maybe']));
-  check('hash match is "Fits this file" even without a sure episode', rank.rankCandidates([cand({ matchedBy: 'hash' })], { ...opt, episodeConfidence: 'none' })[0].group === 'fits');
+  check('hash match is "匹配此文件" even without a sure episode', rank.rankCandidates([cand({ matchedBy: 'hash' })], { ...opt, episodeConfidence: 'none' })[0].group === 'fits');
   check('with no hash and an unsure episode everything is "May be out of sync"', rank.rankCandidates([cand({ releaseName: 'Show.S01E02.1080p.WEB-DL.x264-NTB' }), cand({})], { ...opt, episodeConfidence: 'guess' }).every((x) => x.group === 'maybe'));
   rows = rank.rankCandidates([cand({ id: 'de', language: 'de' }), cand({ id: 'fr', language: 'fr' }), cand({ id: 'en', language: 'en' })], opt);
   check('within a group: language order, unlisted languages last', eq(rows.map((x) => x.candidate.id), ['en', 'de', 'fr']));
@@ -431,14 +431,14 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   // ------------------------------------------------------------------ copy
   console.log('[copy]');
   const EC = copy.errorCopy;
-  check('offline', eq(EC('offline'), { message: "You're offline.", action: 'Retry' }));
-  check('timeout and error name the source', EC('timeout', { source: 'Foo' }).message === "Foo isn't responding." && EC('error', { source: 'Foo' }).action === 'Try again' && EC('challenge', { source: 'Foo' }).message === "Foo isn't responding.");
-  check('limit', eq(EC('limit', { source: 'Foo' }), { message: "Foo says you've reached today's limit.", action: 'Use another source' }));
-  check('nothing found names the language', EC('nothing', { language: 'de' }).message === 'No German subtitles found.' && EC('nothing', { language: 'pt-BR' }).message === 'No Portuguese (Brazil) subtitles found.' && EC('nothing').action === 'Other language');
-  check('file, folder, space, verify', EC('missing').message === "The video isn't there any more." && EC('CANT_WRITE').action === 'Open folder' && EC('NO_SPACE').message === 'Not enough space.' && EC('VERIFY_FAILED').message === "The subtitle didn't save correctly.");
-  check('archive and text errors', EC('unsupported_archive').message === "This subtitle's file type isn't supported." && EC('unsupported_archive').action === 'Pick another' && EC('unreadable_text').message === "Maglev can't read this subtitle's text." && EC('ambiguous_pack').message.startsWith('This file has subtitles for several episodes'));
+  check('offline', eq(EC('offline'), { message: "你已离线。", action: 'Retry' }));
+  check('timeout and error name the source', EC('timeout', { source: 'Foo' }).message === "Foo isn't responding." && EC('error', { source: 'Foo' }).action === '重试' && EC('challenge', { source: 'Foo' }).message === "Foo isn't responding.");
+  check('limit', eq(EC('limit', { source: 'Foo' }), { message: "Foo says you've reached today's limit.", action: '使用其他源' }));
+  check('nothing found names the language', EC('nothing', { language: 'de' }).message === 'No German subtitles found.' && EC('nothing', { language: 'pt-BR' }).message === 'No Portuguese (Brazil) subtitles found.' && EC('nothing').action === '其他语言');
+  check('file, folder, space, verify', EC('missing').message === "视频已不存在。" && EC('CANT_WRITE').action === '打开文件夹' && EC('NO_SPACE').message === '空间不足。' && EC('VERIFY_FAILED').message === "字幕保存失败。");
+  check('archive and text errors', EC('unsupported_archive').message === "不支持此字幕的文件类型。" && EC('unsupported_archive').action === '选择其他' && EC('unreadable_text').message === "Maglev 无法读取此字幕的文本。" && EC('ambiguous_pack').message.startsWith('This file has subtitles for several episodes'));
   check('notice text', copy.privacyNotice(['A', 'B']) === "Finding subtitles sends this video's file name and a short code that identifies the exact file to the sources you have on (A, B). They can see what you're watching.");
-  check('privacy line and sheet strings', copy.PRIVACY_LINE.endsWith('Nothing is sent until you tap Find subtitles.') && copy.NOT_THIS_RELEASE === 'None of these are for this exact release.' && copy.TIMING_MAY_BE_OFF === 'Timing may be off.' && copy.downloadButton('French') === 'Download French subtitle');
+  check('privacy line and sheet strings', copy.PRIVACY_LINE.endsWith('Nothing is sent until you tap Find subtitles.') && copy.NOT_THIS_RELEASE === '这些都不匹配此确切版本。' && copy.TIMING_MAY_BE_OFF === '时间轴可能不准。' && copy.downloadButton('法语') === 'Download French subtitle');
   const jargon = Object.values(copy).filter((v) => typeof v === 'string').join(' ');
   check('no cryptic words in the copy', !/\b(hash|http|429|api|md5)\b/i.test(jargon.replace(/fingerprint/g, '')));
 
@@ -518,7 +518,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   // ------------------------------------------------------------------ search orchestration
   console.log('[search]');
   const q1 = srch.buildQuery({ fileName: 'Show.S01E02.1080p.WEB-DL.x264-NTB.mkv', videoBytes: 1234, hash: '0123456789abcdef' }, ['en']);
-  check('query from a file: name, size, hash, episode', q1.title === 'Show' && q1.season === 1 && q1.episode === 2 && q1.episodeConfidence === 'sure' && q1.hash === '0123456789abcdef' && q1.videoBytes === 1234 && eq(q1.languages, ['en']) && q1.year === undefined);
+  check('query from a file: name, size, hash, episode', q1.title === '显示' && q1.season === 1 && q1.episode === 2 && q1.episodeConfidence === 'sure' && q1.hash === '0123456789abcdef' && q1.videoBytes === 1234 && eq(q1.languages, ['en']) && q1.year === undefined);
   const q2 = srch.buildQuery({ fileName: 'Film.2024.mkv', videoBytes: 9 }, ['de', 'en']);
   check('query without a hash, with a year', q2.hash === undefined && !('hash' in q2) && q2.year === 2024 && q2.episodeConfidence === 'none');
   const seen = [];
@@ -526,10 +526,10 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   const c1 = (o) => ({ providerId: 'x', id: 'i', language: 'en', releaseName: 'R', matchedBy: 'release', ...o });
   const hang = () => new Promise(() => {});
   const providers = [
-    fake('ok', async () => [c1({ id: 'ok1', matchedBy: 'hash' }), c1({ id: 'ok2', releaseName: 'Other', language: 'de' })]),
+    fake('ok', async () => [c1({ id: 'ok1', matchedBy: 'hash' }), c1({ id: 'ok2', releaseName: '其他', language: 'de' })]),
     fake('empty', async () => []),
     fake('limit', async () => { throw new http.ProviderError('http', 'HTTP 429', 429); }),
-    fake('wall', async () => { throw new http.ProviderError('challenge', 'Needs a quick check', 403); }),
+    fake('wall', async () => { throw new http.ProviderError('challenge', '需要快速检查', 403); }),
     fake('slow', hang),
     fake('boom', async () => { throw new Error('kaput'); }),
     fake('down', async () => { throw new http.ProviderError('http', 'HTTP 500', 500); }, { mirrors: ['https://one.example'] }),
@@ -589,7 +589,7 @@ const utf8 = (s) => Uint8Array.from(Buffer.from(s, 'utf8'));
   const pending = srch.searchSubtitles({ fileName: 'a.mkv', videoBytes: 1 }, { providers: [fake('slow2', hang)], languages: ['en'], hearingImpaired: 'both', waitSeconds: 30, signal: ac.signal, onUpdate: (u) => abortUpdates.push({ done: u.done, state: u.sources[0]?.state, message: u.sources[0]?.message }) });
   setTimeout(() => ac.abort(), 20);
   const cancelled = await pending;
-  check('cancelling ends the search at once (and notifies onUpdate)', cancelled.done === true && cancelled.sources[0].state === 'error' && cancelled.sources[0].message === 'Canceled' && abortUpdates.length === 3 && abortUpdates[0].done === false && abortUpdates[0].state === 'searching' && abortUpdates[1].done === false && abortUpdates[1].state === 'error' && abortUpdates[1].message === 'Canceled' && abortUpdates[2].done === true && abortUpdates[2].state === 'error');
+  check('cancelling ends the search at once (and notifies onUpdate)', cancelled.done === true && cancelled.sources[0].state === 'error' && cancelled.sources[0].message === '已取消' && abortUpdates.length === 3 && abortUpdates[0].done === false && abortUpdates[0].state === 'searching' && abortUpdates[1].done === false && abortUpdates[1].state === 'error' && abortUpdates[1].message === '已取消' && abortUpdates[2].done === true && abortUpdates[2].state === 'error');
   const tried = [];
   const retry = mk('retry', true, { mirrors: ['https://one.example', 'https://two.example', 'https://three.example'], async search(q, ctx) { tried.push(ctx.baseUrl); if (ctx.baseUrl === 'https://one.example') throw new http.ProviderError('network', 'down'); return [c1({})]; } });
   const rr = await srch.searchSubtitles({ fileName: 'a.mkv', videoBytes: 1 }, { providers: [retry], languages: ['en'], hearingImpaired: 'both' });

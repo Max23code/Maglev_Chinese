@@ -107,7 +107,7 @@ function updateForExport(raw: unknown): unknown {
 
 /** Watches without what they have already seen: a restored watch checks afresh and does not announce old results. */
 function watchForExport(raw: unknown): unknown {
-  if (!Array.isArray(raw)) throw new Error('Invalid watch list');
+  if (!Array.isArray(raw)) throw new Error('监视列表无效');
   checkedWatches(raw);
   return raw.map((w) => ({ ...w, seen: [], lastCheckedAt: 0, lastNewAt: 0, lastNewName: '' }));
 }
@@ -351,7 +351,7 @@ export async function buildBackup(deps: ExportDeps, opts: ExportOptions = {}): P
     if (proof) download.publicStats = proof;
     downloads.push(download);
   }
-  if (selected.has('history') && !deps.readHistory) throw new Error('History is unavailable');
+  if (selected.has('history') && !deps.readHistory) throw new Error('历史记录不可用');
   const pages = selected.has('history') ? sanitizeHistory(await deps.readHistory!()) : undefined;
   const created = deps.now();
   const history = pages && retainedHistory(pages, created);

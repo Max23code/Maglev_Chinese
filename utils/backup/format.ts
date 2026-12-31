@@ -592,20 +592,20 @@ export function previewSentence(p: BackupPreview): string {
   const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
   if (p.torrents) parts.push(n(p.torrents, 'torrent', 'torrents'));
   if (p.downloads) parts.push(n(p.downloads, 'download', 'downloads'));
-  if (p.hasSettings) parts.push('your settings');
-  if (p.searchSources) parts.push(n(p.searchSources, 'search source', 'search sources'));
+  if (p.hasSettings) parts.push('你的设置');
+  if (p.searchSources) parts.push(n(p.searchSources, '搜索源', '搜索源'));
   if (p.feeds) parts.push(n(p.feeds, 'feed', 'feeds'));
   if (p.bookmarks) parts.push(n(p.bookmarks, 'bookmark', 'bookmarks'));
-  if (p.history) parts.push(n(p.history, 'visited page', 'visited pages'));
+  if (p.history) parts.push(n(p.history, '已访问的页面', '已访问的页面'));
   if (!p.hasSettings) {
-    if (p.hasBrowser) parts.push('browser preferences');
-    if (p.hasSchedule) parts.push('your schedule');
-    if (p.hasAssistant) parts.push('Assistant preferences');
+    if (p.hasBrowser) parts.push('浏览器偏好设置');
+    if (p.hasSchedule) parts.push('你的定时计划');
+    if (p.hasAssistant) parts.push('助手偏好设置');
   }
   if (p.hasStats) parts.push('stats');
-  if (parts.length === 0) return p.otherParts ? 'This backup has saved preferences.' : 'This backup is empty.';
+  if (parts.length === 0) return p.otherParts ? '此备份包含已保存的偏好设置。' : '此备份是空的。';
   const last = parts.pop() as string;
-  return `This backup has ${parts.length ? `${parts.join(', ')} and ${last}` : last}.`;
+  return `此备份包含 ${parts.length ? `${parts.join(', ')} 和 ${last}` : last}。`;
 }
 
 
@@ -619,36 +619,36 @@ export const SETTINGS_STORE_KEY = 'maglev_settings';
  * neither this list nor PREF_KEYS, so a new setting cannot be forgotten.
  */
 export const NEVER_BACK_UP: Readonly<Record<string, string>> = {
-  'assistant.chat.v1': 'past chats',
-  'browser.batch.v1': 'files of a batch this phone had still to add, with their links',
+  'assistant.chat.v1': '过往对话',
+  'browser.batch.v1': '这台手机还待添加的一批文件，以及它们的链接',
   'maglev.assistant.models.v1': 'cache',
-  'maglev.backup.includeStats.v1': 'the Backup screen own tick',
-  'maglev.backup.lastAt.v1': 'when this phone last saved a backup',
-  'maglev.boost.introSeen.v1': 'one-time sheet flag',
-  'maglev.browser.popupLog.v1': 'log of blocked popups',
-  'maglev.browser.privateHosts.v1': 'private browsing',
-  'maglev.browser.privateSiteChoices.v1': 'private browsing, one session',
-  'maglev.clipboard.dismissed.v1': 'last copied text',
-  'maglev.crashLog.v1': 'crash log',
-  'maglev.feeds.lastids.v1': 'feed check state',
-  'maglev.feeds.seen.v1': 'feed check state',
-  'maglev.filters.ubo.v1': 'downloaded list catalog cache',
-  'maglev.search.recents.v1': 'past searches',
-  'maglev.settings.moreHintSeen.v2': 'one-time hint flag',
-  'maglev.star.prefs.v1': 'prompt state',
-  'maglev.stats.baseline.v1': 'counter baseline for this phone',
+  'maglev.backup.includeStats.v1': '备份页面自身的勾选标记',
+  'maglev.backup.lastAt.v1': '这台手机上次保存备份的时间',
+  'maglev.boost.introSeen.v1': '一次性弹层标记',
+  'maglev.browser.popupLog.v1': '已拦截弹窗的日志',
+  'maglev.browser.privateHosts.v1': '无痕浏览',
+  'maglev.browser.privateSiteChoices.v1': '无痕浏览，单次会话',
+  'maglev.clipboard.dismissed.v1': '最后复制的文本',
+  'maglev.crashLog.v1': '崩溃日志',
+  'maglev.feeds.lastids.v1': '订阅源检查状态',
+  'maglev.feeds.seen.v1': '订阅源检查状态',
+  'maglev.filters.ubo.v1': '已下载列表的目录缓存',
+  'maglev.search.recents.v1': '过往搜索',
+  'maglev.settings.moreHintSeen.v2': '一次性提示标记',
+  'maglev.star.prefs.v1': '提示状态',
+  'maglev.stats.baseline.v1': '这台手机的计数基准',
   'maglev.stats.origins.v1': 'cache',
-  'maglev.stats.ticket.v2': 'which figures the year card shows; picked again at each share',
-  'maglev.tabs.browserShown.v1': 'one-time migration flag',
-  'maglev.tips.last.v1': 'tip state',
-  'maglev.transfers.cache.v1': 'cache of the Transfers list',
-  'maglev.transfers.seenQueues.v1': 'which ended queues this phone has shown',
-  'highlights.lastSeenVersion': 'what this phone has shown',
-  'subtitles.targets': 'tied to files on this phone',
-  'subtitles.requests': 'tied to files on this phone',
-  'subtitles.autoBaseline': 'tied to this phone',
-  'subtitles.state': 'tied to files on this phone',
-  'assistant.openrouter.pkce': 'sign-in secret',
+  'maglev.stats.ticket.v2': '年度卡片显示哪些数据；每次分享时重新选取',
+  'maglev.tabs.browserShown.v1': '一次性迁移标记',
+  'maglev.tips.last.v1': '小贴士状态',
+  'maglev.transfers.cache.v1': '传输列表的缓存',
+  'maglev.transfers.seenQueues.v1': '这台手机已显示过哪些已结束的队列',
+  'highlights.lastSeenVersion': '这台手机已显示过的内容',
+  'subtitles.targets': '与这台手机上的文件绑定',
+  'subtitles.requests': '与这台手机上的文件绑定',
+  'subtitles.autoBaseline': '与这台手机绑定',
+  'subtitles.state': '与这台手机上的文件绑定',
+  'assistant.openrouter.pkce': '登录密钥',
   'opensubtitles.apiKey': 'secret',
   'opensubtitles.token': 'secret',
 };

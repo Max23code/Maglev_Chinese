@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Browser integration: start page, bookmark toggle, media long-press, pull to reload,
-// dark pages and "Clear this site's data". Kotlin is not compiled here (CI does that), so these read the source.
+// dark pages and "清除此站点的数据". Kotlin is not compiled here (CI does that), so these read the source.
 process.removeAllListeners('warning');
 const fs = require('fs');
 const path = require('path');
@@ -55,8 +55,8 @@ check('Kotlin: algorithmic darkening only when the feature is supported', /WebVi
 check('gradle: androidx.webkit dependency', /androidx\.webkit:webkit:/.test(gradle));
 check('pref: darkPages defaults on and only false turns it off', /darkPages: boolean;/.test(prefs) && /darkPages: true,/.test(prefs) && /darkPages: o\.darkPages !== false,/.test(prefs));
 check('screen: darkPages is the pref and the app being dark', /darkPages=\{prefs\.darkPages && dark\}/.test(scr) && /const \{ colors, dark \} = useTheme\(\)/.test(scr));
-check('settings: a Dark pages row with a caption', /browserTabs\.settings\.darkPages\}\s+subtitle=\{browserTabs\.settings\.darkPagesSubtitle\}/.test(settings) && /darkPages: 'Dark pages'/.test(copy) && /Darken pages that only have a light look, when Maglev is dark\./.test(copy));
-check('settings index: Dark pages with keywords', /"browser-dark-pages",\s*"Dark pages",\s*"browser-general",\s*"Browser · General",\s*\[[^\]]*"dark"[^\]]*"night"[^\]]*"pages"[^\]]*"websites"[^\]]*"theme"/.test(index));
+check('settings: a Dark pages row with a caption', /browserTabs\.settings\.darkPages\}\s+subtitle=\{browserTabs\.settings\.darkPagesSubtitle\}/.test(settings) && /darkPages: '暗色页面'/.test(copy) && /Darken pages that only have a light look, when Maglev is dark\./.test(copy));
+check('settings index: Dark pages with keywords', /"browser-dark-pages",\s*"暗色页面",\s*"browser-general",\s*"Browser · General",\s*\[[^\]]*"dark"[^\]]*"night"[^\]]*"pages"[^\]]*"websites"[^\]]*"theme"/.test(index));
 
 const backupBrowser = read('utils/backup/io.ts').split('case PREF_KEYS.browser: {')[1]?.split('case PREF_KEYS.update:')[0] ?? '';
 check('backup normalizes Dark pages before applying browser preferences',
@@ -71,7 +71,7 @@ check('TS: clearSiteStorage is on the ref', /clearSiteStorage\(\): Promise<void>
 check('screen: cookies of the host and parents, minus Search hosts, then storage, then reload, then the notice, which says cleared only when it is', /clearNormalSite\(url, \{ clearCookies, keepHosts, cookiesLeft \}\)[\s\S]*?clearSiteStorage\(\)[\s\S]*?\.reload\(\)[\s\S]*?done !== 'cleared'[\s\S]*?clearSiteFailed[\s\S]*?clearSiteDone/.test(scr) && /hostsToClear\(url, keep\)/.test(read('utils/browser/privateHosts.ts')) && /export function keepHosts/.test(read('utils/browser/privateSession.ts')));
 check('screen: the row asks first, in a Dialog, with a danger Clear and Cancel', /<Dialog\s+visible=\{clearSiteOpen\}[\s\S]*?clearSiteTitle[\s\S]*?clearSiteAction\}\s+variant="dangerFilled"[\s\S]*?Cancel/.test(scr) && /clearSiteBody\(pageHost\)/.test(scr));
 check('screen: Clear data is for http(s) pages and opens the Dialog, not the action', /isWebPage = \/\^https\?:\\\/\\\//.test(scr) && /onClear=\{\s*isWebPage[\s\S]{0,200}setClearSiteOpen\(true\)/.test(scr));
-check('copy follows the agreed copy', /clearSiteRow: "Clear this site's data"/.test(copy) && /clearSiteDone: "Cleared this site's data"/.test(copy) && /clearSiteBody: \(host: string\) => `You'll be signed out of \$\{host\}\.`/.test(copy));
+check('copy follows the agreed copy', /clearSiteRow: "清除此站点的数据"/.test(copy) && /clearSiteDone: "已清除此站点的数据"/.test(copy) && /clearSiteBody: \(host: string\) => `You'll be signed out of \$\{host\}\.`/.test(copy));
 
 // ---- motion and accessibility ----
 const swipeTabs = read('components/browser/AddressSwipe.tsx');

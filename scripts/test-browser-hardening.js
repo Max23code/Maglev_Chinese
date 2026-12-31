@@ -89,16 +89,16 @@ check('clearing a redirect rule only clears the selected site',
   check('redirect chooser: repeated attempts from the same host keep the same choice object',
     appendBlockedRedirect(original, { ...first, sourceUrl: from + '?step=2' }) === original);
   const later = appendBlockedRedirect(appendBlockedRedirect(original, second), app);
-  const rows = redirectRows(later, 'Another app');
+  const rows = redirectRows(later, '其他应用');
   check('redirect chooser: new attempts append and distinguish two paths on one host',
     later[0] === first && rows[1].attempt === second &&
     eq(rows.map(({ title, detail }) => [title, detail]), [
       ['accounts.example.net', '/sign-in'],
       ['accounts.example.net', '/recover'],
-      ['Another app', undefined],
+      ['其他应用', undefined],
     ]));
   const fromSubdomain = { ...first, sourceUrl: 'https://go.example.com/' };
-  const twoSenders = redirectRows(appendBlockedRedirect(original, fromSubdomain), 'Another app');
+  const twoSenders = redirectRows(appendBlockedRedirect(original, fromSubdomain), '其他应用');
   check('redirect chooser: the same URL from two hosts keeps both exact sending hosts',
     eq(twoSenders.map((row) => row.source), ['watch.example.com', 'go.example.com']) &&
     twoSenders[0].key !== twoSenders[1].key);
@@ -108,7 +108,7 @@ check('clearing a redirect rule only clears the selected site',
     flood.length === 20 && flood[19].url.endsWith('?n=99') && appendBlockedRedirect(flood, flood[5]) === flood);
   const alternative = { ...first, url: first.url + '?provider=mail#continue' };
   check('redirect chooser: the same host and path keeps its differing address details',
-    eq(redirectRows([first, alternative], 'Another app').map((row) => row.detail),
+    eq(redirectRows([first, alternative], '其他应用').map((row) => row.detail),
       ['/sign-in', '/sign-in?provider=mail#continue']));
 }
 
@@ -262,7 +262,7 @@ check('kotlin: a host that does not exist is reported plainly, never as a certif
   return /ERROR_HOST_LOOKUP/.test(body) && /!lookup \|\| \(!viaRedirect && HttpsFirst\.isUpgradeFailure\(pending\.host, failed\)\)/.test(body) && /onLoadError\(mapOf\("url" to failed, "kind" to kind\)\)/.test(body) && /lookup -> HttpsFirst\.notFoundReason\(viaRedirect\)/.test(body) && !/"ssl"/.test(body) && /redirectTarget = if \(request\.isRedirect\) uri\.toString\(\) else null/.test(view) &&
     /private fun beginLoad[\s\S]{0,400}redirectTarget = null/.test(view) && /redirectTarget = https\b/.test(view) && /redirectTarget = clean\b/.test(view);
 })());
-check('screen: a certificate refusal still shows the security banner and the dead not-found notices are gone', /e\.reason === 'ssl' \|\| e\.reason === 'local'/.test(read('app/browser.tsx')) && /sslRefused: \{ title: "Couldn't open this page securely"/.test(read('constants/copy.ts')) && !/notices\.browser\.notFound|notices\.browser\.redirectNotFound|d\.missing/.test(read('app/browser.tsx')) && !/redirectNotFound: "This site sent you/.test(read('constants/copy.ts')));
+check('screen: a certificate refusal still shows the security banner and the dead not-found notices are gone', /e\.reason === 'ssl' \|\| e\.reason === 'local'/.test(read('app/browser.tsx')) && /sslRefused: \{ title: "无法安全打开此页面"/.test(read('constants/copy.ts')) && !/notices\.browser\.notFound|notices\.browser\.redirectNotFound|d\.missing/.test(read('app/browser.tsx')) && !/redirectNotFound: "This site sent you/.test(read('constants/copy.ts')));
 check('desktop: only the failed navigation settles and restores the viewport before notifying the screen',
   /if \(!pageCallbacks\.owns\(failed\) && !pageCallbacks\.matchesRedirect\([^\n]+\)\) return[\s\S]*?scanAfterLoad = false\s+navigationPending = false\s+applyViewport\(webView\)\s+onLoadError\(mapOf\("url" to failed, "kind" to kind\)\)\s+emitPage\(\)/.test(receivedError));
 check('screen: a failed load is never recorded in History, and its error page clears when the next load starts', (() => {
@@ -321,14 +321,14 @@ check('Found list: closing it tells what was never in view, and nothing twice', 
   const t = trayNotes();
   const { say, noteSeen } = t.draw(true);
   const [read, busy] = [{ message: 'read' }, { message: 'adding', busy: true }];
-  [busy, read, { message: 'drm' }, { message: 'in this list', closed: { message: 'open Files', actionLabel: 'Open', onAction() {} } }, { message: 'failed', keep: true, onAction() {} }].forEach((n) => say(n, 5000));
+  [busy, read, { message: 'drm' }, { message: 'in this list', closed: { message: 'open Files', actionLabel: '打开', onAction() {} } }, { message: 'failed', keep: true, onAction() {} }].forEach((n) => say(n, 5000));
   t.draw(true);
   noteSeen(read);
   t.draw(false);
   t.draw(true);
   t.draw(false);
   // The one that failed takes the screen, so the others wait behind it; none replaces another.
-  return t.told.map((n) => n.message).join() === 'failed,drm,open Files' && t.told[2].actionLabel === 'Open' && t.told.slice(1).every((n) => n.wait === true && !n.error);
+  return t.told.map((n) => n.message).join() === 'failed,drm,open Files' && t.told[2].actionLabel === '打开' && t.told.slice(1).every((n) => n.wait === true && !n.error);
 })());
 check('Found list: the list says which message was in view, and a held download has words for a closed list', /told\.current\.add\(inView\);\s*onNoteSeen\?\.\(inView\);/.test(read('components/browser/FoundTray.tsx')) && /onNoteSeen=\{noteSeen\}/.test(screen) && /say\(trayOpen \? \{ message: DOWNLOAD_HELD_LISTED, closed: held \} : held, 6000\)/.test(screen));
 check('Found list: two messages with a button are both told, and a Retry only as long as it works', (() => {
@@ -336,14 +336,14 @@ check('Found list: two messages with a button are both told, and a Retry only as
   const { say } = t.draw(true);
   const button = { keep: true, actionLabel: 'Retry', onAction() {} };
   // Each error takes the screen and the one before it waits behind, so the button that ends first has to be told last.
-  say({ message: 'cut off', ...button, expiresAt: t.clock.now + 5000 }, 8000);
+  say({ message: '截断', ...button, expiresAt: t.clock.now + 5000 }, 8000);
   say({ message: 'batch', ...button }, 8000);
   t.draw(true);
   t.clock.now += 3000;
   t.draw(false);
   const both = t.told.map((n) => [n.message, n.ms, n.error, !!n.onAction, n.expiresAt].join()).join(' ');
   const late = trayNotes();
-  late.draw(true).say({ message: 'cut off', ...button, expiresAt: late.clock.now + 5000 }, 8000);
+  late.draw(true).say({ message: '截断', ...button, expiresAt: late.clock.now + 5000 }, 8000);
   late.draw(true);
   late.clock.now += 4900;
   late.draw(false);

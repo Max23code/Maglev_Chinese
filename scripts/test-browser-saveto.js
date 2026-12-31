@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// "Save to" for one download. The choice goes to addDownload as
+// "保存到" for one download. The choice goes to addDownload as
 // DownloadOptions.folder and never changes the engine's target. `folder` is a POSIX path Rust writes to
 // (EngineHost.addDownload only fills it in when it is missing), so the sheet offers subfolders of the default
 // root, not a SAF tree. Needs Node 22.18+ (runs TypeScript source directly).
@@ -17,7 +17,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 async function main() {
   const { saveCardPreview } = await import('../utils/saveChoice.ts');
   const pending = {
-    rootDisplay: 'Card', isStagingRoot: true, folders: { video: 'Videos' }, detectedFolder: 'Videos',
+    rootDisplay: 'Card', isStagingRoot: true, folders: { video: '视频' }, detectedFolder: '视频',
     storageStatus: { safUnverified: true, safLost: false, typeFolders: [] },
   };
   for (const kind of ['type', 'auto', 'default']) {

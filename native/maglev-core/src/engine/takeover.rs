@@ -39,7 +39,7 @@ struct Plan {
 
 impl MaglevEngine {
     fn takeover_plan(&self, pending: &PendingAdd) -> Result<Plan, EngineError> {
-        let bad = || EngineError::internal("This torrent's info couldn't be read. Remove it and add it again.");
+        let bad = || EngineError::internal("无法读取该种子的信息。请移除后重新添加。");
         let bytes = std::fs::read(&pending.source).map_err(|_| bad())?;
         let layout = Layout::from_torrent(&bytes).ok_or_else(bad)?;
         let (_, _, files) = torrent_files(&bytes, pending)?;
@@ -93,7 +93,7 @@ impl MaglevEngine {
                 run.cancel.store(true, Ordering::SeqCst);
                 Ok(())
             }
-            None => Err(EngineError::new(ErrorCode::InvalidState, "Nothing here is being checked.")),
+            None => Err(EngineError::new(ErrorCode::InvalidState, "这里没有正在检查的项目。")),
         }
     }
 
@@ -111,7 +111,7 @@ impl MaglevEngine {
             let meta = self.meta.lock();
             let m = meta.get(&id).ok_or_else(EngineError::not_found)?;
             if m.health.as_deref() != Some(HEALTH_FILES_FOREIGN) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "Nothing here is waiting for a choice."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "这里没有等待选择的项目。"));
             }
             m.pending.clone().ok_or_else(EngineError::not_found)?
         };
@@ -119,7 +119,7 @@ impl MaglevEngine {
         {
             let mut runs = self.takeovers.lock();
             if runs.contains_key(&id) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "These files are already being checked."));
+                return Err(EngineError::new(ErrorCode::InvalidState, "这些文件已在检查中。"));
             }
             runs.insert(id.clone(), run.clone());
         }
@@ -156,7 +156,7 @@ impl MaglevEngine {
         let plan = self.takeover_plan(pending)?;
         let jpath = journal_path(&self.session_dir, id);
         let mut journal = Journal::load(&jpath);
-        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("Maglev couldn't save its place. Try again."));
+        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("Maglev 无法保存进度。请重试。"));
         if !plan.dir.is_dir() {
             return Ok(TakeoverEnd::Failed(TakeoverFailed::new("removed", 0)));
         }
@@ -235,7 +235,7 @@ impl MaglevEngine {
         // would delete what the other still needs.
         let paths: Vec<String> = foreign.iter().map(|i| crate::takeover::claim_key(&plan.dir.join(&plan.layout.files[*i].rel))).collect();
         let Some(_claim) = claim(paths) else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "These files are already being checked."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "这些文件已在检查中。"));
         };
         self.meta.lock().update(id, |m| {
             m.takeover = foreign.iter().map(|i| *i as u32).collect();
@@ -263,7 +263,7 @@ impl MaglevEngine {
                     let real = plan.dir.join(&plan.layout.files[i].rel);
                     let temp = temp_path(&real, &tag);
                     let Source::Fd(fd) = &sources[i] else { continue };
-                    let stamp = Stamp::of(fd).map_err(|_| EngineError::internal("Couldn't read one of the files."))?;
+                    let stamp = Stamp::of(fd).map_err(|_| EngineError::internal("无法读取其中一个文件。"))?;
                     let free = crate::http_dl::driver::free_space(&plan.dir).unwrap_or(u64::MAX);
                     if free < stamp.size.saturating_add(SPACE_MARGIN) {
                         drop_copies(&mut journal);
@@ -446,7 +446,7 @@ impl MaglevEngine {
             m.queued = true;
         });
         let Some(next) = next else {
-            return Err(EngineError::new(ErrorCode::InvalidState, "This torrent already has a folder."));
+            return Err(EngineError::new(ErrorCode::InvalidState, "该种子已有文件夹。"));
         };
         self.save_meta();
         self.spawn_pending(id.to_string(), next);

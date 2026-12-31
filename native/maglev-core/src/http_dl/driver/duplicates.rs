@@ -98,9 +98,9 @@ impl Downloads {
         let sub = self.duplicate_type_folder(opts, frozen);
         let expected = Self::predicted_dir(base, &sub);
         let resolved = crate::relocate::resolve_type_subfolder(base, &sub)
-            .map_err(|_| EngineError::new(ErrorCode::DiskFull, "Free up some space and try again"))?;
+            .map_err(|_| EngineError::new(ErrorCode::DiskFull, "请释放一些空间后重试"))?;
         if resolved.0 != expected {
-            return Err(EngineError::new(ErrorCode::Permission, "Check the download folder or choose another one"));
+            return Err(EngineError::new(ErrorCode::Permission, "请检查下载文件夹或选择其他文件夹"));
         }
         // The provider copy follows sorted_into. A fallback lookup checked the tree root.
         if opts.duplicate_staged && resolved.2 {
@@ -350,7 +350,7 @@ impl Downloads {
     ) -> Result<String, EngineError> {
         let name = opts.name.as_deref().map(sanitize_filename).unwrap_or_default();
         if name.is_empty() || opts.stream.is_some() || opts.video.is_some() || opts.subfolder.is_some() || opts.extract_audio || opts.audio_format.is_some() {
-            return Err(EngineError::new(ErrorCode::InvalidArgument, "Check the file name"));
+            return Err(EngineError::new(ErrorCode::InvalidArgument, "请检查文件名"));
         }
         if matches!(action, "check" | "keep")
             && ((opts.duplicate_staged && opts.duplicate_tree.is_none())
@@ -391,12 +391,12 @@ impl Downloads {
         // Use the same redacted record format as normal saves, including for signed URLs.
         let next = inner.records.values().filter(|r| r.id != id).chain(std::iter::once(new)).map(persisted).collect();
         if !self.write_snapshot(next, &inner.news) {
-            return Err(EngineError::new(ErrorCode::InvalidState, "Couldn't save the new download"));
+            return Err(EngineError::new(ErrorCode::InvalidState, "无法保存新下载"));
         }
         // Another app could have changed the file while the list was being flushed.
         if resolve().as_ref() != Some(&hit) {
             if !self.write_snapshot(inner.records.values().map(persisted).collect(), &inner.news) {
-                return Err(EngineError::new(ErrorCode::InvalidState, "Couldn't restore the list. Check Transfers"));
+                return Err(EngineError::new(ErrorCode::InvalidState, "无法恢复列表。请检查「传输」。"));
             }
             return Err(EngineError::duplicate(id.to_owned()));
         }

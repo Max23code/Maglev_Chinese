@@ -192,7 +192,7 @@ function DialogContent({
       <View ref={keyboard.ref} style={styles.fill}>
       <Animated.View style={[styles.root, keyboard.style]}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="关闭" />
         </Animated.View>
         <Animated.View testID={testID} accessibilityViewIsModal style={[styles.card, { maxHeight }, cardStyle]}>
           {hero}

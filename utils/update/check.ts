@@ -220,16 +220,16 @@ export async function checkForUpdate(
         credentials: 'omit',
       });
     } catch {
-      throw new CheckError('network', 'request failed');
+      throw new CheckError('network', '请求失败');
     }
     if (!res.ok) throw new CheckError('status', `status ${res.status}`);
     let json: unknown;
     try {
       json = await res.json();
     } catch {
-      throw new CheckError('parse', 'unreadable response');
+      throw new CheckError('parse', '响应无法解析');
     }
-    if (!Array.isArray(json)) throw new CheckError('parse', 'not a list of releases');
+    if (!Array.isArray(json)) throw new CheckError('parse', '不是版本列表');
     return pickRelease(json, installed);
   } finally {
     if (timer) clearTimeout(timer);

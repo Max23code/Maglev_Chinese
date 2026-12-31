@@ -54,17 +54,17 @@ export function isAudioOnly(v: StreamVariant): boolean {
 /** "1080p", "Audio only", or Low / Medium / High quality by bandwidth when the stream gives no height. */
 export function qualityName(v: StreamVariant, all: readonly StreamVariant[]): string {
   if (hasHeight(v)) return `${v.height}p`;
-  if (isAudioOnly(v)) return 'Audio only';
+  if (isAudioOnly(v)) return '仅音频';
   if (!Number.isFinite(v.bandwidth) || v.bandwidth <= 0) {
     const index = all.findIndex(x => x.id === v.id);
-    return all.length > 1 && index >= 0 ? `Stream ${index + 1}` : 'Stream';
+    return all.length > 1 && index >= 0 ? `Stream ${index + 1}` : '在线播放';
   }
   const blind = all.filter((x) => !hasHeight(x) && !isAudioOnly(x) && x.bandwidth > 0 && Number.isFinite(x.bandwidth)).sort((a, b) => a.bandwidth - b.bandwidth);
-  if (blind.length <= 1) return 'Medium quality';
+  if (blind.length <= 1) return '中等质量';
   const i = blind.findIndex((x) => x.id === v.id);
-  if (i <= 0) return 'Low quality';
-  if (i === blind.length - 1) return 'High quality';
-  return 'Medium quality';
+  if (i <= 0) return '低质量';
+  if (i === blind.length - 1) return '高质量';
+  return '中等质量';
 }
 
 /** "1080p · ~1.2 GB" (a stream's size is always an estimate). The size is left out when it is unknown. */

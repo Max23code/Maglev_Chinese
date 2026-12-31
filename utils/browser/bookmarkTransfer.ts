@@ -58,7 +58,7 @@ async function readAsset(asset: DocumentPicker.DocumentPickerAsset): Promise<{ h
       // A ZIP renamed or sent without a name still starts with "PK".
       if (!text.startsWith('PK')) return { html: text };
     }
-    const zip = await maglevEngine.readZipEntryText(asset.uri, 'Bookmarks', IMPORT_MAX_BYTES);
+    const zip = await maglevEngine.readZipEntryText(asset.uri, '书签', IMPORT_MAX_BYTES);
     if (zip.ok) return { html: zip.text };
     if (zip.code === 'ZIP_ENTRY_NOT_FOUND') return { message: copy.zipNoEntry };
     if (zip.code === 'ZIP_ENTRY_TOO_BIG') return { message: copy.tooBig };

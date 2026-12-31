@@ -56,8 +56,8 @@ async function main() {
   check('builder: unknown size says nothing', mobileDataLine(true, false, null) === null);
   check('builder: zero size says nothing', mobileDataLine(true, false, 0) === null);
   check('builder: not metered says nothing', mobileDataLine(false, false, 5 * GIB) === null);
-  check('builder: Wi-Fi only on mobile data waits', mobileDataLine(true, true, 5 * GIB) === 'This waits for Wi-Fi.');
-  check('builder: Wi-Fi only waits even with unknown size', mobileDataLine(true, true, null) === 'This waits for Wi-Fi.');
+  check('builder: Wi-Fi only on mobile data waits', mobileDataLine(true, true, 5 * GIB) === '此项等待 Wi-Fi。');
+  check('builder: Wi-Fi only waits even with unknown size', mobileDataLine(true, true, null) === '此项等待 Wi-Fi。');
   check('builder: Wi-Fi only on Wi-Fi says nothing', mobileDataLine(false, true, 5 * GIB) === null);
 
   if (failed) {

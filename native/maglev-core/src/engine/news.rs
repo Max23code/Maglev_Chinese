@@ -53,7 +53,7 @@ impl MaglevEngine {
         match key.as_bytes().first() {
             Some(b't') => journal.update(Some(key), &[]),
             Some(b'h') => self.downloads.news_update(Some(key), &[]),
-            _ => Err(EngineError::new(ErrorCode::InvalidArgument, "Unknown receipt.")),
+            _ => Err(EngineError::new(ErrorCode::InvalidArgument, "未知的回执。")),
         }
     }
 

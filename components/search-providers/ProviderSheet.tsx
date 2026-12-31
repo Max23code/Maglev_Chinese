@@ -103,8 +103,8 @@ export function ProviderSheet({
 
         <View style={styles.headRow}>
           <Monogram abbr={provider.abbr} tint={enabled} />
-          <Text style={styles.headText}>{enabled ? 'Used when you search' : 'Not used for search'}</Text>
-          <Toggle value={enabled} onValueChange={onToggle} disabled={!!provider.turnedOff} accessibilityLabel={`Use ${provider.name} for search`} />
+          <Text style={styles.headText}>{enabled ? '搜索时会使用' : '不用于搜索'}</Text>
+          <Toggle value={enabled} onValueChange={onToggle} disabled={!!provider.turnedOff} accessibilityLabel={`使用 ${provider.name} 搜索`} />
         </View>
 
         <View style={styles.testRow} accessibilityLiveRegion="polite">
@@ -118,17 +118,17 @@ export function ProviderSheet({
               ? 'Checking…'
               : test
                 ? test.ok
-                  ? `Answered in ${formatSeconds(test.ms)}`
-                  : test.message || "Didn't answer"
-                : 'Not checked yet'}
+                  ? `已应答，用时 ${formatSeconds(test.ms)}`
+                  : test.message || "没有响应"
+                : '尚未检查'}
           </Text>
-          <Button label="Test now" variant="secondary" onPress={onTest} loading={testing} />
+          <Button label="立即测试" variant="secondary" onPress={onTest} loading={testing} />
         </View>
 
         <View style={styles.group}>
           <TextField
             onSurface
-            label="Address"
+            label="地址"
             value={address}
             onChangeText={setAddress}
             onBlur={commitAddress}
@@ -137,19 +137,19 @@ export function ProviderSheet({
             accessibilityLabel={`${provider.name} address`}
           />
           <View style={styles.hintRow}>
-            <Text style={styles.hint}>Use a mirror if this address is blocked on your network.</Text>
+            <Text style={styles.hint}>如果此地址在你的网络中被屏蔽，请使用镜像。</Text>
             {modified ? (
-              <Button label="Reset" variant="ghost" onPress={() => onAddress('')} accessibilityLabel="Reset address to default" />
+              <Button label="重置" variant="ghost" onPress={() => onAddress('')} accessibilityLabel="将地址恢复为默认" />
             ) : null}
           </View>
         </View>
 
         {/* Up here in the page, well away from Done. */}
-        {onRemove ? <Button label="Remove indexer" variant="danger" onPress={onRemove} /> : null}
+        {onRemove ? <Button label="移除索引器" variant="danger" onPress={onRemove} /> : null}
 
         {cats.length > 1 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Use for</Text>
+            <Text style={styles.label}>用途</Text>
             <View style={styles.wrap}>
               {cats.map((c) => (
                 <Chip key={c} label={CATEGORY_LABEL[c]} selected={chosen.includes(c)} onPress={() => toggleCat(c)} />
@@ -160,18 +160,17 @@ export function ProviderSheet({
 
         {enabled && position >= 0 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Priority</Text>
+            <Text style={styles.label}>优先级</Text>
             <Text style={styles.hint}>
-              Number {position + 1} of {onCount}. When two sources return the same torrent, the higher one wins.
-            </Text>
+              数字{position + 1} of {onCount}。当两个源返回同一个种子时，数字较大的优先。</Text>
             <View style={styles.wrap}>
-              <Button label="Move up" variant="secondary" onPress={() => onMove(-1)} disabled={position === 0} />
-              <Button label="Move down" variant="secondary" onPress={() => onMove(1)} disabled={position === onCount - 1} />
+              <Button label="上移" variant="secondary" onPress={() => onMove(-1)} disabled={position === 0} />
+              <Button label="下移" variant="secondary" onPress={() => onMove(1)} disabled={position === onCount - 1} />
             </View>
           </View>
         ) : null}
 
-        <Button label="Done" onPress={done} fullWidth />
+        <Button label="完成" onPress={done} fullWidth />
       </ScrollView>
     </Sheet>
   );

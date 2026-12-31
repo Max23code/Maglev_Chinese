@@ -32,7 +32,7 @@ export function parseFind(body: string, method: SubtisMethod): SubtitleCandidate
     providerId: ID,
     id,
     language: 'es',
-    releaseName: method === 'alternative' ? `${release} [fuzzy match]` : release,
+    releaseName: method === 'alternative' ? `${release} [模糊匹配]` : release,
     matchedBy: method === 'hash' ? 'hash' : method === 'alternative' ? 'title' : 'release',
   };
   const format = formatOf(fileName);

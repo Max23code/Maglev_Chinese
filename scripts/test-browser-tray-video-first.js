@@ -302,7 +302,7 @@ async function timedSort() {
     s.learn({ d: 9 * MB });
     s.learn({ a: 5 * MB });
     s.wait(10000);
-    check('the last sizes move no row: "Sort again" is offered instead', s.order() === 'c,b,a,d' && s.list().stale, s.order());
+    check('the last sizes move no row: "重新排序" is offered instead', s.order() === 'c,b,a,d' && s.list().stale, s.order());
     s.act((list) => list.sortNow());
     check('Sort again puts them in order', s.order() === 'd,a,c,b' && !s.list().stale, s.order());
   }
@@ -327,7 +327,7 @@ async function timedSort() {
     act(s);
     s.learn({ b: 2 * MB, c: 3 * MB });
     s.wait(1500);
-    check(`${name} before it: no row moves by itself, and "Sort again" is there`, s.order() === 'a,b,c,d' && s.list().stale, s.order());
+    check(`${name} before it: no row moves by itself, and "重新排序" is there`, s.order() === 'a,b,c,d' && s.list().stale, s.order());
   }
   {
     const s = open(four, { reader: true });
@@ -455,7 +455,7 @@ async function main() {
     const [one, two] = [hls, dash].map(item => row.foundRowMeta(item, { size: null, estimate: false, height: 720, pending: false }, false, labels.get(item.id)));
     check('same-host streams with different formats stay distinct after learning the same quality', one.text !== two.text && one.spoken !== two.spoken);
   }
-  check('a dash while a size may still come, words once nobody would tell', said(mk('a'), { pending: true }).text === '— · MP4' && said(mk('a')).text.startsWith('Size unknown'));
+  check('a dash while a size may still come, words once nobody would tell', said(mk('a'), { pending: true }).text === '— · MP4' && said(mk('a')).text.startsWith('大小未知'));
   check('an estimate is "~" on screen and "about" aloud', /^~2\.0 MB/.test(said(mk('s', { stream: 'hls', ext: 'm3u8' }), { size: 2 * MB, estimate: true }).text) && /^about 2\.0 MB, /.test(said(mk('s', { stream: 'hls', ext: 'm3u8' }), { size: 2 * MB, estimate: true }).spoken));
   check('nothing is read for a size still on its way', said(mk('a'), { pending: true }).spoken === 'MP4');
   check('the size stays in one piece in a right-to-left language', row.foundRowMeta(mk('a'), { size: 3 * MB, estimate: false, height: null, pending: false }, true).text === '\u{2066}3.0 MB\u{2069} · MP4');
@@ -510,13 +510,13 @@ async function main() {
     const b = mk('b', { size: 5 * MB });
     const u = mk('u');
     const size = (i) => i.size;
-    check('says what to do first', l.selectedText([], 0, size) === 'Tap the files you want');
+    check('says what to do first', l.selectedText([], 0, size) === '点击需要的文件');
     check('count and total', l.selectedText([a, b], 0, size) === '2 selected · 8.0 MB', l.selectedText([a, b], 0, size));
     check('ticked files a filter hides are said', l.selectedText([a, b], 1, size) === '2 selected, 1 not shown · 8.0 MB');
     check('unknown sizes are not left out in silence', l.selectedText([a, u], 0, size) === '2 selected · over 3.0 MB' && l.selectedText([u], 0, size) === '1 selected · Size unknown');
     check('no limit is spoken of', /^25 selected · /.test(l.selectedText(Array.from({ length: 25 }, () => a), 0, size)));
-    check('the order files were found in', l.sortFiles([b, a, u], 'found', size, (i) => i.name).map((i) => i.id).join() === [b, a, u].map((i) => i.id).join() && l.orderText('found', l.NO_FILTERS) === 'In the order found');
-    check('the order and the filters in one line', l.orderText('largest', l.NO_FILTERS) === 'Largest first' && l.orderText('name', { ...l.NO_FILTERS, size: { minBytes: MB }, formats: new Set(['MP4']), hideInTransfers: true }) === 'By name · over 1 MB · MP4 · not in Transfers', l.orderText('name', { ...l.NO_FILTERS, size: { minBytes: MB }, formats: new Set(['MP4']), hideInTransfers: true }));
+    check('the order files were found in', l.sortFiles([b, a, u], 'found', size, (i) => i.name).map((i) => i.id).join() === [b, a, u].map((i) => i.id).join() && l.orderText('found', l.NO_FILTERS) === '按发现顺序');
+    check('the order and the filters in one line', l.orderText('largest', l.NO_FILTERS) === '从大到小' && l.orderText('name', { ...l.NO_FILTERS, size: { minBytes: MB }, formats: new Set(['MP4']), hideInTransfers: true }) === 'By name · over 1 MB · MP4 · not in Transfers', l.orderText('name', { ...l.NO_FILTERS, size: { minBytes: MB }, formats: new Set(['MP4']), hideInTransfers: true }));
     const view = { ...l.newFilesView(), picked: new Set(['a', 'b', 'u']) };
     const sent = l.afterBatch(view, [a, b], null);
     check('Start unticks only what it takes', [...sent.picked].join() === 'u' && [...sent.started].join() === 'a,b');
@@ -613,7 +613,7 @@ async function main() {
   check('background lookups stop with the sheet and count against the page', /return on;/.test(hook) && /on = false/.test(hook) && /asked\.add\(id\)/.test(hook));
   {
     // The sheet moves screen reader focus to its title when the title changes, so a tick must never change it.
-    check('the title says "Select files" for the whole of select mode; the count is in the line under it', /title=\{selecting \? foundTray\.selectTitle : foundTray\.title\}/.test(tray) && /selecting \? selectedText\(/.test(tray));
+    check('the title says "选择文件" for the whole of select mode; the count is in the line under it', /title=\{selecting \? foundTray\.selectTitle : foundTray\.title\}/.test(tray) && /selecting \? selectedText\(/.test(tray));
     const sheet = read('components/ui/Sheet.tsx');
     const back = tray.match(/onBack=\{\(\) => \{([\s\S]*?)\n {8}\}\}/)?.[1] ?? '';
     check('Back closes search, then select mode, then the sheet', /if \(!onBack\?\.\(\)\) onClose\(\);/.test(sheet) && back.indexOf('closeSearch()') > 0 && back.indexOf('closeSearch()') < back.indexOf('stopSelecting()') && /else return false;/.test(back));

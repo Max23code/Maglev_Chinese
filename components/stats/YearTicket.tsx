@@ -445,7 +445,7 @@ export function TicketSheet({ visible, onClose, now }: { visible: boolean; onClo
       <Text style={[s.cap, { marginVertical: spacing.sm }]}>{C.year.privacyNote}</Text>
       <ButtonPair>
         <Button label={C.year.shareImage} fullWidth disabled={!lines || busy} onPress={share} />
-        <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+        <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
       </ButtonPair>
     </Sheet>
   );

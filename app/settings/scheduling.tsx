@@ -25,14 +25,14 @@ import {
 const STATUS_REFRESH_MS = 30_000;
 
 function statusLine(status: ScheduleStatus | null, rules: ScheduleRule[], enabled: boolean): string {
-  if (!enabled) return 'Schedule is off';
-  if (!status) return 'Checking the schedule';
+  if (!enabled) return '计划已关闭';
+  if (!status) return '正在检查计划';
   const until = status.nextBoundary ? formatClock(status.nextBoundary) : null;
-  if (status.paused) return until ? `Paused now · resumes ${until}` : 'Paused now';
+  if (status.paused) return until ? `已暂停 · 将于 ${until} 恢复` : '已暂停';
   const active = rules.filter((r) => status.activeRuleIds.includes(r.id));
   const limit = active.find((r) => r.action === 'limit');
-  if (limit) return `Active rule: ${actionLabel(limit)}${until ? ` until ${until}` : ''}`;
-  return 'No rule active';
+  if (limit) return `当前规则：${actionLabel(limit)}${until ? ` 至 ${until}` : ''}`;
+  return '没有生效的规则';
 }
 
 function sameScheduleStatus(a: ScheduleStatus, b: ScheduleStatus): boolean {
@@ -106,18 +106,18 @@ export default function SchedulingSettings() {
   };
 
   return (
-    <SettingsPage title="Scheduling">
+    <SettingsPage title="定时">
       <Stack.Screen options={{ headerShown: false }} />
       <Card>
         <ListRow
           icon="schedule"
-          title="Use a schedule"
-          subtitle="Pause or slow downloads at set times."
+          title="使用计划"
+          subtitle="在设定时间暂停或限速下载。"
           accessory={
             <Toggle
               value={schedule.enabled}
               onValueChange={(enabled) => updateSchedule({ enabled })}
-              accessibilityLabel="Use a schedule"
+              accessibilityLabel="使用计划"
             />
           }
         />
@@ -128,7 +128,7 @@ export default function SchedulingSettings() {
 
       {hasNightRule ? null : (
         <Button
-          label={`Only download at night (${NIGHT_PRESET.start}–${NIGHT_PRESET.end})`}
+          label={`仅在夜间下载（${NIGHT_PRESET.start}–${NIGHT_PRESET.end}）`}
           variant="secondary"
           icon="moon"
           onPress={() => {
@@ -139,7 +139,7 @@ export default function SchedulingSettings() {
       )}
 
       <View style={styles.section}>
-        <SectionHeader title="Rules" />
+        <SectionHeader title="规则" />
         {schedule.rules.length === 0 ? (
           <EmptyBlock icon="schedule" title={empty.settingsScheduleRules.title} body={empty.settingsScheduleRules.body} />
         ) : (
@@ -148,14 +148,14 @@ export default function SchedulingSettings() {
               <ListRow
                 key={r.id}
                 title={`${r.start}–${r.end} · ${actionLabel(r)}`}
-                subtitle={`${daysLabel(r.days)}${isAllDay(r) ? ' · All day' : isOvernight(r) ? ' · Overnight' : ''}`}
+                subtitle={`${daysLabel(r.days)}${isAllDay(r) ? ' · 全天' : isOvernight(r) ? ' · Overnight' : ''}`}
                 onPress={() => setEditing({ rule: r, isNew: false })}
               />
             ))}
           </Card>
         )}
         <Button
-          label="Add rule"
+          label="添加规则"
           icon="plus"
           variant="secondary"
           onPress={() => setEditing({ rule: pauseRule('09:00', '17:00'), isNew: true })}

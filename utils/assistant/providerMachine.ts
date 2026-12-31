@@ -60,23 +60,23 @@ export const PROVIDER_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Copy. `{provider}` is replaced with the provider name by `fillProvider` when the reason is set. */
 export const COPY = {
-  pasteKey: 'Paste a key',
+  pasteKey: '粘贴密钥',
   httpsOnly: 'That address must start with https://',
   needAddress: "Type your computer's address, like http://192.168.1.20:11434/v1",
-  pickModel: 'Pick a model',
-  cantUseTools: "This model can't work with Maglev's actions. Pick another.",
+  pickModel: '选择模型',
+  cantUseTools: "这个模型无法配合 Maglev 的操作。换一个。",
   badKey: "{provider} didn't accept this key. Paste it again or make a new one.",
   outOfCredits: 'Your {provider} account is out of credit. Top up on their site or pick another model.',
   noCreditOpenRouter:
-    'Your OpenRouter account has no credit yet. Pick a free model below, or add credit on openrouter.ai and test again.',
-  saveFailed: "Couldn't save the key on this phone. Try again.",
-  cantReach: "Couldn't reach the provider. Try again.",
-  signInFailed: "Sign-in didn't finish. Try again.",
-  signInTimedOut: 'Sign-in took too long. Try again.',
-  modelNotFound: "That model wasn't found. Check the name.",
-  rateLimited: 'Too many requests. Wait a minute and test again.',
-  rejected: 'The provider refused the test. Check the address and model.',
-  localCaption: 'Runs on your network. Nothing leaves it.',
+    '你的 OpenRouter 账号还没有余额。在下面选一个免费模型，或者到 openrouter.ai 充值后再测试。',
+  saveFailed: "无法在这台手机上保存密钥。请重试。",
+  cantReach: "无法连接到服务商。请重试。",
+  signInFailed: "登录没有完成。请重试。",
+  signInTimedOut: '登录超时了。请重试。',
+  modelNotFound: "没找到那个模型。请检查名称。",
+  rateLimited: '请求过多。请等一分钟再测试。',
+  rejected: '服务商拒绝了这次测试。请检查地址和模型。',
+  localCaption: '在你的网络内运行，不会传出任何数据。',
 } as const;
 
 /** The name shown in copy for a preset id. Unknown ids read as "The provider". */
@@ -91,9 +91,9 @@ export function providerName(preset: string): string {
     case 'gemini':
       return 'Gemini';
     case 'custom':
-      return 'Your server';
+      return '你的服务器';
     default:
-      return 'The provider';
+      return '服务商';
   }
 }
 

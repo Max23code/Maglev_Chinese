@@ -53,14 +53,14 @@ export interface AudioSave {
 }
 
 /** Cars and old players: shown beside Opus. */
-export const OPUS_NOTE = "Some car stereos and older players can't play Opus.";
+export const OPUS_NOTE = "有些车载音响和较旧的播放器无法播放 Opus。";
 
-const FORMAT_NAME: Record<AudioFormatPref, string> = { best: 'Best quality', original: 'Original', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
+const FORMAT_NAME: Record<AudioFormatPref, string> = { best: '最佳质量', original: '原声', opus: 'Opus', m4a: 'M4A', mp3: 'MP3' };
 
 /** Why the format picked in Settings isn't the one used: "No Opus sound here, so M4A is picked." Null when it is used. */
 export function fallbackNote(pref: AudioFormatPref, used: AudioFormatPref): string | null {
   if (pref === used || (pref !== 'opus' && pref !== 'm4a')) return null;
-  return `No ${FORMAT_NAME[pref]} sound here, so ${FORMAT_NAME[used]} is picked.`;
+  return `这里没有 ${FORMAT_NAME[pref]} 声音，因此选用 ${FORMAT_NAME[used]}。`;
 }
 
 const CODEC_ORDER: readonly AudioCodec[] = ['flac', 'wav', 'opus', 'aac', 'mp3'];
@@ -201,11 +201,11 @@ export function rungLabel(rung: AudioRung, format: AudioFormatPref, mp3: Mp3Bitr
   const source = sourceFor(rung);
   const rate = source?.kbps ?? rung.kbps;
   const codec = source?.codec === 'opus' ? 'Opus' : source?.codec.toUpperCase();
-  const head = rung.lossless ? `Lossless (${codec ?? 'FLAC'})` : rate !== null ? `${codec ? codec + ' · ' : ''}${rate} kbps` : codec ?? 'Audio';
+  const head = rung.lossless ? `Lossless (${codec ?? 'FLAC'})` : rate !== null ? `${codec ? codec + ' · ' : ''}${rate} kbps` : codec ?? '音频';
   const est = rungEstimate(rung, format, mp3, durationSec);
   const parts = [head];
-  if (rung.best) parts.push('Best');
-  if (rung.smallest) parts.push('Smallest');
+  if (rung.best) parts.push('最佳');
+  if (rung.smallest) parts.push('最小');
   parts.push(est.bytes ? sizeLabel(est.bytes, est.exact) : '—');
   return parts.join(' · ');
 }
@@ -219,7 +219,7 @@ export function mp3AboveSource(rung: AudioRung, mp3: Mp3BitratePref): number | n
 
 /** The note under the MP3 bitrate chips. */
 export function mp3AboveSourceNote(kbps: number): string {
-  return `Higher than the source (${kbps} kbps): bigger, not better`;
+  return `高于源文件（${kbps} kbps）：文件更大，音质不会更好`;
 }
 
 /** The Audio only row for a picked source: the sound's own part, extension, size and playlist kind, and `extractAudio` when a playlist is copied out. */

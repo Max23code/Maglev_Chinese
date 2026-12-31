@@ -52,7 +52,7 @@ fn invalid(message: &str) -> EngineError {
 
 /// Reads `[{"index":0,"priority":"first"}, ...]`.
 pub fn parse_priorities(json: &str) -> Result<Vec<FilePriorityEntry>, EngineError> {
-    serde_json::from_str(json).map_err(|_| invalid("The file choices couldn't be read"))
+    serde_json::from_str(json).map_err(|_| invalid("无法读取文件选项"))
 }
 
 /// The download order for a set of `first` files: those first (by index), then every other
@@ -87,7 +87,7 @@ pub fn plan_priorities(
     for e in entries {
         let idx = e.index as usize;
         if !valid_set.contains(&idx) {
-            return Err(invalid("One of those files isn't in the torrent"));
+            return Err(invalid("其中一个文件不在该种子中"));
         }
         if chosen.insert(idx, e.priority).is_some() {
             return Err(invalid("A file was listed twice"));
@@ -160,7 +160,7 @@ pub fn plan_removal(indices: &[u32], valid: &[usize]) -> Result<HashSet<usize>, 
     for i in indices {
         let idx = *i as usize;
         if !valid_set.contains(&idx) {
-            return Err(invalid("One of those files isn't in the torrent"));
+            return Err(invalid("其中一个文件不在该种子中"));
         }
         remove.insert(idx);
     }

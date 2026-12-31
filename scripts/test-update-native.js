@@ -72,7 +72,7 @@ check('redirects are followed by hand, at most 5', /instanceFollowRedirects = fa
 check('60 s read timeout, no fixed cap below GitHub\'s 2 GiB per file, and a download stops at the signed size', /READ_TIMEOUT_MS = 60_000/.test(upd) && /MAX_BYTES = 2048L \* 1024 \* 1024/.test(upd) && /bytes > MAX_BYTES \|\| bytes > limit/.test(upd) && /expectedSize > 0 && total != expectedSize/.test(upd));
 check('a download needs 2.5 times its size free (getAllocatableBytes on API 26+) and resumes with If-Range on the ETag', /SPACE_FACTOR = 2\.5/.test(upd) && /getAllocatableBytes/.test(upd) && /"If-Range", ifRange/.test(upd) && /startsWith\("W\/"\)/.test(upd));
 check('writes <sha256>.apk.part, then renames', /"\$sha256\.apk\.part"/.test(upd) && /part\.renameTo\(done\)/.test(upd) && /File\(context\.cacheDir, "updates"\)/.test(upd));
-check('resumable with Range', /"Range", "bytes=\$from-"/.test(upd) && /206 ->/.test(upd) && /416/.test(upd));
+check('resumable with Range', /"范围", "bytes=\$from-"/.test(upd) && /206 ->/.test(upd) && /416/.test(upd));
 check('progress is throttled to 4 a second', /PROGRESS_EVERY_MS = 250L/.test(upd) && /"onUpdateProgress"/.test(upd));
 check('one download at a time, a second joins the first', /FutureTask/.test(upd) && /cur != null && !cur\.isDone/.test(upd));
 check('own HttpURLConnection, not the transfer engine', /HttpURLConnection/.test(upd) && !/EngineHost\.(addDownload|addTorrent)/.test(upd));
@@ -122,7 +122,7 @@ check('the Install action falls back to About when the install did not start', /
 check('installing_version is cleared on failure, cancel and a different installed version', (rcv.match(/AppUpdater\.clearInstalling\(app\)/g) || []).length === 5 && /AppUpdater\.clearInstalling\(app\)/.test(rep) && /installed == version/.test(rep));
 check('the module passes path and sha to the ready notice', /path: String\?, sha256: String\?, promise/.test(mod) && /UpdateNotices\.show\(c, kind, version, path, sha256\)/.test(mod));
 check('foreground flag follows the activity', /AppUpdater\.inForeground = true/.test(mod) && /AppUpdater\.inForeground = false/.test(mod));
-check('an Updates notification channel exists', /CH_UPDATES = "maglev_updates"/.test(read(dir + 'UpdateNotices.kt')) && /"Updates"/.test(read(dir + 'UpdateNotices.kt')));
+check('an Updates notification channel exists', /CH_UPDATES = "maglev_updates"/.test(read(dir + 'UpdateNotices.kt')) && /"更新"/.test(read(dir + 'UpdateNotices.kt')));
 
 console.log('\n[plugin and permissions]');
 const plugin = require('../plugins/withSelfUpdate.js');
@@ -195,7 +195,7 @@ check('a file that failed its checks is remembered natively, and the background 
 check('install abandons the session of an earlier try before creating one', install.indexOf('UpdateStore.installing(context)?.sessionId?.let { abandon(installer, it) }') > -1 && install.indexOf('abandon(installer, it)') < install.indexOf('createSession'));
 check('the audit lambda no longer shadows `to`', /toState: String/.test(mod) && !/from: String, to: String/.test(mod));
 check('installStatus asks PackageInstaller for the committed session; the session id is saved with the install', /getSessionInfo\(now\.sessionId\) != null/.test(upd) && /file\.absolutePath, id\)/.test(install) && /AsyncFunction\("installStatus"\)/.test(mod));
-check('audit: last 40 kept in memory and in SharedPreferences, fields cleaned, printed under "Updates" in the debug log', /const val MAX = 40/.test(audit) && /putString\(KEY, arr\.toString\(\)\)/.test(audit) && /private var cache/.test(audit) && /it in "_\.:\+>-"/.test(audit) && /== Updates ==/.test(dlog) && /UpdateAudit\.dump\(c\)/.test(dlog) && /AsyncFunction\("recordUpdateEvent"\)/.test(mod));
+check('audit: last 40 kept in memory and in SharedPreferences, fields cleaned, printed under "更新" in the debug log', /const val MAX = 40/.test(audit) && /putString\(KEY, arr\.toString\(\)\)/.test(audit) && /private var cache/.test(audit) && /it in "_\.:\+>-"/.test(audit) && /== Updates ==/.test(dlog) && /UpdateAudit\.dump\(c\)/.test(dlog) && /AsyncFunction\("recordUpdateEvent"\)/.test(mod));
 check('audit: the worker, the install receiver, the notification install and the recheck write to it', /UpdateAudit\.record\(\s*c, "worker", "check"/.test(worker) && /"worker", "download"/.test(worker) && /"installResult"/.test(rcv) && /"notification", "install"/.test(rcv) && /"recheck"/.test(upd));
 
 check('when the confirm screen cannot open in front, it waits in a notification and the app still hears needs_user', /catch \(e: Exception\) \{[^}]*?UpdateNotices\.showConfirm\(app, AppUpdater\.installingVersion\(app\), confirm\)\s*emit\(app, sessionOf\(intent\), mapOf\("ok" to true, "status" to "needs_user"\)\)/.test(rcv));

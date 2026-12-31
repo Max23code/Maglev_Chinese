@@ -153,7 +153,7 @@ async function main() {
   check('Premiumize cache answers defer file selection until download', hit.kind === 'ready' && hit.files === null);
   check('Premiumize distinguishes a miss from an unknown answer',
     checkOutcome('premiumize', pm.check('premiumize', sample.slice(0, -1) + 'f')).kind === 'notThere' &&
-    checkOutcome('premiumize', { ok: true, cached: 'unknown' }).kind === 'failed');
+    checkOutcome('premiumize', { ok: true, cached: '未知' }).kind === 'failed');
   pm.disconnect('premiumize');
   check('a disconnected Premiumize account cannot check a magnet', !pm.check('premiumize', sample).ok);
   check('a picked service that is no longer usable asks, picked or not', magnetWaitsOn('torbox', [], true, true, null) === 'torbox' && magnetWaitsOn('alldebrid', ['torbox'], true, false, null) === 'alldebrid');
@@ -887,14 +887,14 @@ async function main() {
   check('routes: browser url and free space', /maglev:\/\/browser\?url=/.test(act) && /maglev:\/\/free-space/.test(act));
   check('Toast text', /Added to Maglev/.test(text));
   check('no Compose in the share code', !/androidx\.compose/.test(act + read(ENGINE_KT + 'share/QuickShareCard.kt')));
-  // Issue #162: Soul Browser's hand-off reached the card with "No link in what you shared" while the same link pasted worked.
+  // Issue #162: Soul Browser's hand-off reached the card with "分享的内容中没有链接" while the same link pasted worked.
   check('#162 text extras are read as CharSequence (styled text kept the link from getStringExtra)',
     /getCharSequenceExtra\(key\)/.test(act) && !/getStringExtra\(Intent\.EXTRA_TEXT\)/.test(act));
   check('#162 every place a link can be: stream, text, clip data, subject, originating URI, link extras',
     ['EXTRA_STREAM', 'EXTRA_TEXT', 'clipData', 'EXTRA_SUBJECT', 'EXTRA_ORIGINATING_URI', 'LINK_EXTRAS'].every((k) => act.includes(k)));
   check('#162 the first candidate with a link wins (a shared file no longer hides the URL text)', /ShareClassify\.classifyFirst\(/.test(act));
   check('#162 the No-link card offers Copy details with the hand-off shape, never values',
-    /CardAction\.COPY_DETAILS, QuickShareText\.COPY_DETAILS/.test(act) && /describeHandOff\(/.test(act) && /COPY_DETAILS = "Copy details"/.test(text));
+    /CardAction\.COPY_DETAILS, QuickShareText\.COPY_DETAILS/.test(act) && /describeHandOff\(/.test(act) && /COPY_DETAILS = "复制详情"/.test(text));
   // Download right away: one video starts at once with a bar; anything needing a choice still gets the card.
   {
     const gate = /if \(!fromBrowser && !VideoHosts\.isPlaylist\(applicationContext, link\) && QuickSharePrefs\.shareDownloads\(applicationContext\)\) \{\s*shareDirect\(link\)/;
@@ -966,7 +966,7 @@ async function main() {
     /VideoJobs\.create\(\s*app,[^\n]*audioOnly = audioOnly,/.test(flow) &&
     /if \(audioOnly\) j\.put\("audioOnly", true\)[\s\S]*?VideoWork\.save\(c, j\)/.test(jobs) &&
     /if \(audioOnly\) return sound to null/.test(jobs));
-  check('video card: Photo and All are never "Ask each time"', /private val asks get\(\) = quality == "ask" && !audio && !photo && !all/.test(flow));
+  check('video card: Photo and All are never "每次询问"', /private val asks get\(\) = quality == "ask" && !audio && !photo && !all/.test(flow));
   check('video card: audio rows are not chips beside the switch', /filter \{ !hasSwitch\(\) \|\| !it\.value\.audioOnly \}/.test(flow));
   check('video card: a height the phone can\'t play is not a chip while another plays, and the card says when one was skipped',
     /\.filter \{ !\(plays && it\.value\.wontPlay\) \}/.test(flow) && /QuickShareText\.WONT_PLAY else if \(skipped\) lines \+= QuickShareText\.TALLER_WONT_PLAY/.test(flow) && /\(want == null \|\| it\.height <= want\)/.test(flow));
@@ -1031,7 +1031,7 @@ async function main() {
     /AsyncFunction\("signInRemoveSite"\)[\s\S]{0,300}SignInStore\.removeSite\(c, s\)/.test(read(ENGINE_KT + 'MaglevEngineModule.kt')));
   const qtext = read(ENGINE_KT + 'share/QuickShareText.kt');
   check('video card: Snapchat errors have their own title and body and end on Close',
-    /"SITE_SNAPCHAT_DOWN" -> "Try Snapchat again later"/.test(qtext) && /"SITE_SNAPCHAT_STORY" -> "Snapchat stories and profiles can't be saved\."/.test(qtext)
+    /"SITE_SNAPCHAT_DOWN" -> "请稍后再试 Snapchat"/.test(qtext) && /"SITE_SNAPCHAT_STORY" -> "Snapchat stories and profiles can't be saved\."/.test(qtext)
       && /"SITE_SNAPCHAT_DOWN", "SITE_SNAPCHAT_STORY"[^\n]*-> ErrorStep\.CLOSE to null/.test(qtext));
   check('a job joins the live read its holder already has instead of starting a second one',
     /readsByHolder\[holder\]\?\.let \{ !it\.finished && !it\.killing \} == true/.test(sites));

@@ -455,10 +455,10 @@ async function main() {
     check('Open in new tab in group: a new group of the opener and the new tab', oin.groupId && T.getTab(oin.state, oid).group === oin.groupId && T.getTab(oin.state, oin.id).group === oin.groupId && oin.state.activeId === oid);
     const automatic = T.getGroup(oin.state, oin.groupId);
     check('a link gets an unnamed group and automatic colour', automatic.name === '' && automatic.color === T.nextGroupColor(o));
-    const edited = T.updateGroup(oin.state, oin.groupId, { name: 'Later', color: 'red' });
+    const edited = T.updateGroup(oin.state, oin.groupId, { name: '稍后', color: 'red' });
     const again = T.openInGroup(edited, oid, 'https://o3.test/', { private: false }, env(4));
     check('another link uses the same group and keeps later edits', again.groupId === oin.groupId &&
-      T.groupTabs(again.state, again.groupId).length === 3 && T.getGroup(again.state, again.groupId).name === 'Later' &&
+      T.groupTabs(again.state, again.groupId).length === 3 && T.getGroup(again.state, again.groupId).name === '稍后' &&
       T.getGroup(again.state, again.groupId).color === 'red' && again.state.activeId === oid);
     check('a normal opener while private browsing is on gets nothing', T.openInGroup(o, oid, 'https://x.test/', { private: true }, env(3)).id === null);
   }

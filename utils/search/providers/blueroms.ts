@@ -12,7 +12,7 @@ export const ID = 'blueroms';
  * `infoHash` is a stand-in (`blueroms:<download id>`).
  */
 export function parse(body: string, ctx: ParseContext): SearchResult[] {
-  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', 'Unexpected response');
+  if (!/<html|<body|<div/i.test(body)) throw new ProviderError('parse', '意外响应');
   const out: SearchResult[] = [];
   for (const card of body.split(/<div class="card"/i).slice(1)) {
     const dl = /<div class="card-footer"[^>]*>\s*<a href="([^"]+)"/i.exec(card)?.[1];
@@ -54,7 +54,7 @@ export function parseMagnet(body: string): { magnet: string; infoHash: string } 
     }
   }
   const found = firstMagnet(body);
-  if (!found) throw new ProviderError('parse', 'No magnet link on the page');
+  if (!found) throw new ProviderError('parse', '页面上没有磁力链接');
   return found;
 }
 
@@ -77,7 +77,7 @@ export const blueroms: SearchProvider = {
     return parse(text, { baseUrl: ctx.baseUrl, category, hideAdult: ctx.hideAdult, limit: ctx.limit });
   },
   async resolveMagnet(result, signal, userBase) {
-    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', 'No page to read the magnet from');
+    if (!result.detailUrl || !/^https?:\/\//i.test(result.detailUrl)) throw new ProviderError('parse', '没有可读取磁力链接的页面');
     return parseMagnet(await httpText(result.detailUrl, { signal, allowOwnStart: onUserHost(result.detailUrl, userBase), accept: 'text/html' }));
   },
 };

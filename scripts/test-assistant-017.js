@@ -100,8 +100,8 @@ async function main() {
     fit: 'fits', fitText: '9 GB left after', reasons: [], tier: 'good',
   });
   const cardView = (cardId) => ({
-    cardId, tool: 'propose_change', title: 'Pause this download?', facts: ['Show.S01'], confirmLabel: 'Pause',
-    dismissLabel: 'Not now', danger: false, risky: false,
+    cardId, tool: 'propose_change', title: '暂停此下载？', facts: ['Show.S01'], confirmLabel: '暂停',
+    dismissLabel: '以后再说', danger: false, risky: false,
   });
 
   /** Build a controller with fakes. */
@@ -124,7 +124,7 @@ async function main() {
         },
         prepare: async (cardId) => cardView(cardId),
         revalidate: async () => ({ ok: true }),
-        execute: async () => ({ ok: true, summary: 'Paused.' }),
+        execute: async () => ({ ok: true, summary: '已暂停。' }),
       },
       run: (call, ctx) => {
         calls.run.push({ call, ctx });
@@ -216,7 +216,7 @@ async function main() {
     await settle(2);
     c2.getSnapshot().stop();
     const snap = c2.getSnapshot();
-    check('controller: Stop while connecting is instant: not busy, "Stopped." shown', !snap.busy && snap.items.at(-1).kind === 'note' && snap.items.at(-1).text === 'Stopped.', snap.items);
+    check('controller: Stop while connecting is instant: not busy, "已停止。" shown', !snap.busy && snap.items.at(-1).kind === 'note' && snap.items.at(-1).text === '已停止。', snap.items);
   }
   {
     // A tool that answers after Stop leaves no card and no step change.
@@ -228,7 +228,7 @@ async function main() {
     await settle();
     s.chat().stop();
     const stoppedNow = s.chat();
-    check('Stop during tools is instant: not busy, "Stopped." note', !stoppedNow.busy && stoppedNow.items.at(-1).text === 'Stopped.');
+    check('Stop during tools is instant: not busy, "已停止。" note', !stoppedNow.busy && stoppedNow.items.at(-1).text === '已停止。');
     release();
     await settle();
     check('a late tool result after Stop is dropped (no results card, still idle)', !s.chat().items.some((i) => i.kind === 'results') && !s.chat().busy, s.chat().items.map((i) => i.kind));
@@ -290,7 +290,7 @@ async function main() {
     const changes = [];
     const s = setup({ deps: { onUnseenChange: (v) => changes.push(v) } });
     s.controller.setFocused(false);
-    s.fetch.queue.push({ chunks: sseText(['Done.']) });
+    s.fetch.queue.push({ chunks: sseText(['完成。']) });
     s.chat().send('hi');
     check('no badge while the turn runs', s.chat().unseenReply === false);
     await settle();

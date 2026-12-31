@@ -28,8 +28,8 @@ export function isApk(path: string): boolean {
 }
 
 /** The Open button's word: Install for an APK when this build may install, Open for everything else. */
-export function openLabel(path: string): 'Install' | 'Open' {
-  return isApk(path) && canInstallApks() ? 'Install' : 'Open';
+export function openLabel(path: string): 'Install' | '打开' {
+  return isApk(path) && canInstallApks() ? 'Install' : '打开';
 }
 
 const GLYPH: Record<FileKind, PixelIconName> = {

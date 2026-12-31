@@ -445,13 +445,13 @@ export default function DownloadScreen() {
   if (!id || !d) {
     // The missing state: never a blank page or a crash.
     return (
-      <Screen title="Download" onBack={goBack}>
+      <Screen title="下载" onBack={goBack}>
         <EmptyBlock
           icon="warning"
           error
           title={empty.detail.downloadNotFound.title}
           body={empty.detail.downloadNotFound.body}
-          primary={{ label: 'Back to transfers', onPress: goBack }}
+          primary={{ label: '返回传输', onPress: goBack }}
         />
       </Screen>
     );
@@ -488,7 +488,7 @@ export default function DownloadScreen() {
   const percent = unknownSize ? '—' : `${d.state === 'finished' ? rounded : Math.min(99, rounded)}%`;
   const tint = toneColor(status.tone, colors);
   const limit = limitPending ?? d.downLimitBps;
-  const limitText = limit > 0 ? formatLimit(limit) : 'No limit';
+  const limitText = limit > 0 ? formatLimit(limit) : '不限速';
   const subtitleRow = downloadRowFacts(d, subtitleAvail);
   const finished = d.state === 'finished';
   // Share and the big Open need the file; a file deleted outside Maglev offers Download again and Remove from list instead.
@@ -523,7 +523,7 @@ export default function DownloadScreen() {
           testID="download-header-action"
         />
       ) : null}
-      <IconButton icon="more" accessibilityLabel="More options" pressableRef={moreRef} onPress={() => setMoreOpen(true)} testID="download-more" />
+      <IconButton icon="more" accessibilityLabel="更多选项" pressableRef={moreRef} onPress={() => setMoreOpen(true)} testID="download-more" />
     </>
   );
 
@@ -548,7 +548,7 @@ export default function DownloadScreen() {
         indeterminate={isIndeterminate(d)}
         tone={barTone(d)}
         flow={barFlow}
-        barLabel="Download progress"
+        barLabel="下载进度"
         accessibilityLabel={`${status.lead}, ${unknownSize ? downloadProgressLabel(d) : percent}`}
       >
         {/* Compact, downloading: "↓ speed · time left" under the bar; no line in any other state. */}
@@ -606,8 +606,7 @@ export default function DownloadScreen() {
         <View style={styles.block}>
           <View style={styles.why} testID="why-stopped">
             <Text style={styles.whyHeading} accessibilityRole="header">
-              Why it stopped
-            </Text>
+              停止原因</Text>
             <View style={styles.whyItem}>
               <Text style={styles.whyTitle}>{problem.title}</Text>
               {signsInHere ? null : <Text style={styles.whyBody}>{problem.body}</Text>}
@@ -649,11 +648,11 @@ export default function DownloadScreen() {
         ))}
         {fileThere ? (
           <ButtonPair keepOrder>
-            <Button label="Share" icon="share" variant="secondary" fullWidth onPress={() => actions.share(d.id)} />
-            <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
+            <Button label="分享" icon="share" variant="secondary" fullWidth onPress={() => actions.share(d.id)} />
+            <Button label="打开文件夹" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
           </ButtonPair>
         ) : noFile ? null : (
-          <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
+          <Button label="打开文件夹" icon="folder" variant="secondary" fullWidth onPress={() => actions.openFolder(d.id)} />
         )}
         {openSite ? (
           <>
@@ -692,10 +691,10 @@ export default function DownloadScreen() {
               onPress={canChange ? () => void startChangeLink() : () => void copyLink()}
               accessibilityLabel={
                 canChange
-                  ? `Link, ${rowHost}. Change the link.`
+                  ? `链接，${rowHost}。更改链接。`
                   : privateLink
-                    ? `Link, ${rowHost}. The link is private.`
-                    : `Link, ${rowHost}. Copies the link.`
+                    ? `链接，${rowHost}。该链接是私密的。`
+                    : `链接，${rowHost}。复制链接。`
               }
               testID="download-link"
             />
@@ -703,16 +702,16 @@ export default function DownloadScreen() {
           {canChange && heldReason ? <Text style={styles.heldReason}>{heldReason}</Text> : null}
           {d.folder ? (
             <InfoRow
-              label="Saved to"
+              label="保存至"
               value={friendlyPath(d.folder)}
               onPress={() => actions.openFolder(d.id)}
-              accessibilityLabel={`Saved to ${friendlyPath(d.folder)}. Opens the folder.`}
+              accessibilityLabel={`已保存至 ${friendlyPath(d.folder)}。打开文件夹。`}
             />
           ) : null}
           <TimeRows addedAt={d.addedAt} finishedAt={d.finishedAt} />
           {d.state === 'downloading' ? (
             <InfoRow
-              label="Speed"
+              label="速度"
               valueNode={
                 <Text style={[styles.speedValue, stackInfo && styles.valueLeft]}>
                   <Text style={{ color: colors.download }}>{`↓ ${formatSpeed(d.downBps)}`}</Text>
@@ -721,7 +720,7 @@ export default function DownloadScreen() {
               expanded={speedOpen}
               onPress={() => setSpeedOpen((v) => !v)}
               accessibilityLabel={`Speed: down ${formatSpeed(d.downBps)}`}
-              accessibilityHint={speedOpen ? 'Hides the chart' : 'Shows the chart'}
+              accessibilityHint={speedOpen ? '隐藏图表' : '显示图表'}
             />
           ) : null}
           {/* Kept mounted while folded, and through a pause or reconnect, so the chart keeps its history. */}
@@ -733,10 +732,10 @@ export default function DownloadScreen() {
           {/* In Compact the Speed limit row moves into the ⋮ menu. Detailed keeps the row. */}
           {!compact ? (
             <InfoRow
-              label="Speed limit"
+              label="速度限制"
               value={limitText}
               onPress={() => setLimitOpen(true)}
-              accessibilityLabel={`Speed limit, ${limitText}. Opens the speed limit options.`}
+              accessibilityLabel={`速度限制，${limitText}。打开速度限制选项。`}
             />
           ) : null}
         </InfoRows>

@@ -80,9 +80,9 @@ async function main() {
   check('switching tabs closes find', /findTab\.current !== activeId\) closeFind\(\)/.test(scr));
   check('a new document closes find', /newDocument && id === findTab\.current\) closeFind\(\)/.test(scr));
   check('the menu has a Find in page row (Text size lives in Settings, Browser, General)', /findCopy\.menuRow/.test(scr));
-  check('copy: find and text size strings', /export const findCopy/.test(copy) && /'Find in page'/.test(copy) && /'No matches'/.test(copy) && /`Match \$\{n\} of \$\{total\}`/.test(copy) && /'Previous match'/.test(copy) && /'Next match'/.test(copy) && /'Close find'/.test(copy) && /export const textSizeCopy/.test(copy));
+  check('copy: find and text size strings', /export const findCopy/.test(copy) && /'页内查找'/.test(copy) && /'没有匹配项'/.test(copy) && /`Match \$\{n\} of \$\{total\}`/.test(copy) && /'上一个匹配'/.test(copy) && /'下一个匹配'/.test(copy) && /'关闭查找'/.test(copy) && /export const textSizeCopy/.test(copy));
 
-  console.log('text size');
+  console.log('文字大小');
   const P = await import('../utils/prefs/browser.ts');
   check('default is 100', P.defaultBrowserPrefs().browserTextZoom === 100 && P.normalizeBrowserPrefs({}).browserTextZoom === 100);
   check('non-numbers fall back to 100', [undefined, null, 'big', NaN, Infinity, {}].every((v) => P.normalizeTextZoom(v) === 100));

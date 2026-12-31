@@ -65,7 +65,7 @@ export function BookmarkSheet({ visible, onClose, url, title }: BookmarkSheetPro
           onSubmitEditing={save}
           returnKeyType="done"
           clearable
-          clearLabel="Clear name"
+          clearLabel="清除名称"
           onSurface
           autoCapitalize="sentences"
         />

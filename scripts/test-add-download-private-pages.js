@@ -20,7 +20,7 @@ async function scenario({ privateAtStart = true, slow = false, direct = false, p
   const codes = [];
   let checks = 0, probes = 0, releaseLookup, unmount;
   const noop = () => {};
-  const setters = Object.fromEntries(['Phase','PageRead','Peek','StreamAllowLan','StreamItem','Probe','BaseName','Site','OptionId','SoundOverride','SignInUse','SiteCode','SiteDetails','NoVideo','NotAFile','ReaderOld','ErrorView','SignInLink','Message','DetectedPrivate'].map(x => ['set' + x, noop]));
+  const setters = Object.fromEntries(['Phase','PageRead','Peek','StreamAllowLan','StreamItem','Probe','BaseName','站点','OptionId','SoundOverride','SignInUse','SiteCode','SiteDetails','NoVideo','NotAFile','ReaderOld','ErrorView','SignInLink','消息','DetectedPrivate'].map(x => ['set' + x, noop]));
   const ctx = {
     ...setters, setPhase: p => phases.push(p), setSiteCode: c => codes.push(c), setSignInUse: use => uses.push(use), privateAccountRef: { current: false }, noteAccountPress: link => notes.push(link),
     isNoVideoError: () => false, errorEndsHere: () => false, errorOffersBrowser: () => false, offersReaderUpdate: () => false, linkKind: () => 'page',
@@ -35,11 +35,11 @@ async function scenario({ privateAtStart = true, slow = false, direct = false, p
     getLinkHeaders: async () => delayedClose ? await new Promise(resolve => { releaseLookup = resolve; }) : lookup ? await lookup() : ({ private: privateAtStart && checks++ === 0 }),
     privateReadMode: (mode, priv) => priv && mode !== 'on' ? 'off' : mode,
     streamKindOfLink: () => null, probeStream: noop,
-    probeUrl: async () => ++probes && slow ? new Promise(resolve => setTimeout(() => resolve({ ok: true, name: 'file' }), 25)) : failure ? ({ ok: false, code: 'NOT_A_FILE' }) : ({ ok: true, name: 'file' }),
+    probeUrl: async () => ++probes && slow ? new Promise(resolve => setTimeout(() => resolve({ ok: true, name: '个文件' }), 25)) : failure ? ({ ok: false, code: 'NOT_A_FILE' }) : ({ ok: true, name: '个文件' }),
     probeErrorView: () => ({ expired: false }),
     mayBeReaderPage: () => true, afterCheck: () => 'page', isEngineStopped: () => false,
     loadPlaybackSupport: async () => null, buildVideoSiteInfo: () => ({ photos: photos ? [{}] : [], options: [{ id: 'v' }] }),
-    defaultVideoOption: x => x[0], suggestedBaseName: () => 'name', splitName: () => ({ base: 'file' }),
+    defaultVideoOption: x => x[0], suggestedBaseName: () => 'name', splitName: () => ({ base: '个文件' }),
     foundOnParam: () => ({}), isSignInCode: () => false,
     router: { push: x => pushes.push(x), replace: x => pushes.push(x) },
     maglevEngine: { noteNewsUse: x => stats.push(x), videoSitesPeek: async url => { peeks.push(url); return null; }, videoSitesCancel: noop,
@@ -127,14 +127,14 @@ async function scenario({ privateAtStart = true, slow = false, direct = false, p
     let coverCalls = 0, saved;
     const noop = () => {};
     const state = {
-      info: { thumbnail: 'https://example.test/cover', id: 'a', title: 'Audio' },
+      info: { thumbnail: 'https://example.test/cover', id: 'a', title: '音频' },
       picked: { video: { url: 'https://example.test/audio' }, ext: 'm4a' },
       itemMode: false, addingRef: { current: false }, needsLanguage: false, requestedPost: {}, activeMode: 'audio', itemTiles: [],
       refreshingRef: { current: false }, startAfterReadRef: {}, readAt: Date.now(), privateOpen, accountOn: false,
       postPickKey: () => 'audio', answerIsFresh: () => true, audioLanguageOption: () => ({}), partsOption: () => null, audioSave: { ext: 'm4a', audioFormat: 'm4a' }, audioFormat: 'm4a',
       fetchCover: async () => { coverCalls++; return '/tmp/cover'; }, coverPath: x => x, dropCover: noop,
       engineHeaders: () => ({}), spotlight: null, url: 'https://example.test/song', statsOption: () => ({}), audioFormatOf: () => 'm4a',
-      durationSec: null, baseName: 'Audio', sanitizeFileName: x => x, saveOptions: () => ({}), save: { target: null, remember: noop },
+      durationSec: null, baseName: '音频', sanitizeFileName: x => x, saveOptions: () => ({}), save: { target: null, remember: noop },
       videoPrefs: {}, partsSegments: () => ({}), startDownload: async (url, args) => { saved = args; return { ok: true, id: 'x' }; },
       noteAdded: noop, haptic: noop, settleMorph: async () => {}, leftRef: { current: true },
       setQueuedAdd: noop, setStartAfterRead: noop, setRefresh: noop, setAdding: noop, setAddError: noop, setAddStopped: noop,

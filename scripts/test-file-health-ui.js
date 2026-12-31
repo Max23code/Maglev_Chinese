@@ -69,7 +69,7 @@ async function main() {
   ]);
   row('picking + FOLDER_CANCELLED returns to missing', picking, { type: 'FOLDER_CANCELLED' }, 'missing', []);
   row('picking + PICK_FAILED returns to missing with a message', picking, { type: 'PICK_FAILED' }, 'missing', [{ type: 'haptic', style: 'warning' }]);
-  check('picking + PICK_FAILED stores the copy', step(picking, { type: 'PICK_FAILED' }).state.error === "Couldn't open the folder picker. Try again.");
+  check('picking + PICK_FAILED stores the copy', step(picking, { type: 'PICK_FAILED' }).state.error === "无法打开文件夹选择器。请重试。");
 
   // Changed
   row('changed + RECHECK calls resolve recheck', changed, { type: 'RECHECK' }, 'working', [
@@ -80,18 +80,18 @@ async function main() {
 
   // Working
   row('working + RESULT_OK clears to idle', working, { type: 'RESULT_OK' }, 'idle', [{ type: 'haptic', style: 'success' }]);
-  row('working + RESULT_ERR returns to missing', working, { type: 'RESULT_ERR', code: 'FILES_MISSING', message: "Those files aren't in that folder." }, 'missing', [
+  row('working + RESULT_ERR returns to missing', working, { type: 'RESULT_ERR', code: 'FILES_MISSING', message: "这些文件不在该文件夹中。" }, 'missing', [
     { type: 'haptic', style: 'warning' },
   ]);
   check(
     'working + RESULT_ERR FILES_MISSING keeps the native copy',
-    step(working, { type: 'RESULT_ERR', code: 'FILES_MISSING', message: "Those files aren't in that folder." }).state.error === "Those files aren't in that folder.",
+    step(working, { type: 'RESULT_ERR', code: 'FILES_MISSING', message: "这些文件不在该文件夹中。" }).state.error === "这些文件不在该文件夹中。",
   );
   check('working + RESULT_ERR keeps the indices', step(working, { type: 'RESULT_ERR', code: 'X', message: 'm' }).state.indices.length === 2);
   row('working on changed + RESULT_ERR returns to changed', workingChanged, { type: 'RESULT_ERR', code: 'INVALID_STATE', message: '' }, 'changed', [
     { type: 'haptic', style: 'warning' },
   ]);
-  check('INVALID_STATE copy', m.resolveErrorCopy('INVALID_STATE', '') === 'Wait until the move or check finishes.');
+  check('INVALID_STATE copy', m.resolveErrorCopy('INVALID_STATE', '') === '请等待移动或检查完成。');
   row('working + STOP is ignored', working, { type: 'STOP' }, 'working', []);
   row('a failed missing state can retry', { kind: 'missing', indices: [2], error: 'x' }, { type: 'AGAIN' }, 'working', [
     { type: 'call', action: 'again', indices: [2], dir: '' },
@@ -100,23 +100,23 @@ async function main() {
   // Banner copy
   const b2 = m.fileHealthBanner(missing);
   check('missing banner title (n files)', b2 && b2.title === '2 files were deleted outside Maglev.', b2 && b2.title);
-  check('missing banner title (1 file)', m.fileHealthBanner({ kind: 'missing', indices: [1] }).title === '1 file was deleted outside Maglev.');
+  check('missing banner title (1 file)', m.fileHealthBanner({ kind: 'missing', indices: [1] }).title === '有 1 个文件在 Maglev 之外被删除。');
   check(
     'missing banner buttons',
-    JSON.stringify(b2.buttons.map((b) => b.label)) === JSON.stringify(['Stop downloading them', 'Use same folder', 'Pick a folder']),
+    JSON.stringify(b2.buttons.map((b) => b.label)) === JSON.stringify(['停止下载这些文件', '使用同一文件夹', '选择文件夹']),
   );
   const bc = m.fileHealthBanner(changed);
-  check('changed banner title', bc.title === 'Files were changed after downloading. Recheck before sharing them?');
-  check('changed banner buttons', JSON.stringify(bc.buttons.map((b) => b.label)) === JSON.stringify(['Recheck', 'Stop sharing']));
+  check('changed banner title', bc.title === '文件在下载后被修改。分享前要重新检查吗？');
+  check('changed banner buttons', JSON.stringify(bc.buttons.map((b) => b.label)) === JSON.stringify(['重新检查', '停止分享']));
   check('banner stays while working', m.fileHealthBanner(working) !== null && m.fileHealthBanner(workingChanged) !== null);
   check('no banner when idle or kept', m.fileHealthBanner(idle) === null && m.fileHealthBanner({ kind: 'kept', indices: [] }) === null);
 
   const full = m.healthBannerFor('storage_full');
-  check('storage_full copy and actions', full.title === 'Storage full.' && full.buttons.map((b) => b.label).join('|') === 'Free up space|Move');
+  check('storage_full copy and actions', full.title === '存储空间已满。' && full.buttons.map((b) => b.label).join('|') === 'Free up space|Move');
   const gone = m.healthBannerFor('storage_unavailable');
-  check('storage_unavailable copy and actions', gone.title === "The SD card isn't there." && gone.buttons.map((b) => b.label).join('|') === 'Move');
+  check('storage_unavailable copy and actions', gone.title === "SD 卡不在。" && gone.buttons.map((b) => b.label).join('|') === '移动');
   const np = m.healthBannerFor('no_peers');
-  check('no_peers copy and actions', np.title === 'No one is sharing this yet' && np.buttons.map((b) => b.label).join('|') === 'Keep trying|Remove');
+  check('no_peers copy and actions', np.title === '还没有人分享这个' && np.buttons.map((b) => b.label).join('|') === 'Keep trying|Remove');
   check('no banner for the file tags or null here', m.healthBannerFor('files_missing') === null && m.healthBannerFor(null) === null);
 
   // Needs your choice for an earlier install's files: Pick a folder only. Android refuses this install's writes to
@@ -134,20 +134,20 @@ async function main() {
   const fRefused = step({ kind: 'working', indices: [], back: 'foreign', action: 'folder' }, { type: 'RESULT_ERR', code: 'PERMISSION', message: '' });
   check('a refused folder brings the foreign choice back with a reason', fRefused.kind === 'foreign' && /Pick another one/.test(fRefused.state.error), JSON.stringify(fRefused.state));
   const fb = m.fileHealthBanner(foreign);
-  check('foreign banner: title and Pick a folder only', fb.title === 'Files from an earlier install are in this folder.' && fb.buttons.map((b) => b.label).join('|') === 'Pick a folder', JSON.stringify(fb));
+  check('foreign banner: title and Pick a folder only', fb.title === '此文件夹中有之前安装留下的文件。' && fb.buttons.map((b) => b.label).join('|') === '选择文件夹', JSON.stringify(fb));
   const fd = m.folderChoiceDialog(foreign);
-  check('foreign dialog: Pick a folder only, never Use same folder', fd.buttons.map((b) => b.label).join('|') === 'Pick a folder', JSON.stringify(fd.buttons));
+  check('foreign dialog: Pick a folder only, never Use same folder', fd.buttons.map((b) => b.label).join('|') === '选择文件夹', JSON.stringify(fd.buttons));
   check('foreign dialog says why in plain words', fd.body.startsWith(m.FOREIGN_REASON) && /Android doesn't let this install/.test(m.FOREIGN_REASON), fd.body);
   check('foreign dialog says not to pick the folder with the old files', /Pick a different folder, not the one that holds the old files/.test(fd.body), fd.body);
-  check('a second folder answer says the torrent already has one', m.resolveErrorCopy('INVALID_STATE', m.ALREADY_HAS_FOLDER) === 'This torrent already has a folder.' && m.resolveErrorCopy('INVALID_STATE', 'busy') === 'Wait until the move or check finishes.');
+  check('a second folder answer says the torrent already has one', m.resolveErrorCopy('INVALID_STATE', m.ALREADY_HAS_FOLDER) === '此种子已有文件夹。' && m.resolveErrorCopy('INVALID_STATE', 'busy') === '请等待移动或检查完成。');
   const md = m.folderChoiceDialog(missing);
   check('missing dialog keeps Use same folder and Pick a folder', md.buttons.map((b) => b.label).join('|') === 'Use same folder|Pick a folder', JSON.stringify(md.buttons));
   const lb = m.fileHealthBanner(foreign, 'longer');
-  check('longer-file hold: its own title, Pick a folder only', lb.title === 'A file with the same name is already here and is bigger than this one.' && lb.buttons.map((b) => b.label).join('|') === 'Pick a folder', JSON.stringify(lb));
+  check('longer-file hold: its own title, Pick a folder only', lb.title === '此处已有同名文件，且比这个文件更大。' && lb.buttons.map((b) => b.label).join('|') === '选择文件夹', JSON.stringify(lb));
   check('longer-file hold keeps its title while the picker is open', m.fileHealthBanner(fPick, 'longer').title === lb.title);
   const ld = m.folderChoiceDialog(foreign, 'longer');
-  check('longer-file dialog says the file is kept and to pick another folder, never Use same folder', ld.title === lb.title && /left it alone/.test(ld.body) && /Pick a different folder/.test(ld.body) && ld.buttons.map((b) => b.label).join('|') === 'Pick a folder', JSON.stringify(ld));
-  check('no hold reason: the earlier-install copy', m.fileHealthBanner(foreign, null).title === 'Files from an earlier install are in this folder.');
+  check('longer-file dialog says the file is kept and to pick another folder, never Use same folder', ld.title === lb.title && /left it alone/.test(ld.body) && /Pick a different folder/.test(ld.body) && ld.buttons.map((b) => b.label).join('|') === '选择文件夹', JSON.stringify(ld));
+  check('no hold reason: the earlier-install copy', m.fileHealthBanner(foreign, null).title === '此文件夹中有之前安装留下的文件。');
   check('no dialog while a picker or a call owns the screen', m.folderChoiceDialog(fPick) === null && m.folderChoiceDialog(working) === null);
   check('the machine has no Use same folder event for foreign files', !/USE_SAME|sameFailed/.test(require('fs').readFileSync(require('path').join(__dirname, '../components/detail/fileHealthMachine.ts'), 'utf8')));
   const page = require('fs').readFileSync(require('path').join(__dirname, '../app/torrent/[id].tsx'), 'utf8');
@@ -179,7 +179,7 @@ async function main() {
   check('sheet 1: title, size line, Continue first', here.title === '5 files already here' && here.line.text === '4.2 GB of 21.4 GB' && labelsOf(here) === 'Continue|New folder|Not now' && here.buttons[0].variant === 'primary', JSON.stringify(here));
   check('sheet 1 says Android will ask for the folder, and that differing files are never changed unasked', /Android will ask you to open this folder/.test(here.details) && /never changed without asking/.test(here.details));
   check('sheet 1 has no jargon', !/provider|hash|piece|SAF/i.test(JSON.stringify(here)));
-  check('sheet 1: one file is singular', ex.filesHereSheet({ files: 1, bytes: 1, ofBytes: 2 }, true).title === '1 file already here');
+  check('sheet 1: one file is singular', ex.filesHereSheet({ files: 1, bytes: 1, ofBytes: 2 }, true).title === '此处已有 1 个文件');
   const noTake = ex.filesHereSheet({ files: 5, bytes: 4.2 * GBn, ofBytes: 21.4 * GBn });
   check('Continue is offered: another app\'s files can be taken over', ex.TAKE_OVER_READY === true && labelsOf(noTake) === 'Continue|New folder|Not now', JSON.stringify(noTake));
   const noAccess = ex.filesHereSheet({ files: 5, bytes: 4.2 * GBn, ofBytes: 21.4 * GBn }, false);
@@ -198,22 +198,22 @@ async function main() {
   check('sheet 4: names with a cross, Skip them primary, Replace danger, New folder', differ.title === '2 files are different' && differ.rows.length === 2 && differ.rows.every((r) => r.state === 'different') && labelsOf(differ) === 'Skip them|Replace|New folder' && differ.buttons[1].variant === 'danger', JSON.stringify(differ));
   const many = ex.differSheet(['a', 'b', 'c', 'd', 'e', 'f']);
   check('sheet 4 lists four names and counts the rest', many.rows.length === 5 && many.rows[4].label === 'and 2 more' && many.title === '6 files are different', JSON.stringify(many.rows));
-  check('sheet 4: one file is singular', ex.differSheet(['a']).title === '1 file is different');
+  check('sheet 4: one file is singular', ex.differSheet(['a']).title === '有 1 个文件不同');
   check('sheet 4 has no line unless a copy was put aside', ex.differSheet(['a']).line === undefined);
   const aside = ex.differSheet(['A.mkv'], 4, ['A (1).mkv']);
   check('sheet 4 says where Maglev\'s copy went when a file came back at its name', aside.line.icon === 'info' && aside.line.text === "Maglev's copy is saved as A (1).mkv", JSON.stringify(aside.line));
   const cant = ex.cantUseSheet({ kind: 'space', moreBytes: 3.1 * GBn });
-  check('sheet 5: one reason, New folder first', cant.title === "Can't use these files" && cant.line.text === 'Not enough space · 3.1 GB more' && labelsOf(cant) === 'New folder|Not now', JSON.stringify(cant));
-  check('sheet 5 other reasons', ex.cantUseSheet({ kind: 'access' }).line.text === 'No access to this folder' && ex.cantUseSheet({ kind: 'removed' }).line.text === 'Storage was removed');
+  check('sheet 5: one reason, New folder first', cant.title === "无法使用这些文件" && cant.line.text === 'Not enough space · 3.1 GB more' && labelsOf(cant) === 'New folder|Not now', JSON.stringify(cant));
+  check('sheet 5 other reasons', ex.cantUseSheet({ kind: 'access' }).line.text === '无权访问此文件夹' && ex.cantUseSheet({ kind: 'removed' }).line.text === '存储已移除');
   const dl = (existing, name = 'report.pdf') => ({ id: 'd1', name, folder: '/x', existing });
   const fdone = ex.downloadSheet(dl({ kind: 'finished', own: false, checked: true, size: 12.4 * 1024 ** 2 }));
-  check('sheet 6A: Keep file first when checked', fdone.title === 'Already downloaded' && fdone.line.icon === 'check' && labelsOf(fdone) === 'Keep file|Download again|Not now' && /samples of it match/.test(fdone.details), JSON.stringify(fdone));
+  check('sheet 6A: Keep file first when checked', fdone.title === '已下载' && fdone.line.icon === 'check' && labelsOf(fdone) === 'Keep file|Download again|Not now' && /samples of it match/.test(fdone.details), JSON.stringify(fdone));
   const fdone2 = ex.downloadSheet(dl({ kind: 'finished', own: false, checked: false, size: 5 }));
-  check('sheet 7B: an unchecked file leads with Download again', fdone2.title === 'Same name already here' && fdone2.line.icon === 'info' && labelsOf(fdone2) === 'Download again|Keep file|Not now' && /can't check it/.test(fdone2.details), JSON.stringify(fdone2));
+  check('sheet 7B: an unchecked file leads with Download again', fdone2.title === '此处已有同名文件' && fdone2.line.icon === 'info' && labelsOf(fdone2) === 'Download again|Keep file|Not now' && /can't check it/.test(fdone2.details), JSON.stringify(fdone2));
   const fpart = ex.downloadSheet(dl({ kind: 'part', own: true, tracks: [{ role: 'file', done: 40, total: 100 }] }));
-  check('sheet 6B: one bar, Continue first', fpart.title === 'Part already here' && fpart.rows[0].percent === 40 && fpart.rows[0].state === 'bar' && labelsOf(fpart) === 'Continue|Start over|Not now', JSON.stringify(fpart));
+  check('sheet 6B: one bar, Continue first', fpart.title === '已有部分文件' && fpart.rows[0].percent === 40 && fpart.rows[0].state === 'bar' && labelsOf(fpart) === 'Continue|Start over|Not now', JSON.stringify(fpart));
   const vparts = ex.downloadSheet(dl({ kind: 'part', own: true, tracks: [{ role: 'video', done: 100, total: 100 }, { role: 'audio', done: 40, total: 100 }] }));
-  check('sheet 7A: picture done, sound with a bar', vparts.rows[0].label === 'Picture' && vparts.rows[0].state === 'done' && vparts.rows[1].label === 'Sound' && vparts.rows[1].percent === 40);
+  check('sheet 7A: picture done, sound with a bar', vparts.rows[0].label === '画面' && vparts.rows[0].state === 'done' && vparts.rows[1].label === '音频' && vparts.rows[1].percent === 40);
   const sparts = ex.downloadSheet(dl({ kind: 'part', own: true, tracks: [{ role: 'main', done: 212, total: 530, unit: 'parts' }] }));
   check('a stream track counts its parts: "212 of 530 parts"', sparts.rows[0].state === 'bar' && sparts.rows[0].count === '212 of 530 parts' && fpart.rows[0].count === undefined, JSON.stringify(sparts.rows));
   const vown = ex.downloadSheet(dl({ kind: 'finished', own: true, checked: true, height: 1080, durationSecs: 596, size: 1024 }, 'v.mp4'));
@@ -238,13 +238,13 @@ async function main() {
 
   // State labels
   const labels = {
-    files_missing: 'Needs your choice',
-    files_foreign: 'Needs your choice',
-    files_mismatch: 'Needs your choice',
-    files_changed: 'Files changed',
-    storage_full: 'Storage full',
-    storage_unavailable: 'SD card removed',
-    no_peers: 'No one sharing',
+    files_missing: '需要你选择',
+    files_foreign: '需要你选择',
+    files_mismatch: '需要你选择',
+    files_changed: '文件已变化',
+    storage_full: '存储已满',
+    storage_unavailable: 'SD 卡已移除',
+    no_peers: '无人分享',
   };
   for (const [tag, label] of Object.entries(labels)) check(`label for ${tag}`, m.healthLabel(tag) === label, m.healthLabel(tag));
   check('no label for other tags', m.healthLabel('user') === undefined && m.healthLabel(null) === undefined);

@@ -31,7 +31,7 @@ async function run(oldId, nextId, {
     relinkOutcome: res => res.ok ? { kind: 'updated' } : { kind: 'error', message: 'Could not update the link' },
     haptic() {}, closeSheet: () => { closed++; },
     afterSheetCloses: fn => fn(), showNotice: notice => notices.push(notice), RELINK: { updated: 'Link updated' },
-    foundTray: { view: 'View' }, onView: id => viewed.push(id),
+    foundTray: { view: '查看' }, onView: id => viewed.push(id),
   };
   vm.runInNewContext(js, context);
   const pending = context.exports.giveLink();
@@ -69,7 +69,7 @@ async function run(oldId, nextId, {
   assert.equal(notices.length, shouldConfirm ? 1 : 0, 'a successful refresh confirms the update even after telemetry retires its offer');
   if (shouldConfirm) {
     assert.equal(notices[0].message, 'Link updated');
-    assert.equal(notices[0].actionLabel, 'View');
+    assert.equal(notices[0].actionLabel, '查看');
     notices[0].onAction();
     assert.deepEqual(viewed, [oldId], 'View opens the refreshed download');
   }
@@ -400,7 +400,7 @@ function hookCases() {
   recovery();
   await deferredProbe();
   await pickerActions();
-  const cancel = [...sheet.matchAll(/<Button label="Cancel"[^>]*disabled=\{([^}]+)\}[^>]*onPress=\{closeSheet\}/g)];
+  const cancel = [...sheet.matchAll(/<Button label="取消"[^>]*disabled=\{([^}]+)\}[^>]*onPress=\{closeSheet\}/g)];
   assert.equal(cancel.length, 2);
   for (const [, disabled] of cancel) {
     for (const relinking of [true, false]) {

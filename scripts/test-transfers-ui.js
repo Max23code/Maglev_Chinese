@@ -37,7 +37,7 @@ async function main() {
 
   // Taking over another app's files reads as a check, and the card's button is Cancel; a plain check has no button.
   const takeAct = model.torrentCardAction({ state: 'CHECKING', pausedBy: null, takingOver: true });
-  check('taking over another app\'s files: the card offers Cancel', takeAct?.kind === 'cancelCheck' && takeAct.label === 'Cancel' && takeAct.icon === 'close', JSON.stringify(takeAct));
+  check('taking over another app\'s files: the card offers Cancel', takeAct?.kind === 'cancelCheck' && takeAct.label === '取消' && takeAct.icon === 'close', JSON.stringify(takeAct));
   check('a plain check has no card button', model.torrentCardAction({ state: 'CHECKING', pausedBy: null }) === null);
 
   console.log('torrent status');
@@ -51,7 +51,7 @@ async function main() {
   s = model.torrentStatus(torrent({ includedBytes: 600 * MB }), '1 min');
   check('includedBytes is the total when set', left(s) === '1 min left · 69%' && /412 MB of 600 MB/.test(s.text), s.text);
   s = model.torrentStatus(torrent({ downloadedBytes: 0, progressPercent: 0, downloadSpeedBytes: 0, etaSeconds: -1 }), '—');
-  check('nothing downloaded yet, not flowing: Connecting to peers, no percent, size on the right', left(s) === 'Connecting to peers' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
+  check('nothing downloaded yet, not flowing: Connecting to peers, no percent, size on the right', left(s) === '正在连接节点' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1 }), '—');
   check('no data flowing: Downloading, percent, amount on the right', left(s) === 'Downloading · 34%' && s.value === '412 MB of 1.2 GB' && s.slot === 'amount', JSON.stringify(s));
   s = model.torrentStatus(torrent({ etaSeconds: -1 }), '—');
@@ -63,11 +63,11 @@ async function main() {
   s = model.torrentStatus(torrent({ state: 'PAUSED', pausedBy: 'wifi_only' }), '—');
   check('held by a rule: reason, percent, amount', /Wi-Fi/.test(s.lead) && s.pct === '34%' && s.value === '412 MB of 1.2 GB', JSON.stringify(s));
   s = model.torrentStatus(torrent({ state: 'COMPLETED', finished: true, downloadedBytes: 1.2 * GB }), '—');
-  check('done shows total, no percent', s.lead === 'Done' && s.value === '1.2 GB' && !s.pct);
+  check('done shows total, no percent', s.lead === '完成' && s.value === '1.2 GB' && !s.pct);
   s = model.torrentStatus(torrent({ state: 'SEEDING', finished: true }), '—');
-  check('seeding is unchanged', s.lead === 'Done · Seeding' && !s.pct && s.slot === 'upload');
+  check('seeding is unchanged', s.lead === '已完成 · 做种中' && !s.pct && s.slot === 'upload');
   s = model.torrentStatus(torrent({ state: 'PAUSED', pausedBy: 'user', downloadedBytes: 0 }), '—');
-  check('paused with nothing downloaded: no percent, size on the right', left(s) === 'Paused' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
+  check('paused with nothing downloaded: no percent, size on the right', left(s) === '已暂停' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
   s = model.torrentStatus(torrent({ state: 'ERROR', error: { code: 'DISK_FULL', message: 'engine text that must not show' } }), '—');
   check('error: words from the code, percent, amount, danger', left(s) === 'Storage full · 34%' && s.value === '412 MB of 1.2 GB' && s.tone === 'danger', JSON.stringify(s));
   s = model.torrentStatus(torrent({ state: 'CHECKING', progressPercent: 40 }), '—');
@@ -82,9 +82,9 @@ async function main() {
   s = model.torrentStatus(torrent({ state: 'MOVING', moveProgress: 0.4 }), '—');
   check('moving files: no ellipsis, percent, size', left(s) === 'Moving files · 40%' && s.value === '1.2 GB', JSON.stringify(s));
   s = model.torrentStatus(torrent({ state: 'INITIALIZING', totalSizeBytes: 0, downloadedBytes: 0 }), '—');
-  check('getting info: dash on the right, no ellipsis', left(s) === 'Getting info' && s.value === '—', JSON.stringify(s));
+  check('getting info: dash on the right, no ellipsis', left(s) === '正在获取信息' && s.value === '—', JSON.stringify(s));
   s = model.torrentStatus(torrent({ state: 'QUEUED', downloadSpeedBytes: 0 }), '—');
-  check('queued: phrase, percent, amount', left(s).startsWith('Queued') && s.pct === '34%' && s.value === '412 MB of 1.2 GB', JSON.stringify(s));
+  check('queued: phrase, percent, amount', left(s).startsWith('排队中') && s.pct === '34%' && s.value === '412 MB of 1.2 GB', JSON.stringify(s));
   check('no status phrase ends with an ellipsis', ['CHECKING', 'MOVING', 'INITIALIZING', 'QUEUED', 'ERROR'].every((st) => !/…$/.test(model.torrentStatus(torrent({ state: st, error: null }), '—').lead)));
   check('status line component keeps the percent as its own non-shrinking text', /pct: \{ flexShrink: 0 \}/.test(fs.readFileSync(path.join(__dirname, '../components/transfers/StatusLine.tsx'), 'utf8')));
   // The card is memoised by same(): a field the row's words or buttons read that same() skips leaves the card stale
@@ -124,7 +124,7 @@ async function main() {
   check('link amount stays in the screen-reader text only', !/ of /.test(left(d)) && /412 MB of 1\.2 GB/.test(d.text), d.text);
   check('link has no second line', !('sub' in d));
   d = copy.downloadStatus(dl({ size: null }), '—');
-  check('unknown size: Downloading, no percent, speed', left(d) === 'Downloading' && d.value === '3.20 MB/s', JSON.stringify(d));
+  check('unknown size: Downloading, no percent, speed', left(d) === '下载中' && d.value === '3.20 MB/s', JSON.stringify(d));
   d = copy.downloadStatus(dl({ size: null, downBps: 0 }), '—');
   check('unknown size, no speed: bytes downloaded on the right', d.value === '412 MB' && d.slot === 'amount', JSON.stringify(d));
   d = copy.downloadStatus(dl({ stream: { kind: 'hls', segmentsDone: 3, segmentsTotal: 10 }, downBps: 0, eta: -1 }), '—');
@@ -132,13 +132,13 @@ async function main() {
   d = copy.downloadStatus(dl({ state: 'paused', pausedBy: 'user', downBps: 0 }));
   check('paused link: phrase, percent, amount', left(d) === 'Paused · 34%' && d.value === '412 MB of 1.2 GB', JSON.stringify(d));
   d = copy.downloadStatus(dl({ state: 'paused', pausedBy: 'user', size: null, downBps: 0 }));
-  check('paused unknown size shows the downloaded bytes on the right', left(d) === 'Paused' && d.value === '412 MB', JSON.stringify(d));
+  check('paused unknown size shows the downloaded bytes on the right', left(d) === '已暂停' && d.value === '412 MB', JSON.stringify(d));
   d = copy.downloadStatus(dl({ state: 'finished' }));
   check('finished link has no percent', !d.pct && d.slot === 'size');
   d = copy.downloadStatus(dl({ state: 'resolving' }));
-  check('resolving: Getting info and a dash', left(d) === 'Getting info' && d.value === '—', JSON.stringify(d));
+  check('resolving: Getting info and a dash', left(d) === '正在获取信息' && d.value === '—', JSON.stringify(d));
   d = copy.downloadStatus(dl({ state: 'verifying' }));
-  check('verifying has no ellipsis', d.lead === 'Finishing');
+  check('verifying has no ellipsis', d.lead === '正在完成');
 
 
   console.log('status line edge cases');
@@ -165,15 +165,15 @@ async function main() {
   s = model.torrentStatus(paused, '—', {}, { shortAmount: true });
   check('large font: amount shortens, left unchanged, full amount in the screen-reader text', /^1\.2\d? GB$/.test(s.value) && s.pct === '10%' && / of 12\.4 GB/.test(s.text), JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1 }), '—', {}, { speedHold: true });
-  check('speed hold: right keeps the speed slot with a dash at zero', s.slot === 'speed' && s.value === '—' && s.lead === 'Downloading', JSON.stringify(s));
+  check('speed hold: right keeps the speed slot with a dash at zero', s.slot === 'speed' && s.value === '—' && s.lead === '下载中', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1 }), '—', {}, {});
   check('without the hold, zero speed shows the amount', s.slot === 'amount');
   s = model.torrentStatus(torrent({ totalSizeBytes: 0, includedBytes: 0, downloadedBytes: 40 * MB, progressPercent: 0, downloadSpeedBytes: 0, etaSeconds: -1 }), '—');
-  check('torrent with unknown total: Downloading, no percent, downloaded amount', s.lead === 'Downloading' && !s.pct && s.value === '40.0 MB', JSON.stringify(s));
+  check('torrent with unknown total: Downloading, no percent, downloaded amount', s.lead === '下载中' && !s.pct && s.value === '40.0 MB', JSON.stringify(s));
   d = copy.downloadStatus(dl({ size: null, downloaded: 40 * MB, downBps: 0, eta: -1 }));
-  check('link with unknown total: Downloading, no percent, downloaded amount', d.lead === 'Downloading' && !d.pct && d.value === '40.0 MB', JSON.stringify(d));
+  check('link with unknown total: Downloading, no percent, downloaded amount', d.lead === '下载中' && !d.pct && d.value === '40.0 MB', JSON.stringify(d));
   d = copy.downloadStatus(dl({ state: 'paused', pausedBy: 'user', size: null, downloaded: 40 * MB, downBps: 0 }));
-  check('paused with unknown total: reason and downloaded amount', d.lead === 'Paused' && !d.pct && d.value === '40.0 MB', JSON.stringify(d));
+  check('paused with unknown total: reason and downloaded amount', d.lead === '已暂停' && !d.pct && d.value === '40.0 MB', JSON.stringify(d));
   d = copy.downloadStatus(dl({ downloaded: 1.2 * GB, downBps: 0, eta: -1 }));
   check('link never says 100% before it is done', d.pct === '99%', JSON.stringify(d));
   d = copy.downloadStatus(dl({ downloaded: 700 * MB }), '1 min', {}, { shortAmount: true });
@@ -188,7 +188,7 @@ async function main() {
   // Every file skipped (all removed): a plain muted line, no percent or size, and the button opens the page.
   const none = { state: 'PAUSED', pausedBy: null, allSkipped: true, downloadSpeedBytes: 0, includedBytes: 0, totalSizeBytes: 0, downloadedBytes: 0, progressPercent: 0, etaSeconds: -1 };
   s = model.torrentStatus(torrent(none), '—');
-  check('all files skipped reads as a muted line with no percent', s.text === 'All files skipped' && s.tone === 'muted' && !s.pct, JSON.stringify(s));
+  check('all files skipped reads as a muted line with no percent', s.text === '所有文件已跳过' && s.tone === 'muted' && !s.pct, JSON.stringify(s));
   check('all files skipped: no NaN or Infinity percent', model.torrentProgressPercent(torrent(none)) === 0);
   check('all files skipped: the button is Choose files, never Resume', model.torrentCardAction(torrent(none)).kind === 'choose');
 
@@ -239,7 +239,7 @@ async function main() {
   console.log('torrent card');
   const quiet = (ms, o = {}) => model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1, ...o }), '—', {}, { quietMs: ms });
   s = model.torrentStatus(torrent({ downloadedBytes: 0, progressPercent: 0, downloadSpeedBytes: 0, etaSeconds: -1, peersTotal: 0 }), '—');
-  check('connecting with 0 peers: no "found"', s.lead === 'Connecting to peers' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
+  check('connecting with 0 peers: no "found"', s.lead === '正在连接节点' && s.value === '1.2 GB' && s.slot === 'size', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadedBytes: 0, progressPercent: 0, downloadSpeedBytes: 0, etaSeconds: -1, peersTotal: 24 }), '—');
   check('connecting with 24 found, none connected: "Connecting to peers · 0 of 24 reachable", size on the right', s.lead === 'Connecting to peers · 0 of 24 reachable' && !s.pct && s.value === '1.2 GB', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadedBytes: 0, progressPercent: 0, downloadSpeedBytes: 0, etaSeconds: -1, peersTotal: 3563, peersConnected: 0 }), '—');
@@ -255,11 +255,11 @@ async function main() {
   s = quiet(5000);
   check('quiet 5 s: Waiting for peers, percent, muted, amount on the right', left(s) === 'Waiting for peers · 34%' && s.tone === 'muted' && s.value === '412 MB of 1.2 GB' && s.slot === 'amount', JSON.stringify(s));
   s = quiet(60000);
-  check('waiting keeps the percent and never says Downloading', s.lead === 'Waiting for peers' && s.pct === '34%');
+  check('waiting keeps the percent and never says Downloading', s.lead === '正在等待节点' && s.pct === '34%');
   s = quiet(9000, { totalSizeBytes: 0, includedBytes: 0, progressPercent: 0 });
-  check('waiting with unknown total: no percent, downloaded amount', s.lead === 'Waiting for peers' && !s.pct && s.value === '412 MB', JSON.stringify(s));
+  check('waiting with unknown total: no percent, downloaded amount', s.lead === '正在等待节点' && !s.pct && s.value === '412 MB', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1 }), '—', {}, { quietMs: 9000, speedHold: true });
-  check('inside the 5 s hold counts as flowing, not waiting', s.slot === 'speed' && s.lead === 'Downloading', JSON.stringify(s));
+  check('inside the 5 s hold counts as flowing, not waiting', s.slot === 'speed' && s.lead === '下载中', JSON.stringify(s));
   s = model.torrentStatus(torrent({ etaSeconds: -1 }), '—');
   check('flowing: amount then speed on the right, speed in the download colour', s.amount === '412 MB of 1.2 GB' && s.value === '3.20 MB/s' && s.slot === 'speed' && s.tone === 'download', JSON.stringify(s));
   check('flowing: the screen-reader text reads the whole line, amount included', s.text === 'Downloading · 34% · 412 MB of 1.2 GB · 3.20 MB/s', s.text);
@@ -296,7 +296,7 @@ async function main() {
   s = model.torrentStatus(torrent({ downloadedBytes: 0, progressPercent: 0, etaSeconds: -1 }), '—');
   check('flowing with nothing downloaded yet: speed only, no amount', s.amount === undefined && s.value === '3.20 MB/s' && s.text === 'Downloading · 0% · 3.20 MB/s', JSON.stringify(s));
   s = model.torrentStatus(torrent({ downloadSpeedBytes: 0, etaSeconds: -1, downloadedBytes: 0, peersTotal: 5 }), '—', { blocks: [{ tag: 'offline' }] });
-  check('offline keeps priority over Connecting', s.lead === 'No internet connection', JSON.stringify(s));
+  check('offline keeps priority over Connecting', s.lead === '无网络连接', JSON.stringify(s));
   for (const st of ['PAUSED', 'QUEUED', 'CHECKING', 'MOVING', 'SEEDING', 'COMPLETED', 'ERROR', 'INITIALIZING']) {
     const x = model.torrentStatus(torrent({ state: st, downloadSpeedBytes: 0, downloadedBytes: 0, error: { code: 'X', message: 'm' } }), '—', {}, { quietMs: 99999 });
     check(`${st} is not touched by the stuck states`, !/Connecting|Waiting for peers/.test(x.lead), x.lead);
@@ -314,28 +314,28 @@ async function main() {
   d = copy.downloadStatus(dl({ downBps: 8.4 * MB, downloaded: 460 * MB, size: null, eta: -1 }), '—');
   check('link flowing, unknown size: 460 MB and speed', d.amount === '460 MB' && d.value === '8.40 MB/s' && !d.pct, JSON.stringify(d));
   d = lq(0, { downloaded: 0 });
-  check('link, nothing downloaded, not flowing: Connecting to the server, size on the right', d.lead === 'Connecting to the server' && d.value === '1.2 GB' && d.slot === 'size' && !d.pct, JSON.stringify(d));
+  check('link, nothing downloaded, not flowing: Connecting to the server, size on the right', d.lead === '正在连接服务器' && d.value === '1.2 GB' && d.slot === 'size' && !d.pct, JSON.stringify(d));
   d = lq(0, { downloaded: 0, size: null });
-  check('link connecting with unknown size: a dash', d.lead === 'Connecting to the server' && d.value === '—', JSON.stringify(d));
+  check('link connecting with unknown size: a dash', d.lead === '正在连接服务器' && d.value === '—', JSON.stringify(d));
   d = lq(4900);
   check('link quiet 4.9 s: still Downloading', left(d) === 'Downloading · 34%' && d.value === '412 MB of 1.2 GB', JSON.stringify(d));
   d = lq(5000);
   check('link quiet 5 s: Waiting for the server, percent, amount', left(d) === 'Waiting for the server · 34%' && d.value === '412 MB of 1.2 GB' && d.tone === 'muted', JSON.stringify(d));
   d = lq(0, { stalled: true });
   check('link stalled by the engine flag alone: Waiting for the server', left(d) === 'Waiting for the server · 34%' && d.value === '412 MB of 1.2 GB', JSON.stringify(d));
-  // Offline while still downloading (Wi-Fi off said "Waiting for the server"). Same line as a torrent.
+  // Offline while still downloading (Wi-Fi off said "等待服务器"). Same line as a torrent.
   const off = { blocks: [{ tag: 'offline' }] };
   d = copy.downloadStatus(dl({ downBps: 0, eta: -1 }), '—', off, { quietMs: 9000 });
   check('link waiting while offline: No internet connection', left(d) === 'No internet connection · 34%' && d.tone === 'muted' && d.value === '412 MB of 1.2 GB', JSON.stringify(d));
   d = copy.downloadStatus(dl({ downBps: 0, eta: -1, stalled: true }), '—', off, { quietMs: 0 });
   check('link stalled while offline: No internet connection', left(d) === 'No internet connection · 34%', JSON.stringify(d));
   d = copy.downloadStatus(dl({ downBps: 0, eta: -1, downloaded: 0 }), '—', off, { quietMs: 0 });
-  check('link connecting while offline: No internet connection', d.lead === 'No internet connection', JSON.stringify(d));
+  check('link connecting while offline: No internet connection', d.lead === '无网络连接', JSON.stringify(d));
   d = copy.downloadStatus(dl({ downBps: 8.4 * MB, downloaded: 460 * MB, eta: -1 }), '—', off);
-  check('link with data arriving keeps its speed even with the offline tag', d.slot === 'speed' && d.lead === 'Downloading', JSON.stringify(d));
+  check('link with data arriving keeps its speed even with the offline tag', d.slot === 'speed' && d.lead === '下载中', JSON.stringify(d));
   check('page caption while offline says when it continues', copy.downloadCaption(dl({ stalled: true }), off) === "No internet connection. Transfers go on when the connection is back.", String(copy.downloadCaption(dl({ stalled: true }), off)));
   d = copy.downloadStatus(dl({ downBps: 0, eta: -1 }), '—', {}, { quietMs: 9000, speedHold: true });
-  check('link inside the hold counts as flowing', d.slot === 'speed' && d.lead === 'Downloading', JSON.stringify(d));
+  check('link inside the hold counts as flowing', d.slot === 'speed' && d.lead === '下载中', JSON.stringify(d));
   d = copy.downloadStatus(dl({ state: 'paused', pausedBy: 'user', downBps: 0 }), '—', {}, { quietMs: 99999 });
   check('a paused link is untouched', left(d) === 'Paused · 34%');
 
@@ -349,27 +349,27 @@ async function main() {
   check('link why: same situations, the engine flag counts alone', copy.linkSituation({ state: 'downloading', downBps: 0, downloaded: 0 }) === 'connecting' && copy.linkSituation({ state: 'downloading', downBps: 0, downloaded: 9 }, { quietMs: 5000 }) === 'waiting' && copy.linkSituation({ state: 'downloading', downBps: 0, downloaded: 9, stalled: true }) === 'waiting' && copy.linkSituation({ state: 'downloading', downBps: 1, downloaded: 9 }) === 'flowing' && copy.linkSituation({ state: 'paused', downBps: 0, downloaded: 0 }) === null);
   const base = { peersTotal: 24, peersConnected: 2, trackers: [{ status: 'working' }, { status: 'error' }, { status: 'working' }], peers: [{ downBps: 0 }], quietMs: 75000, lastDataAgoMs: 125000, peerTimeoutMins: 10 };
   let w = copy.torrentWhy({ ...base, situation: 'connecting' });
-  check('why connecting with peers connected: says they are connected and no data came yet', w.title === "Why it hasn't started" && w.sentence === 'Connected to 2 peers, waiting for one to send data. Peers often make a newcomer wait a little.', w.sentence);
+  check('why connecting with peers connected: says they are connected and no data came yet', w.title === "为什么还没开始" && w.sentence === 'Connected to 2 peers, waiting for one to send data. Peers often make a newcomer wait a little.', w.sentence);
   w = copy.torrentWhy({ ...base, situation: 'connecting', peersConnected: 0, quietMs: 30000 });
-  check('why connecting, none reached in the first minute: the usual sentence', w.sentence === 'Maglev knows who has this and is connecting to them. Popular torrents usually start within a minute.', w.sentence);
+  check('why connecting, none reached in the first minute: the usual sentence', w.sentence === 'Maglev 已知道谁拥有此文件，正在连接它们。热门种子通常一分钟内开始。', w.sentence);
   w = copy.torrentWhy({ ...base, situation: 'connecting', peersConnected: 0, peersTotal: 3563, quietMs: 60000 });
   check('why connecting, none reached after a minute: says none answered', w.sentence === "Maglev found 3,563 peers but none has answered yet. Many are behind home or mobile networks that can't take a connection. Maglev keeps trying the rest.", w.sentence);
   w = copy.torrentWhy({ ...base, situation: 'connecting' });
   check('why connecting: stats', w.stats.map((x) => `${x.label}=${x.value}`).join('|') === 'Peers found=24|Connected=2|Trackers replied=2 of 3|Trying for=1:15', JSON.stringify(w.stats));
   check('why connecting: has the Ask trackers button', w.askTrackers === true);
   w = copy.torrentWhy({ ...base, situation: 'connecting', peersTotal: 0, trackers: [], quietMs: 4000 });
-  check('why connecting with 0 peers: the other sentence', w.sentence === 'No one sharing this has been found yet. Maglev keeps asking trackers and other peers.', w.sentence);
+  check('why connecting with 0 peers: the other sentence', w.sentence === '尚未找到共享此文件的节点。Maglev 会继续询问追踪器和其他节点。', w.sentence);
   const alone = copy.torrentWhy({ ...base, situation: 'connecting', peersTotal: 0, privateDiscovery: true });
-  check('why connecting with 0 peers, private: only its own tracker is asked', alone.sentence === 'No one sharing this has been found yet. Maglev keeps asking its tracker.', alone.sentence);
-  check('why connecting: Trackers replied is hidden with no trackers', !w.stats.some((x) => x.label === 'Trackers replied') && w.stats.at(-1).value === '0:04', JSON.stringify(w.stats));
+  check('why connecting with 0 peers, private: only its own tracker is asked', alone.sentence === '尚未找到共享此文件的节点。Maglev 会继续询问其追踪器。', alone.sentence);
+  check('why connecting: Trackers replied is hidden with no trackers', !w.stats.some((x) => x.label === '追踪器响应') && w.stats.at(-1).value === '0:04', JSON.stringify(w.stats));
   w = copy.torrentWhy({ ...base, situation: 'waiting' });
-  check('why waiting: title, sentence and the Stop waiting limit', w.title === 'Why it stopped' && w.sentence === 'No data for 1 min. The peers it had stopped sending. Maglev keeps looking. After 10 min with no one sharing, it stops waiting.', w.sentence);
+  check('why waiting: title, sentence and the Stop waiting limit', w.title === '停止原因' && w.sentence === 'No data for 1 min. The peers it had stopped sending. Maglev keeps looking. After 10 min with no one sharing, it stops waiting.', w.sentence);
   check('why waiting: stats, none sending, last data ago', w.stats.map((x) => `${x.label}=${x.value}`).join('|') === 'Peers found=24|Connected=2, none sending|Last data=2 min ago', JSON.stringify(w.stats));
   w = copy.torrentWhy({ ...base, situation: 'waiting', peerTimeoutMins: 0, peers: [{ downBps: 0 }, { downBps: 100 }], lastDataAgoMs: null, quietMs: 12000 });
   check('why waiting: setting Never drops the sentence; a sending peer drops "none sending"; unseen last data is a dash', w.sentence === 'No data for 12 s. The peers it had stopped sending. Maglev keeps looking.' && w.stats[1].value === '2' && w.stats[2].value === '—', JSON.stringify(w));
   // The block while the torrent has no file list.
   let rw = copy.torrentResolvingWhy({ peersTotal: 0, trackers: [], resolvingSecs: 75 });
-  check('title, no peers: sentence plus "No one sharing it has been found yet."', rw.title === "Why it hasn't started" && rw.sentence === "Maglev needs this torrent's file list from someone who has it. No one sharing it has been found yet.", rw.sentence);
+  check('title, no peers: sentence plus "No one sharing it has been found yet."', rw.title === "为什么还没开始" && rw.sentence === "Maglev needs this torrent's file list from someone who has it. No one sharing it has been found yet.", rw.sentence);
   check('stats with no trackers: Addresses found and Trying for (m:ss) only', rw.stats.map((x) => `${x.label}=${x.value}`).join('|') === 'Addresses found=0|Trying for=1:15', JSON.stringify(rw.stats));
   rw = copy.torrentResolvingWhy({ peersTotal: 7, trackers: [{ status: 'working' }, { status: 'error' }], resolvingSecs: 9 });
   check('with addresses: "Trying 7 addresses the network returned."', rw.sentence === "Maglev needs this torrent's file list from someone who has it. Trying 7 addresses the network returned.", rw.sentence);
@@ -377,9 +377,9 @@ async function main() {
   check('no Ask trackers button: the engine refuses reannounce until the torrent is downloading or seeding', rw.askTrackers === false && rw.kind === 'resolving');
   check('stop-waiting limit words come from the setting', copy.peerLimitText(10) === '10 min' && copy.peerLimitText(60) === '1 hour' && copy.peerLimitText(360) === '6 hours' && copy.peerLimitText(0) === null);
   let lw = copy.linkWhy({ situation: 'connecting', host: 'x.test', resumable: true, quietMs: 7000, lastDataAgoMs: null });
-  check('link why connecting: sentence and stats, no button', lw.sentence === 'Waiting for x.test to send the file.' && lw.stats.map((x) => `${x.label}=${x.value}`).join('|') === 'Server=x.test|Trying for=0:07' && lw.askTrackers === false && lw.title === "Why it hasn't started", JSON.stringify(lw));
+  check('link why connecting: sentence and stats, no button', lw.sentence === 'Waiting for x.test to send the file.' && lw.stats.map((x) => `${x.label}=${x.value}`).join('|') === 'Server=x.test|Trying for=0:07' && lw.askTrackers === false && lw.title === "为什么还没开始", JSON.stringify(lw));
   lw = copy.linkWhy({ situation: 'waiting', host: 'x.test', resumable: true, quietMs: 7000, lastDataAgoMs: 9000 });
-  check('link why waiting: sentence, Last data, no hint when it can resume', lw.sentence === 'x.test stopped sending. Maglev retries by itself.' && lw.stats[1].value === '9 s ago' && !lw.note && lw.title === 'Why it stopped', JSON.stringify(lw));
+  check('link why waiting: sentence, Last data, no hint when it can resume', lw.sentence === 'x.test stopped sending. Maglev retries by itself.' && lw.stats[1].value === '9 s ago' && !lw.note && lw.title === '停止原因', JSON.stringify(lw));
   lw = copy.linkWhy({ situation: 'waiting', host: 'x.test', resumable: false, quietMs: 7000, lastDataAgoMs: null });
   check('link why waiting, cannot resume: the existing hint as a second line', lw.note === copy.CANT_RESUME_HINT && lw.stats[1].value === '—');
   check('span words', copy.formatSpan(59000) === '59 s' && copy.formatSpan(3600000) === '1 h' && copy.formatSpan(3900000) === '1 h 5 min' && copy.formatClock(65000) === '1:05');

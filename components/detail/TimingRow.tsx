@@ -34,7 +34,7 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
         </Text>
       </View>
       <View style={stack ? s.cellBoxStacked : s.cellBox}>
-        <Text style={s.k}>Avg download</Text>
+        <Text style={s.k}>平均下载</Text>
         <Text style={s.v} numberOfLines={stack ? undefined : 1}>
           {v.avg ?? '—'}
         </Text>
@@ -42,7 +42,7 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
     </>
   );
   const cells = stack ? <View style={s.cellsStacked}>{cellItems}</View> : cellItems;
-  const label = `Timing: ${v.tookLabel.toLowerCase()} ${v.took ?? 'unknown'}, average download ${v.avg ?? 'unknown'}`;
+  const label = `耗时：${v.tookLabel.toLowerCase()} ${v.took ?? 'unknown'}，平均下载 ${v.avg ?? 'unknown'}`;
   if (!v.known) {
     return (
       <View style={[s.row, s.box]} accessible accessibilityLabel={label}>
@@ -59,7 +59,7 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
         style={[s.row, s.box]}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint="Opens details"
+        accessibilityHint="打开详情"
       >
         {cells}
         <View style={s.chev}>
@@ -67,7 +67,7 @@ export function TimingRow({ timing, onOpen }: { timing: TimingInput; onOpen?: ()
         </View>
       </PressableScale>
       {onOpen ? null : (
-        <Sheet visible={open} onClose={() => setOpen(false)} title="Timing" returnFocusRef={ref}>
+        <Sheet visible={open} onClose={() => setOpen(false)} title="耗时" returnFocusRef={ref}>
           <TimingDetails timing={timing} />
         </Sheet>
       )}
@@ -82,32 +82,32 @@ function TimingDetails({ timing }: { timing: TimingInput }) {
   const v = timingView(timing, Date.now());
   return (
     <>
-      {v.added ? <Row k="Added" v={v.added} s={s} first /> : null}
-      {v.finished ? <Row k="Finished" v={v.finished} s={s} /> : null}
+      {v.added ? <Row k="添加时间" v={v.added} s={s} first /> : null}
+      {v.finished ? <Row k="完成时间" v={v.finished} s={s} /> : null}
       {v.span ? (
         <Strip
           s={s}
-          title="From added to finished"
+          title="从添加到完成"
           total={v.span.totalLabel}
           parts={[
-            { label: 'Downloading', value: v.span.downloadingLabel, n: v.span.total === 0 ? 1 : v.span.downloading, color: colors.download },
-            { label: 'Queued, paused or waiting', value: v.span.waitingLabel, n: v.span.waiting, color: colors.borderStrong },
+            { label: '下载中', value: v.span.downloadingLabel, n: v.span.total === 0 ? 1 : v.span.downloading, color: colors.download },
+            { label: '排队、暂停或等待中', value: v.span.waitingLabel, n: v.span.waiting, color: colors.borderStrong },
           ]}
         />
       ) : null}
       {v.network ? (
         <Strip
           s={s}
-          title="Network"
+          title="网络"
           total={fmtSize(v.network.wifi + v.network.mobile)}
           parts={[
             { label: 'Wi-Fi', value: fmtSize(v.network.wifi), n: v.network.wifi, color: colors.download },
-            { label: 'Mobile', value: fmtSize(v.network.mobile), n: v.network.mobile, color: colors.borderStrong },
+            { label: '移动网络', value: fmtSize(v.network.mobile), n: v.network.mobile, color: colors.borderStrong },
           ]}
         />
       ) : null}
-      {v.seeding ? <Row k="Seeding for" v={v.seeding} s={s} /> : null}
-      {v.uploaded ? <Row k="Uploaded" v={v.uploaded} s={s} /> : null}
+      {v.seeding ? <Row k="做种时长" v={v.seeding} s={s} /> : null}
+      {v.uploaded ? <Row k="已上传" v={v.uploaded} s={s} /> : null}
     </>
   );
 }

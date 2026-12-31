@@ -22,7 +22,7 @@ const LIFT_SCALE = 1.03;
 /** Says where a tab landed after a reorder (drag drop or the Move up / Move down actions). `to` is zero-based. */
 function announceMove(id: TabId | undefined, to: number, count: number) {
   if (!id) return;
-  AccessibilityInfo.announceForAccessibility(`${tabsCopy.names[id]} moved to position ${to + 1} of ${count}`);
+  AccessibilityInfo.announceForAccessibility(`${tabsCopy.names[id]} 已移动到第 ${to + 1} 位，共 ${count} 位`);
 }
 
 /** Six small squares in two columns: the grip that says "hold and drag". */
@@ -139,11 +139,11 @@ function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, 
           style={s.grip}
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel={`Reorder ${name}, position ${index + 1} of ${count}`}
-          accessibilityHint="Swipe up or down to move"
+          accessibilityLabel={`调整 ${name} 的顺序，位置 ${index + 1}，共 ${count}`}
+          accessibilityHint="上下滑动以移动"
           accessibilityActions={[
-            { name: 'increment', label: 'Move down' },
-            { name: 'decrement', label: 'Move up' },
+            { name: 'increment', label: '下移' },
+            { name: 'decrement', label: '上移' },
           ]}
           onAccessibilityAction={(e) => {
             const dir = e.nativeEvent.actionName === 'decrement' ? 'up' : 'down';
@@ -158,7 +158,7 @@ function DraggableRow({ id, index, count, name, locked, shown, drag, onReorder, 
           </Text>
           {locked ? <Text style={s.subtitle}>{tabsCopy.alwaysShown}</Text> : null}
         </View>
-        <Toggle value={locked || shown} disabled={locked} onValueChange={onShown} accessibilityLabel={`Show ${name} tab`} />
+        <Toggle value={locked || shown} disabled={locked} onValueChange={onShown} accessibilityLabel={`显示 ${name} 标签页`} />
       </Animated.View>
     </GestureDetector>
   );

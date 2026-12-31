@@ -4,16 +4,16 @@ import type { SearchPrefs } from '../../utils/prefs/search';
 import { applyListOverrides, listDisabled } from '../../utils/lists/store';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  all: 'All',
-  movies: 'Movies',
+  all: '全部',
+  movies: '电影',
   tv: 'TV',
-  anime: 'Anime',
-  music: 'Music',
-  apps: 'Apps',
-  games: 'Games',
-  books: 'Books',
-  other: 'Other',
-  adult: 'Adult',
+  anime: '动画',
+  music: '音乐',
+  apps: '应用',
+  games: '游戏',
+  books: '书籍',
+  other: '其他',
+  adult: '成人',
 };
 
 /** The part of a provider the UI needs. Built-ins and user Torznab entries both fit. */
@@ -58,23 +58,23 @@ export function methodLine(method: SearchProvider['method']): string {
     case 'json':
       return 'JSON API';
     case 'rss':
-      return 'RSS feed';
+      return 'RSS 订阅源';
     case 'html':
-      return 'Web page, read directly';
+      return '网页，直接读取';
     case 'torznab':
-      return 'Torznab indexer';
+      return 'Torznab 索引器';
   }
 }
 
 /** Short plain-English summary of what a provider covers. */
 export function coverage(p: ProviderInfo): string {
   const cats = p.categories.filter((c) => c !== 'all');
-  if (cats.length === 0) return 'Everything else';
+  if (cats.length === 0) return '其他全部';
   const nonAdult = cats.filter((c) => c !== 'adult');
-  if (nonAdult.length >= 8) return 'Everything';
-  if (nonAdult.length === 0) return 'Adult';
+  if (nonAdult.length >= 8) return '全部';
+  if (nonAdult.length === 0) return '成人';
   const shown = nonAdult.slice(0, 3).map((c) => CATEGORY_LABEL[c]);
-  return nonAdult.length > 3 ? `${shown.join(', ')} and more` : shown.join(', ');
+  return nonAdult.length > 3 ? `${shown.join(', ')} 等` : shown.join(', ');
 }
 
 const MIN = 60_000;

@@ -123,7 +123,7 @@ function takeStartupEntries(): CrashEntry[] {
         time: new Date(typeof n.time === 'number' ? n.time : Date.now()).toISOString(),
         appVersion: typeof n.version === 'string' && n.version ? n.version : envProvider().appVersion,
         route: 'start',
-        name: 'Start',
+        name: '开始',
         message: redact(n.message),
         stack: '',
         isFatal: false,
@@ -164,8 +164,8 @@ export function recordCrash(
       time: new Date().toISOString(),
       appVersion: envProvider().appVersion,
       route: redact(opts.route ?? currentRoute),
-      name: redact(String(e?.name ?? 'Error')),
-      message: redact(String(e?.message ?? (typeof error === 'string' ? error : 'Unknown error'))),
+      name: redact(String(e?.name ?? '错误')),
+      message: redact(String(e?.message ?? (typeof error === 'string' ? error : '未知错误'))),
       stack: redact(String(e?.stack ?? '')).slice(0, MAX_STACK_CHARS),
       isFatal: opts.isFatal === true,
       source: opts.source ?? 'global',
@@ -183,19 +183,19 @@ export function formatReport(entries: CrashEntry[], env: CrashEnv = envProvider(
   const crashes = entries.filter(isCrash).length;
   const slow = entries.length - crashes;
   const head = [
-    crashes === 0 && slow > 0 ? 'Maglev slow start report' : 'Maglev crash report',
-    `App version: ${env.appVersion}`,
+    crashes === 0 && slow > 0 ? 'Maglev 启动缓慢报告' : 'Maglev 崩溃报告',
+    `应用版本：${env.appVersion}`,
     `Android: ${env.androidVersion}`,
     `Device: ${env.deviceModel}`,
   ];
   if (crashes > 0 || slow === 0) head.push(`Crashes: ${crashes}`);
-  if (slow > 0) head.push(`Slow starts: ${slow}`);
+  if (slow > 0) head.push(`启动缓慢：${slow}`);
   const body = entries.map((c, i) =>
     [
       '',
-      `#${i + 1} ${isCrash(c) ? '' : 'Slow start '}${c.time}${c.isFatal ? ' (fatal)' : ''}`,
+      `#${i + 1} ${isCrash(c) ? '' : '启动缓慢 '}${c.time}${c.isFatal ? ' (fatal)' : ''}`,
       isCrash(c)
-        ? `Version: ${c.appVersion}  Screen: ${c.route || 'unknown'}  Caught by: ${c.source}`
+        ? `版本：${c.appVersion}  页面：${c.route || '未知'}  捕获来源：${c.source}`
         : `Version: ${c.appVersion}`,
       `${c.name}: ${c.message}`,
       c.stack,

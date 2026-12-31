@@ -205,7 +205,7 @@ async function main() {
   const nullProbe = scoreResults([rows.webdl265], baseCtx({ playback: null })).ranked[0];
   check('null probe scores like no probe', nullProbe.breakdown.playability === noProbe.breakdown.playability);
   const unknownProbe = scoreResults([rows.webdl265], baseCtx({ playback: { ...PROBE, hevc: 'unknown' } })).ranked[0];
-  check('probe field "unknown" is not playable either', unknownProbe.breakdown.playability < 18 && unknownProbe.flags.includes('playback_unknown'));
+  check('probe field "未知" is not playable either', unknownProbe.breakdown.playability < 18 && unknownProbe.flags.includes('playback_unknown'));
   const softHevc = scoreResults([rows.webdl265], baseCtx({ playback: { ...PROBE, hevc: 'software' } })).ranked[0];
   check('software HEVC: may stutter, playability capped at 10', softHevc.breakdown.playability === 10, String(softHevc.breakdown.playability));
   const noHevc = scoreResults([rows.webdl265], baseCtx({ playback: { ...PROBE, hevc: 'none', hevc10: 'none' } })).ranked[0];
@@ -226,7 +226,7 @@ async function main() {
   const tiny = scoreResults([row('The.Last.Harbor.2023.1080p.WEB-DL.x264-GRP', 0.6 * GB, 50)], baseCtx()).ranked[0];
   check('below 0.25x the floor: too_small_for_claim, avoid', tiny.flags.includes('too_small_for_claim') && tiny.tier === 'avoid');
   const animeEp = (name, bytes) => scoreResults(
-    [row(name, bytes, 50, ['knaben'], { category: 'anime' })], baseCtx({ query: { title: 'Show' } }),
+    [row(name, bytes, 50, ['knaben'], { category: 'anime' })], baseCtx({ query: { title: '显示' } }),
   ).ranked[0];
   const a1 = animeEp('[Grp] Show - 05 [1080p HEVC]', 360 * MB);
   check('anime episode is 24 minutes: 360 MB 1080p HEVC has no size warning', !a1.flags.includes('small_for_quality') && !a1.flags.includes('too_small_for_claim') && a1.breakdown.sanity >= 8, JSON.stringify([a1.flags, a1.breakdown]));
@@ -546,9 +546,9 @@ async function main() {
     check('subs: "English Subtitles" is English subtitles', same(L('Interstellar.2014.1080p.BluRay.English.Subtitles').subtitleLanguages, ['english']));
     check('subs: a plain release has none', !L('Interstellar.2014.1080p.BluRay.x264-GRP').subtitles);
     check('subs: an anime group called SubsPlease is not a subtitle tag', !L('[SubsPlease] Frieren - 01 (1080p) [ABCD1234].mkv').subtitles);
-    check('normalizeLanguage: aliases', same(['Hindi', 'hin', 'pt-BR', 'latino', 'VFF', 'ger', 'jpn', 'hindi audio'].map(normalizeLanguage), ['hindi', 'hindi', 'portuguese', 'spanish', 'french', 'german', 'japanese', 'hindi']));
+    check('normalizeLanguage: aliases', same(['印地语', 'hin', 'pt-BR', 'latino', 'VFF', 'ger', 'jpn', 'hindi audio'].map(normalizeLanguage), ['hindi', 'hindi', 'portuguese', 'spanish', 'french', 'german', 'japanese', 'hindi']));
     check('normalizeLanguage: dual audio and multi are "multi"', normalizeLanguage('Dual Audio') === 'multi' && normalizeLanguage('multi') === 'multi');
-    check('normalizeLanguage: unknown kept as a plain word, empty is null', normalizeLanguage('Malayalam') === 'malayalam' && normalizeLanguage('  ') === null && normalizeLanguage(5) === null);
+    check('normalizeLanguage: unknown kept as a plain word, empty is null', normalizeLanguage('马拉雅拉姆语') === 'malayalam' && normalizeLanguage('  ') === null && normalizeLanguage(5) === null);
     const sf = subtitleFiles(['M/Subs/en.srt', 'M/Subs/2_English.srt', 'M/M.mkv', 'M/M.hin.ass', 'M/forced.srt']);
     check('subtitleFiles: counts subtitle files and reads their languages', sf.count === 4 && same(sf.languages, ['english', 'hindi']), JSON.stringify(sf));
     check('subtitleFiles: none in a video-only list', subtitleFiles(['M/M.mkv', 'M/sample.mkv']).count === 0);
@@ -590,7 +590,7 @@ async function main() {
     check('english subtitles asked: ESub leads, Multi-Sub next, plain last', se.ranked.map((r) => r.id).join() === [iEsub, iMsub, iPlain].map((r) => r.infoHash).join(), se.ranked.map((r) => r.result.name).join(' | '));
     check('english subtitles asked: plain reasons', se.ranked[0].reasons.includes('Has English subtitles') && /several languages/.test(se.ranked[1].reasons.join(' ')) && se.ranked[2].reasons.includes('No sign of English subtitles in the name'), se.ranked.map((r) => r.reasons.join(' / ')).join(' || '));
     const sa = scoreResults([iPlain, iMsub], iq({ subtitles: 'any' }));
-    check('any subtitles asked: Multi-Sub leads', sa.ranked[0].id === iMsub.infoHash && sa.ranked[0].reasons.includes('Has subtitles'), sa.ranked[0].reasons.join(' / '));
+    check('any subtitles asked: Multi-Sub leads', sa.ranked[0].id === iMsub.infoHash && sa.ranked[0].reasons.includes('有字幕'), sa.ranked[0].reasons.join(' / '));
   }
 
   // ---------------------------------------------------------------- 0.17: joined words, strict two-word titles, filler words

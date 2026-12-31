@@ -99,7 +99,7 @@ async function main() {
   check(
     'removing + RESULT_ERR INVALID_STATE stores the mapped copy',
     m.removeFilesStep(removing, { type: 'RESULT_ERR', code: 'INVALID_STATE', message: 'busy' }).state.error ===
-      'Wait until the move or check finishes.',
+      '请等待移动或检查完成。',
   );
 
   expectStep('failed + CONFIRM calls removeFiles again', failedState, { type: 'CONFIRM', target: selection }, 'removing', [
@@ -109,8 +109,8 @@ async function main() {
 
   expectStep('done + NOTICE_SHOWN returns to idle', done, { type: 'NOTICE_SHOWN' }, 'idle', []);
 
-  check('IO_ERROR copy', m.removeErrorCopy('IO_ERROR', 'x') === "Couldn't delete the files. Check the folder still exists.");
-  check('NOT_FOUND copy', m.removeErrorCopy('NOT_FOUND', 'x') === 'This torrent is gone.');
+  check('IO_ERROR copy', m.removeErrorCopy('IO_ERROR', 'x') === "无法删除这些文件。请检查文件夹是否仍存在。");
+  check('NOT_FOUND copy', m.removeErrorCopy('NOT_FOUND', 'x') === '此种子已不存在。');
   check('other codes show the native message', m.removeErrorCopy('UNSUPPORTED', 'Native text') === 'Native text');
 
   console.log(`\n${passed} passed, ${failed} failed`);

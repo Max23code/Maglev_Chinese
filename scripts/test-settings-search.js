@@ -81,25 +81,25 @@ async function main() {
   // Changed since v1.7: each query lands on the actual row that opens or contains the action.
   const { pickAnchor, rowKey, sectionKey } = await import(pathToFileURL(path.join(root, 'components/settings/settingsFocusMatch.ts')).href);
   const changed = [
-    ['clear passwords', 'browser-clear-data', 'browser-privacy', 'Clear browsing data'],
-    ['donation reminders', 'notifications-reminders', 'notifications', 'Reminders'],
-    ['open reminder settings', 'notifications-reminders', 'notifications', 'Reminders'],
-    ['update trackers', 'updates-sources', 'updates', 'Search sources and trackers'],
-    ['update filters', 'updates-ad-list', 'updates', 'Filter lists'],
-    ['seeding time', 'speed-share-for', 'speed', 'Share for at most'],
-    ['seeding ratio', 'speed-upload-until-shared', 'speed', 'Share until I have uploaded this many times the size'],
-    ['check filter lists now', 'updates-ad-list', 'updates', 'Filter lists'],
-    ['check search sources and trackers now', 'updates-sources', 'updates', 'Search sources and trackers'],
-    ['add password', 'passwords-saved', 'passwords', 'Saved passwords'],
-    ['restore previous password', 'passwords-saved', 'passwords', 'Saved passwords'],
-    ['undo the last import', 'passwords-undo', 'passwords', 'Undo the last import'],
-    ['premiumize paste api key', 'debrid-premiumize', 'debrid', 'Premiumize'],
-    ['check debrid copies', 'debrid-services', 'debrid', 'Debrid services'],
-    ['found button corner', 'browser-files-button-place', 'browser-more', 'Found button place'],
-    ['clear robot check passes', 'search-clear-checks', 'search-providers', 'Clear robot-check passes'],
-    ['site cookies exception', 'browser-site-cookies', 'browser-site-list', 'Allow cookies from other sites'],
-    ['restore backup downloads', 'backup-restore', 'backup', 'Restore from backup'],
-    ['download alerts sound', 'notifications-finished', 'notifications', 'Finished-download alerts'],
+    ['清除密码', 'browser-clear-data', 'browser-privacy', '清除浏览数据'],
+    ['捐赠提醒', 'notifications-reminders', 'notifications', '提醒'],
+    ['打开提醒设置', 'notifications-reminders', 'notifications', '提醒'],
+    ['更新追踪器', 'updates-sources', 'updates', '搜索源和追踪器'],
+    ['更新过滤器', 'updates-ad-list', 'updates', '过滤列表'],
+    ['做种时间', 'speed-share-for', 'speed', '最多做种时长'],
+    ['做种比率', 'speed-upload-until-shared', 'speed', '做种直到上传量达到文件大小的此倍数'],
+    ['立即检查过滤列表', 'updates-ad-list', 'updates', '过滤列表'],
+    ['立即检查搜索源和追踪器', 'updates-sources', 'updates', '搜索源和追踪器'],
+    ['添加密码', 'passwords-saved', 'passwords', '已保存的密码'],
+    ['恢复之前的密码', 'passwords-saved', 'passwords', '已保存的密码'],
+    ['撤销上次导入', 'passwords-undo', 'passwords', '撤销上次导入'],
+    ['粘贴 Premiumize API 密钥', 'debrid-premiumize', 'debrid', 'Premiumize'],
+    ['检查 Debrid 副本', 'debrid-services', 'debrid', 'Debrid 服务'],
+    ['found button corner', 'browser-files-button-place', 'browser-more', '已找到按钮位置'],
+    ['clear robot check passes', 'search-clear-checks', 'search-providers', '清除人机验证通过记录'],
+    ['site cookies exception', 'browser-site-cookies', 'browser-site-list', '允许来自其他网站的 Cookie'],
+    ['恢复备份的下载', 'backup-restore', 'backup', '从备份恢复'],
+    ['download alerts sound', 'notifications-finished', 'notifications', '下载完成提醒'],
   ];
   for (const [query, id, page, title] of changed) {
     const entry = SETTINGS_INDEX.find((e) => e.id === id);
@@ -107,10 +107,10 @@ async function main() {
     check(`changed setting: ${query} finds ${id} in the top 3`, results.slice(0, 3).some((e) => e.id === id), results.slice(0, 3).map((e) => e.id).join(', '));
     check(`changed setting: ${id} targets the visible row`, !!entry && entry.page === page && entry.title === title && pickAnchor(entry, [rowKey(title)]) === rowKey(title));
   }
-  for (const query of ['ratio', 'ratio limit', 'sharing ratio', 'sharing ratio limit', 'ratio sharing', 'sharing ratios', 'seeding ratio limit']) {
+  for (const query of ['ratio', '比率限制', '分享比率', '分享比率上限', '分享比率', '分享比率', '做种比率上限']) {
     check(query + ' targets the ratio chips, never the duration chips', searchSettings(query)[0]?.id === 'speed-upload-until-shared');
   }
-  for (const query of ['sharing time', 'sharing duration', 'seed time limit']) {
+  for (const query of ['分享时间', '分享时长', '做种时间上限']) {
     check(query + ' targets the duration chips', searchSettings(query)[0]?.id === 'speed-share-for');
   }
   // Render the page with actual copy, service names and conditions. Collect the anchors of the
@@ -157,10 +157,10 @@ async function main() {
       walk(out.default());
       const target = query => anchors.get(pickAnchor(searchSettings(query)[0], [...anchors.keys()])) ?? '';
       check('Premiumize has a reachable target with enabled=' + enabled,
-        searchSettings('premiumize paste api key')[0]?.id === 'debrid-premiumize'
-        && target('premiumize paste api key').includes(enabled ? 'Premiumize' : copy.useDebridTitle)
+        searchSettings('粘贴 Premiumize API 密钥')[0]?.id === 'debrid-premiumize'
+        && target('粘贴 Premiumize API 密钥').includes(enabled ? 'Premiumize' : copy.useDebridTitle)
         && anchors.has(rowKey('Premiumize')) === !!enabled);
-      for (const query of ['check debrid copies', 'debrid copies', 'private copies', 'copies left on service']) {
+      for (const query of ['检查 Debrid 副本', 'debrid copies', '私有副本', '服务上剩余的副本']) {
         const text = target(query);
         check(query + ' never suggests switching Debrid on to check copies',
           !searchSettings(query).some(entry => entry.id === 'debrid-use'));
@@ -169,25 +169,25 @@ async function main() {
       }
     }
   }
-  for (const q of ['save data', 'save mobile data']) {
+  for (const q of ['节省流量', '节省移动数据']) {
     check(q + ' prioritizes Wi-Fi only', searchSettings(q)[0]?.id === 'network-wifi-only');
   }
   for (const q of ['donation', 'donations', 'donate']) {
     check(q + ' prioritizes support', searchSettings(q)[0]?.id === 'about-support-maglev');
   }
-  for (const query of ['sharing duration', 'share duration', 'seeding duration', 'seed duration', 'duration']) {
+  for (const query of ['分享时长', '分享时长', '做种时长', '做种时长', 'duration']) {
     check(query + ' prioritizes the sharing duration control', searchSettings(query)[0]?.id === 'speed-share-for');
   }
-  check('donation reminders prioritizes Reminders', searchSettings('donation reminders')[0]?.id === 'notifications-reminders');
-  check('manual filter update is first', searchSettings('update filters')[0]?.id === 'updates-ad-list');
-  check('seeding time and ratio identify the right limit first', searchSettings('seeding time')[0]?.id === 'speed-share-for' && searchSettings('seeding ratio')[0]?.id === 'speed-upload-until-shared');
-  check('stop using my data finds the Wi-Fi only switch', searchSettings('stop using my data').slice(0, 3).some((e) => e.id === 'network-wifi-only'));
-  check('manual tracker update outranks automatic checks', searchSettings('update trackers')[0]?.id === 'updates-sources');
-  check('password undo falls back to its section when the conditional row is absent', pickAnchor(SETTINGS_INDEX.find((e) => e.id === 'passwords-undo') ?? { title: '' }, [sectionKey('Saved in Maglev')]) === sectionKey('Saved in Maglev'));
-  check('nested password and reminder targets exist on their actual pages', read('app/settings/browser-privacy.tsx').includes('title="Clear browsing data"') && read('components/browser/ClearHistorySheet.tsx').includes('data.passwords') && read('app/settings/notifications.tsx').includes('title="Reminders"'));
+  check('donation reminders prioritizes Reminders', searchSettings('捐赠提醒')[0]?.id === 'notifications-reminders');
+  check('manual filter update is first', searchSettings('更新过滤器')[0]?.id === 'updates-ad-list');
+  check('seeding time and ratio identify the right limit first', searchSettings('做种时间')[0]?.id === 'speed-share-for' && searchSettings('做种比率')[0]?.id === 'speed-upload-until-shared');
+  check('stop using my data finds the Wi-Fi only switch', searchSettings('停止使用我的流量').slice(0, 3).some((e) => e.id === 'network-wifi-only'));
+  check('manual tracker update outranks automatic checks', searchSettings('更新追踪器')[0]?.id === 'updates-sources');
+  check('password undo falls back to its section when the conditional row is absent', pickAnchor(SETTINGS_INDEX.find((e) => e.id === 'passwords-undo') ?? { title: '' }, [sectionKey('保存在 Maglev 中')]) === sectionKey('保存在 Maglev 中'));
+  check('nested password and reminder targets exist on their actual pages', read('app/settings/browser-privacy.tsx').includes('title="清除浏览数据"') && read('components/browser/ClearHistorySheet.tsx').includes('data.passwords') && read('app/settings/notifications.tsx').includes('title="提醒"'));
 
-  for (const q of ['reminders', 'news', 'reddit', 'star', 'sponsor', 'tips', 'release notes']) {
-    check(q + ' finds the Reminders switch', searchSettings(q).some(e => e.page === 'notifications' && e.title === 'Reminders'));
+  for (const q of ['reminders', 'news', 'reddit', 'star', 'sponsor', 'tips', '更新日志']) {
+    check(q + ' finds the Reminders switch', searchSettings(q).some(e => e.page === 'notifications' && e.title === '提醒'));
   }
   const ids1 = searchSettings("wifi").map((e) => e.id);
   const ids2 = searchSettings("Wi-Fi").map((e) => e.id);
@@ -218,10 +218,10 @@ async function main() {
   check("'   ' returns []", searchSettings("   ").length === 0);
   check("'zzzz' returns []", searchSettings("zzzz").length === 0);
   check("results are capped at 30", searchSettings("e").length <= 30);
-  const redirectToggle = searchSettings("Block automatic redirects")[0];
+  const redirectToggle = searchSettings("阻止自动跳转")[0];
   check(
     "the exact redirect switch label opens the site manager",
-    redirectToggle?.title === "Block automatic redirects" && redirectToggle.page === "browser-site-list",
+    redirectToggle?.title === "阻止自动跳转" && redirectToggle.page === "browser-site-list",
     redirectToggle ? redirectToggle.title + " / " + redirectToggle.page : "no result",
   );
 
@@ -263,8 +263,8 @@ async function main() {
     top("download over wifi only").join(","),
   );
   check(
-    "stop words: 'stop using my data' finds a data setting",
-    searchSettings("stop using my data").length >= 1,
+    "stop words: '停止使用我的流量' finds a data setting",
+    searchSettings("停止使用我的流量").length >= 1,
   );
   check(
     "stop words: all-filler query 'on' still returns results",
@@ -300,9 +300,9 @@ async function main() {
     top("wi fi").join(","),
   );
   check(
-    "short words: 'share on 4g' finds Share on mobile data",
-    top("share on 4g")[0] === "network-share-mobile",
-    top("share on 4g").join(","),
+    "short words: '在 4G 上分享' finds Share on mobile data",
+    top("在 4G 上分享")[0] === "network-share-mobile",
+    top("在 4G 上分享").join(","),
   );
   check(
     "short words: 'ads' finds Ad blocking in top 3, and no Downloads row (3 letters match word starts only)",
@@ -348,7 +348,7 @@ async function main() {
     },
     {
       id: "exact",
-      title: "Other",
+      title: "其他",
       page: "p",
       pageTitle: "P",
       keywords: ["wifi"],
@@ -361,19 +361,19 @@ async function main() {
   check(
     "typo: 4-letter word with one substitution matches",
     searchSettings("nafe", [
-      { id: "x", title: "Name", page: "p", pageTitle: "P", keywords: [] },
+      { id: "x", title: "名称", page: "p", pageTitle: "P", keywords: [] },
     ]).length === 1,
   );
   check(
     "typo: transposed letters match (adjacent swap)",
     searchSettings("nmae", [
-      { id: "x", title: "Name", page: "p", pageTitle: "P", keywords: [] },
+      { id: "x", title: "名称", page: "p", pageTitle: "P", keywords: [] },
     ]).length === 1,
   );
   check(
     "typo: two edits do not match",
     searchSettings("nxxe", [
-      { id: "x", title: "Name", page: "p", pageTitle: "P", keywords: [] },
+      { id: "x", title: "名称", page: "p", pageTitle: "P", keywords: [] },
     ]).length === 0,
   );
 
@@ -399,7 +399,7 @@ async function main() {
     searchSettings("wifi network", rankIndex)[0].id === "title2",
   );
   const tierIndex = [
-    { id: "place", title: "Zed", page: "p", pageTitle: "Speed", keywords: [] },
+    { id: "place", title: "Zed", page: "p", pageTitle: "速度", keywords: [] },
     { id: "kw", title: "Zed", page: "p", pageTitle: "P", keywords: ["speed"] },
     {
       id: "contains",
@@ -410,7 +410,7 @@ async function main() {
     },
     {
       id: "start",
-      title: "Speed limit",
+      title: "速度限制",
       page: "p",
       pageTitle: "P",
       keywords: [],
@@ -430,9 +430,9 @@ async function main() {
     top("clear history", 2).join(","),
   );
   check(
-    "rank: 'upload speed' puts Upload limit first",
-    top("upload speed")[0] === "speed-upload-limit",
-    top("upload speed", 2).join(","),
+    "rank: '上传速度' puts Upload limit first",
+    top("上传速度")[0] === "speed-upload-limit",
+    top("上传速度", 2).join(","),
   );
   check(
     "rank: 'limit speed' puts a speed limit row first",
@@ -444,14 +444,14 @@ async function main() {
 
   // Synonyms from the search eval (keywords must be plausible for the setting).
   check(
-    "synonym: 'sd card' finds the download folder",
-    top("sd card", 2).includes("storage-folder"),
-    top("sd card", 2).join(","),
+    "synonym: 'SD 卡' finds the download folder",
+    top("SD 卡", 2).includes("storage-folder"),
+    top("SD 卡", 2).join(","),
   );
   check(
-    "synonym: 'port forwarding' finds UPnP",
-    top("port forwarding", 3).includes("network-upnp"),
-    top("port forwarding", 3).join(","),
+    "synonym: '端口转发' finds UPnP",
+    top("端口转发", 3).includes("network-upnp"),
+    top("端口转发", 3).join(","),
   );
   check(
     "synonym: 'start on boot' finds resume after restart",
@@ -459,9 +459,9 @@ async function main() {
     top("start on boot", 3).join(","),
   );
   check(
-    "synonym: 'porn sites' finds adult sources",
-    top("porn sites", 3).includes("search-adult"),
-    top("porn sites", 3).join(","),
+    "synonym: '色情网站' finds adult sources",
+    top("色情网站", 3).includes("search-adult"),
+    top("色情网站", 3).join(","),
   );
   check(
     "synonym: 'only at night' finds night downloads",
@@ -474,16 +474,16 @@ async function main() {
     top("notify me when done", 3).join(","),
   );
   check(
-    "synonym: 'change font' finds Font",
-    top("change font")[0] === "appearance-font",
-    top("change font").join(","),
+    "synonym: '更换字体' finds Font",
+    top("更换字体")[0] === "appearance-font",
+    top("更换字体").join(","),
   );
   check(
-    "synonym: 'stop using data' finds Wi-Fi only or Share on mobile data",
-    top("stop using data", 3).some((id) =>
+    "synonym: '停止使用流量' finds Wi-Fi only or Share on mobile data",
+    top("停止使用流量", 3).some((id) =>
       ["network-wifi-only", "network-share-mobile"].includes(id),
     ),
-    top("stop using data", 3).join(","),
+    top("停止使用流量", 3).join(","),
   );
   check(
     "negative: 'keep screen on' finds nothing",
@@ -494,9 +494,9 @@ async function main() {
     searchSettings("bitcoin wallet").length === 0,
   );
   check(
-    "'App version' entry is not on About (it is a footer there)",
+    "'应用版本' entry is not on About (it is a footer there)",
     !SETTINGS_INDEX.some(
-      (e) => e.page === "about" && e.title === "App version",
+      (e) => e.page === "about" && e.title === "应用版本",
     ),
   );
   const ssid = searchSettings("wifi");
@@ -512,8 +512,8 @@ async function main() {
     !settingsTab.includes("persistentScrollbar"),
   );
   check(
-    "settings.tsx contains 'Search sources'",
-    settingsTab.includes("Search sources"),
+    "settings.tsx contains '搜索源'",
+    settingsTab.includes("搜索源"),
   );
   check(
     "settings.tsx routes to 'updates'",
@@ -597,17 +597,17 @@ async function main() {
     ),
   );
   for (const t of [
-    "Hide from gallery",
-    "Ask about copied links",
-    "Parts per download",
-    "Video stream parts at once",
-    "Retry failed downloads",
-    "Retry with no limit",
-    "Read the license",
-    "Built with",
-    "Open-source license",
-    "Release notes",
-    "Source code on GitHub",
+    "从图库隐藏",
+    "询问复制的链接",
+    "每个下载的分片数",
+    "视频串流同时分片数",
+    "重试失败的下载",
+    "无限次重试",
+    "查看许可证",
+    "技术栈",
+    "开源许可证",
+    "更新日志",
+    "GitHub 上的源代码",
   ]) {
     check(`index has "${t}"`, SETTINGS_INDEX.some((e) => e.title === t));
   }
@@ -616,13 +616,13 @@ async function main() {
   for (const [q, id] of [
     ["swipe", "appearance-swipe-actions"],
     ["swipe to remove a download", "appearance-swipe-actions"],
-    ["file icon", "appearance-file-icons"],
+    ["文件图标", "appearance-file-icons"],
     ["file type icons", "appearance-file-icons"],
-    ["tab names", "appearance-tab-names"],
-    ["hide labels", "appearance-tab-names"],
-    ["icons only", "appearance-tab-names"],
-    ["bottom bar", "appearance-tab-names"],
-    ["smaller navigation bar", "appearance-tab-names"],
+    ["标签名称", "appearance-tab-names"],
+    ["隐藏文字", "appearance-tab-names"],
+    ["仅图标", "appearance-tab-names"],
+    ["底部栏", "appearance-tab-names"],
+    ["缩小导航栏", "appearance-tab-names"],
     ["backup stats", "backup-include-stats"],
     ["export statistics", "backup-include-stats"],
   ]) {
@@ -637,46 +637,46 @@ async function main() {
   for (const [q, id] of [
     ["update", "updates-check"],
     ["incognito", "browser-private-browsing"],
-    ["sign out", "video-sites-sign-in"],
-    ["log out", "video-sites-sign-in"],
+    ["退出登录", "video-sites-sign-in"],
+    ["退出登录", "video-sites-sign-in"],
     ["background", "notifications-progress"],
-    ["stop seeding", "speed-stop-when-done"],
-    ["stop uploading", "speed-share-for"],
+    ["停止做种", "speed-stop-when-done"],
+    ["停止上传", "speed-share-for"],
     ["language app", "subtitles-languages"],
-    ["sound quality", "video-sites-audio-quality"],
-    ["audio quality", "video-sites-audio-quality"],
+    ["音质", "video-sites-audio-quality"],
+    ["音频质量", "video-sites-audio-quality"],
     ["mp3", "video-sites-audio-format"],
     ["format", "video-sites-audio-format"],
     ["stats", "stats-open"],
-    ["forget stats", "stats-forget"],
-    ["year in review", "stats-year-ticket"],
-    ["clear cookies", "browser-clear-data"],
+    ["忘记统计", "stats-forget"],
+    ["年度回顾", "stats-year-ticket"],
+    ["清除 Cookie", "browser-clear-data"],
     ["cookies", "browser-block-cookies"],
-    ["change link", "tips-open"],
-    ["expired link", "tips-open"],
-    ["sort downloads", "storage-sort-by-type"],
-    ["organise files", "storage-sort-by-type"],
-    ["best quality", "video-sites-quality"],
-    ["ask each time", "video-sites-quality"],
-    ["always ask", "video-sites-quality"],
-    ["preferred quality", "video-sites-quality"],
+    ["更换链接", "tips-open"],
+    ["链接已过期", "tips-open"],
+    ["整理下载", "storage-sort-by-type"],
+    ["整理文件", "storage-sort-by-type"],
+    ["最佳质量", "video-sites-quality"],
+    ["每次询问", "video-sites-quality"],
+    ["总是询问", "video-sites-quality"],
+    ["首选质量", "video-sites-quality"],
     ["vibrate", "appearance-vibration"],
     ["vibration", "appearance-vibration"],
     ["notification vibration", "notifications-finished"],
-    ["auto retry", "downloads-retry"],
+    ["自动重试", "downloads-retry"],
     ["folder", "storage-folder"],
-    ["where do downloads go", "storage-folder"],
-    ["sign in", "video-sites-sign-in"],
-    ["how many at once", "speed-active-downloads"],
+    ["下载保存到哪", "storage-folder"],
+    ["登录", "video-sites-sign-in"],
+    ["同时几个", "speed-active-downloads"],
     ["port", "network-port"],
     ["cookies.txt", "video-sites-sign-in-other"],
-    ["download saves", "video-sites-type"],
-    ["site choices", "browser-keep-private-site-choices"],
-    ["video site reader", "video-sites-helper"],
+    ["下载保存", "video-sites-type"],
+    ["站点选择", "browser-keep-private-site-choices"],
+    ["视频网站解析", "video-sites-helper"],
     ["yt-dlp", "video-sites-helper"],
     ["youtube not working", "video-sites-keep-working"],
-    ["block listed ips", "network-ip-blocklist"],
-    ["clear site checks", "search-clear-checks"],
+    ["屏蔽列表中的 IP", "network-ip-blocklist"],
+    ["清除站点验证", "search-clear-checks"],
     ["source refuses maglev", "search-clear-checks"],
     ["stop waiting for peers", "speed-peer-timeout"],
   ]) {
@@ -700,13 +700,13 @@ async function main() {
 
   // Moved, renamed and merged rows: the index points at the page that shows them, under the visible label.
   for (const [id, page, title] of [
-    ["video-sites-keep-working", "video-sites", "Update automatically"],
-    ["video-sites-update-mobile", "video-sites", "Update on mobile data"],
-    ["video-sites-helper", "video-sites", "Video reader"],
-    ["video-sites-type", "video-sites", "Save as"],
-    ["browser-hide-small", "browser-more", "Hide small files in Found"],
-    ["browser-https-first", "browser-more", "Use https when possible"],
-    ["browser-keep-private-site-choices", "browser-privacy", "Keep pop-up and ad choices from private tabs"],
+    ["video-sites-keep-working", "video-sites", "自动更新"],
+    ["video-sites-update-mobile", "video-sites", "在移动数据下更新"],
+    ["video-sites-helper", "video-sites", "视频解析器"],
+    ["video-sites-type", "video-sites", "保存为"],
+    ["browser-hide-small", "browser-more", "在已找到中隐藏小文件"],
+    ["browser-https-first", "browser-more", "尽可能使用 https"],
+    ["browser-keep-private-site-choices", "browser-privacy", "保留无痕标签页中的弹窗和广告选择"],
   ]) {
     const entry = SETTINGS_INDEX.find((x) => x.id === id);
     check(`entry ${id} is "${title}" on ${page}`, !!entry && entry.page === page && entry.title === title, entry && `${entry.page} / ${entry.title}`);
@@ -718,7 +718,7 @@ async function main() {
     /historyCopy\.settings\.private\}[\s\S]{0,400}historyCopy\.settings\.keepSiteChoices\}[\s\S]{0,300}disabled=\{!prefs\.privateBrowsing\}/.test(read("app/settings/browser-privacy.tsx")),
   );
   const home = read("app/(tabs)/settings.tsx");
-  check("Settings home: Browser has its own icon and sits outside Network and power", /icon: 'browser', title: 'Browser'/.test(home) && !/networkRows[\s\S]{0,400}title: 'Browser'/.test(home));
+  check("Settings home: Browser has its own icon and sits outside Network and power", /icon: 'browser', title: '浏览器'/.test(home) && !/networkRows[\s\S]{0,400}title: '浏览器'/.test(home));
 
   if (failed > 0) {
     console.error(`\n${failed} check(s) failed`);

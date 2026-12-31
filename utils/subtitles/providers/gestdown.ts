@@ -10,12 +10,12 @@ export const ID = 'gestdown';
 
 /** Maglev language code -> Gestdown's language name (Addic7ed labels). */
 const NAMES: Record<string, string> = {
-  ar: 'Arabic', az: 'Azerbaijani', bn: 'Bengali', bs: 'Bosnian', bg: 'Bulgarian', ca: 'Català', cs: 'Czech', da: 'Danish',
-  de: 'German', el: 'Greek', en: 'English', eu: 'Euskera', fa: 'Persian', fi: 'Finnish', fr: 'French', gl: 'Galego',
-  he: 'Hebrew', hr: 'Croatian', hu: 'Hungarian', hy: 'Armenian', id: 'Indonesian', it: 'Italian', ja: 'Japanese',
-  ko: 'Korean', mk: 'Macedonian', ms: 'Malay', nl: 'Dutch', no: 'Norwegian', pl: 'Polish', pt: 'Portuguese',
-  'pt-BR': 'Portuguese (Brazilian)', ro: 'Romanian', ru: 'Russian', sk: 'Slovak', sl: 'Slovenian', es: 'Spanish',
-  sq: 'Albanian', sr: 'Serbian', sv: 'Swedish', th: 'Thai', tr: 'Turkish', uk: 'Ukrainian', vi: 'Vietnamese',
+  ar: '阿拉伯语', az: '阿塞拜疆语', bn: '孟加拉语', bs: '波斯尼亚语', bg: '保加利亚语', ca: 'Català', cs: '捷克语', da: '丹麦语',
+  de: '德语', el: '希腊语', en: '英语', eu: '巴斯克语', fa: '波斯语', fi: '芬兰语', fr: '法语', gl: '加利西亚语',
+  he: '希伯来语', hr: '克罗地亚语', hu: '匈牙利语', hy: '亚美尼亚语', id: '印度尼西亚语', it: '意大利语', ja: '日语',
+  ko: '韩语', mk: '马其顿语', ms: '马来语', nl: '荷兰语', no: '挪威语', pl: '波兰语', pt: '葡萄牙语',
+  'pt-BR': 'Portuguese (Brazilian)', ro: '罗马尼亚语', ru: '俄语', sk: '斯洛伐克语', sl: '斯洛文尼亚语', es: '西班牙语',
+  sq: '阿尔巴尼亚语', sr: '塞尔维亚语', sv: '瑞典语', th: '泰语', tr: '土耳其语', uk: '乌克兰语', vi: '越南语',
   'zh-CN': 'Chinese (Simplified)',
 };
 const CODE_OF = new Map(Object.entries(NAMES).map(([code, name]) => [name, code]));
@@ -155,7 +155,7 @@ export const gestdown: SubtitleProvider = {
   },
   async download(c: SubtitleCandidate, ctx: SubtitleContext) {
     const url = downloadUrl(ctx.baseUrl, c.id);
-    if (!url) throw new ProviderError('parse', 'Bad subtitle id');
+    if (!url) throw new ProviderError('parse', '字幕 ID 无效');
     const { bytes } = await httpBytes(url, { signal: ctx.signal });
     return toPayload(bytes, c.language);
   },

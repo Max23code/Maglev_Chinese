@@ -120,14 +120,14 @@ export function ResultPreviewSheet({ result, onClose, onAdd, onOpenInBrowser, li
   const kept = useRef({ result, linkKind });
   if (result) kept.current = { result, linkKind };
   const { result: shown, linkKind: shownKind } = kept.current;
-  const noun = shownKind === 'file' ? 'link' : 'magnet link';
+  const noun = shownKind === 'file' ? 'link' : '磁力链接';
   const hint = shown ? sharingHint(shown.seeders) : null;
   const lines: [string, string][] = shown
     ? [
-        ['Size', shown.sizeBytes ? formatBytes(shown.sizeBytes) : 'Unknown'],
-        ['People', sharingWords(shown.seeders, shown.leechers)],
-        ['Source', shown.via],
-        ['Added', shown.age ? `${shown.age} ago` : 'Unknown'],
+        ['大小', shown.sizeBytes ? formatBytes(shown.sizeBytes) : '未知'],
+        ['人数', sharingWords(shown.seeders, shown.leechers)],
+        ['源', shown.via],
+        ['添加时间', shown.age ? `${shown.age} ago` : '未知'],
       ]
     : [];
   return (
@@ -145,25 +145,25 @@ export function ResultPreviewSheet({ result, onClose, onAdd, onOpenInBrowser, li
             {shownKind ? (
               <>
                 <View style={styles.cell}>
-                  <Button label="Share" icon="share" variant="secondary" fullWidth stacked loading={busy === 'share' && slow} disabled={!!busy && busy !== 'share'} accessibilityLabel={`Share ${noun}`} onPress={() => void run('share')} />
+                  <Button label="分享" icon="share" variant="secondary" fullWidth stacked loading={busy === 'share' && slow} disabled={!!busy && busy !== 'share'} accessibilityLabel={`Share ${noun}`} onPress={() => void run('share')} />
                 </View>
                 <View style={styles.cell}>
-                  <Button label="Copy" icon={copiedNow ? 'check' : 'copy'} variant="secondary" fullWidth stacked loading={busy === 'copy' && slow} disabled={!!busy && busy !== 'copy'} accessibilityLabel={`Copy ${noun}`} onPress={() => void run('copy')} />
+                  <Button label="复制" icon={copiedNow ? 'check' : 'copy'} variant="secondary" fullWidth stacked loading={busy === 'copy' && slow} disabled={!!busy && busy !== 'copy'} accessibilityLabel={`Copy ${noun}`} onPress={() => void run('copy')} />
                 </View>
               </>
             ) : null}
             {shown?.detailUrl ? (
               <View style={styles.cell}>
-                <Button label="Open page" icon="network" variant="secondary" fullWidth stacked accessibilityLabel="Open source page in browser" onPress={onOpenInBrowser} />
+                <Button label="打开页面" icon="network" variant="secondary" fullWidth stacked accessibilityLabel="在浏览器中打开源页面" onPress={onOpenInBrowser} />
               </View>
             ) : null}
           </View>
         ) : null}
-        {busy && slow ? <Text style={styles.note}>Getting the {noun}…</Text> : failure && (!shownKind || failure === 'unavailable') ? <Text style={styles.fail}>This result has no public link to share.</Text>
-          : failure === 'retry' ? <Text style={styles.fail}>Couldn't get the {noun}. Try again.</Text> : null}
+        {busy && slow ? <Text style={styles.note}>正在获取{noun}…</Text> : failure && (!shownKind || failure === 'unavailable') ? <Text style={styles.fail}>此结果没有可分享的公开链接。</Text>
+          : failure === 'retry' ? <Text style={styles.fail}>无法获取{noun}。请重试。</Text> : null}
         <ButtonPair>
-          <Button label={shown?.added ? 'Already added' : 'Add'} icon="download" fullWidth disabled={shown?.added} onPress={onAdd} />
-          <Button label="Close" variant="secondary" fullWidth onPress={onClose} />
+          <Button label={shown?.added ? '已添加' : '添加'} icon="download" fullWidth disabled={shown?.added} onPress={onAdd} />
+          <Button label="关闭" variant="secondary" fullWidth onPress={onClose} />
         </ButtonPair>
       </View>
     </Sheet>

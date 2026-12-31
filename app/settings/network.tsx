@@ -23,25 +23,25 @@ export default function NetworkSettings() {
   );
 
   return (
-    <SettingsPage title="Network">
+    <SettingsPage title="网络">
       <Stack.Screen options={{ headerShown: false }} />
       <Restart />
 
       <Card>
         <ListRow
-          title="Wi-Fi only"
-          subtitle="Pause downloads on mobile data."
-          accessory={sw('Wi-Fi only', n.wifiOnly, (v) => set({ wifiOnly: v }))}
+          title="仅 Wi-Fi"
+          subtitle="使用移动数据时暂停下载。"
+          accessory={sw('仅 Wi-Fi', n.wifiOnly, (v) => set({ wifiOnly: v }))}
         />
         <ListRow
-          title="Share on mobile data"
-          subtitle="Off: finished torrents stop uploading until you're on Wi-Fi."
-          accessory={sw('Share on mobile data', n.seedOnMobileData, (v) => set({ seedOnMobileData: v }))}
+          title="使用移动数据分享"
+          subtitle="关闭：已完成的种子会停止上传，直到连接 Wi-Fi。"
+          accessory={sw('使用移动数据分享', n.seedOnMobileData, (v) => set({ seedOnMobileData: v }))}
         />
         <ListRow
-          title="Only download over a VPN"
-          subtitle="Pauses when no VPN is connected."
-          accessory={sw('Only download over a VPN', n.vpnOnly, (v) => set({ vpnOnly: v }))}
+          title="仅通过 VPN 下载"
+          subtitle="未连接 VPN 时暂停。"
+          accessory={sw('仅通过 VPN 下载', n.vpnOnly, (v) => set({ vpnOnly: v }))}
         />
       </Card>
 

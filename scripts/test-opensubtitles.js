@@ -5,7 +5,7 @@
  *    no moviehash for typed or incomplete files, consent + key gate)
  *  - Secure storage isolation (key/token stay in SecretStore; passwords are never stored)
  *  - REST v1 query parameters across movies, episodes, season packs, anime, IMDb/TMDB ids, typed names
- *  - Tagging (`moviehash_match` -> `hash` / "Fits this file", `release`, `title`) & cross-provider merge
+ *  - Tagging (`moviehash_match` -> `hash` / "匹配此文件", `release`, `title`) & cross-provider merge
  *  - Error recovery (`401`/`403` key revocation, `406` quota exhaustion, `429` rate limit)
  */
 const fs = require('fs');
@@ -80,7 +80,7 @@ function makeMemoryStores() {
   console.log('\nopensubtitlesPrefs & secrets isolation');
   const mem = makeMemoryStores();
   const store = P.createOpenSubtitlesPrefsStore(mem.kv, mem.secrets);
-  check('unconfigured status reads Add OpenSubtitles', P.openSubtitlesStatus(store.get(), false, now).title === 'Add OpenSubtitles');
+  check('unconfigured status reads Add OpenSubtitles', P.openSubtitlesStatus(store.get(), false, now).title === '添加 OpenSubtitles');
 
   await store.saveTestedKey('secret_api_key_123', { limit: 5, remaining: 5 });
   check('API key stays only in SecretStore, never in KV JSON', mem.secretData.get(P.OPENSUBTITLES_API_KEY_SECRET) === 'secret_api_key_123' && !String(mem.kvData.get(P.OPENSUBTITLES_KV_KEY)).includes('secret_api_key_123'));
@@ -91,7 +91,7 @@ function makeMemoryStores() {
     baseUrl: OS.normalizeApiBaseUrl('vip-api.opensubtitles.com'),
     limit: 20,
     remaining: 17,
-    userLevel: 'Free',
+    userLevel: '免费',
   });
   check('token stays only in SecretStore and status shows 17 of 20', mem.secretData.get(P.OPENSUBTITLES_TOKEN_SECRET) === 'jwt_token_xyz' && !String(mem.kvData.get(P.OPENSUBTITLES_KV_KEY)).includes('jwt_token_xyz') && P.openSubtitlesStatus(store.get(), true, now).line === 'Connected · 17 of 20 left today');
 
@@ -166,7 +166,7 @@ function makeMemoryStores() {
     hearingImpaired: 'both',
   });
   const merged = Sheet.mergeRows(ranked);
-  check('hash copy leads merged row ("Fits this file") while keeping sibling source as fallback', merged[0].group === 'fits' && merged[0].sources[0].providerId === 'opensubtitles' && merged[0].sources[1].providerId === 'podnapisi');
+  check('hash copy leads merged row ("匹配此文件") while keeping sibling source as fallback', merged[0].group === 'fits' && merged[0].sources[0].providerId === 'opensubtitles' && merged[0].sources[1].providerId === 'podnapisi');
 
   // Mock fetch provider end-to-end: search headers, download 200 quota tracking, 406 pre-flight block on next episode, 401 revoke.
   let consent = true;
@@ -251,13 +251,13 @@ function makeMemoryStores() {
     fetchFn: async (url) => {
       if (String(url).endsWith('/login')) {
         return new Response(
-          JSON.stringify({ token: 'tok20', base_url: 'vip-api.opensubtitles.com', user: { allowed_downloads: 20, level: 'Free' } }),
+          JSON.stringify({ token: 'tok20', base_url: 'vip-api.opensubtitles.com', user: { allowed_downloads: 20, level: '免费' } }),
           { status: 200, headers: { 'content-type': 'application/json' } },
         );
       }
       if (String(url).endsWith('/infos/user')) {
         return new Response(
-          JSON.stringify({ data: { allowed_downloads: 20, remaining_downloads: 18, reset_time_utc: new Date(now + 7200_000).toISOString(), level: 'Free' } }),
+          JSON.stringify({ data: { allowed_downloads: 20, remaining_downloads: 18, reset_time_utc: new Date(now + 7200_000).toISOString(), level: '免费' } }),
           { status: 200, headers: { 'content-type': 'application/json' } },
         );
       }
@@ -287,9 +287,9 @@ function makeMemoryStores() {
     baseUrl: 'https://api.opensubtitles.com/api/v1',
     limit: 20,
     remaining: null,
-    userLevel: 'Free',
+    userLevel: '免费',
   });
-  check('LOGIN_OK with remaining=null never retains anonymous 0/exhausted', stNoRem.allowance === 'unknown' && stNoRem.remaining === null && M.canDownloadOpenSubtitles(stNoRem, { consentAccepted: true, sourceEnabled: true, now }));
+  check('LOGIN_OK with remaining=null never retains anonymous 0/exhausted', stNoRem.allowance === '未知' && stNoRem.remaining === null && M.canDownloadOpenSubtitles(stNoRem, { consentAccepted: true, sourceEnabled: true, now }));
 
   // 2. P2: replacing a key clears previous login token/account, whereas re-checking keeps valid login & exhausted resetAt.
   const futureReset = now + 5400_000;

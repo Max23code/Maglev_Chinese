@@ -86,7 +86,7 @@ async function main() {
   check('week: weekend flags Sat and Sun', bw[5].weekend && bw[6].weekend && !bw[0].weekend);
   check('week: labels are days', bw[1].label === 'Tue, Nov 10', bw[1].label);
   const bnow = I.bucketsFor(wk, daily, today);
-  check('this week: today is current and labelled Today', bnow[0].current && bnow[0].label === 'Today');
+  check('this week: today is current and labelled Today', bnow[0].current && bnow[0].label === '今天');
   check('this week: days after today are future', bnow.slice(1).every((b) => b.future) && !bnow[0].future);
   const bm = I.bucketsFor(mo, daily, today);
   check('month: one bucket per day', bm.length === 30);
@@ -97,12 +97,12 @@ async function main() {
   check('year: 53 buckets in 2026', by.length === 53, String(by.length));
   check('year: a week holds only its year', by[0].downloaded === 1 * GB);
   const cur = by.findIndex((b) => b.current);
-  check('year: this week labelled This week, last week Last week', by[cur].label === 'This week' && by[cur - 1].label === 'Last week');
+  check('year: this week labelled This week, last week Last week', by[cur].label === '本周' && by[cur - 1].label === '上周');
   check('year: an older week is a span', by[cur - 2].label === 'Nov 2–8', by[cur - 2].label);
   check('span across months', F.spanLabel(N('2026-10-26'), N('2026-11-01')) === 'Oct 26–Nov 1');
   // The All-time readout once showed the raw month key ("2026-12 · so far · busiest month").
   check('all time: a month building is named, with its year only before this one',
-    I.monthSpanLabelOf(N('2026-11-01'), N('2026-11-30'), today) === 'November' && I.monthSpanLabelOf(N('2025-12-01'), N('2025-12-31'), today) === 'December 2025' &&
+    I.monthSpanLabelOf(N('2026-11-01'), N('2026-11-30'), today) === '11月' && I.monthSpanLabelOf(N('2025-12-01'), N('2025-12-31'), today) === 'December 2025' &&
     I.monthSpanLabelOf(N('2026-10-01'), N('2026-12-31'), today) === 'Oct–Dec 2026' && I.monthSpanLabelOf(N('2025-11-01'), N('2026-01-31'), today) === 'Nov 2025–Jan 2026' &&
     /label: monthSpanLabelOf\(a, b, today\)/.test(read('utils/stats/slice.ts')));
   // The empty readout once read "Nothing downloaded in This week", built from the capitalised title.
@@ -149,11 +149,11 @@ async function main() {
   const cat = (id, category, gb) => rec(id, { category, sessionBytes: gb * GB });
   const roll = I.categoryRollup([cat('1', 'movies', 32), cat('2', 'tv', 22), cat('3', 'apps', 16), cat('4', 'anime', 12), cat('5', 'books', 8), cat('6', null, 6), cat('7', 'other', 4)]);
   check('top three named categories', eq(roll.top.map((r) => r.key), ['movies', 'tv', 'apps']));
-  check('labels are plain', eq(roll.top.map((r) => r.label), ['Movies', 'TV', 'Apps']));
-  check('Other is everything else plus unsorted', roll.other && roll.other.bytes === 30 * GB && roll.other.label === 'Other');
+  check('labels are plain', eq(roll.top.map((r) => r.label), ['电影', 'TV', '应用']));
+  check('Other is everything else plus unsorted', roll.other && roll.other.bytes === 30 * GB && roll.other.label === '其他');
   check('percentages add to 100', roll.top.reduce((a, r) => a + r.pct, 0) + roll.other.pct === 100);
   check('headline share', roll.top[0].pct === 32);
-  check('the full split keeps every category and Unsorted', roll.all.length === 6 && roll.all[roll.all.length - 1].label === 'Unsorted' && roll.all[roll.all.length - 1].bytes === 10 * GB);
+  check('the full split keeps every category and Unsorted', roll.all.length === 6 && roll.all[roll.all.length - 1].label === '未分类' && roll.all[roll.all.length - 1].bytes === 10 * GB);
   const two = I.categoryRollup([cat('1', 'movies', 3), cat('2', 'tv', 1)]);
   check('no Other row when nothing is left over', two.other === null && two.top.length === 2);
   check('empty rollup', eq(I.categoryRollup([]), { top: [], other: null, all: [], total: 0 }));
@@ -227,43 +227,43 @@ async function main() {
   console.log('labels');
   check('title: year', F.rangeTitle(yr, today) === '2026');
   check('title: month', F.rangeTitle(mo, today) === 'November 2026');
-  check('title: this week', F.rangeTitle(wk, today) === 'This week');
-  check('title: last week', F.rangeTitle(wk2, today) === 'Last week');
+  check('title: this week', F.rangeTitle(wk, today) === '本周');
+  check('title: last week', F.rangeTitle(wk2, today) === '上周');
   check('title: older week', F.rangeTitle(I.rangeOf('week', N('2026-11-03')), today) === 'Nov 2–8');
   check('caption: this year', F.rangeCaption(yr, today) === 'downloaded this year');
   check('caption: past year', F.rangeCaption(I.stepRange(yr, -1), today) === 'downloaded in 2025');
-  check('caption: this week so far', F.rangeCaption(wk, today) === 'downloaded this week so far');
+  check('caption: this week so far', F.rangeCaption(wk, today) === '本周至今已下载');
   check('caption: last week', F.rangeCaption(wk2, today) === 'downloaded last week');
   check('caption: past month this year', F.rangeCaption(I.rangeOf('month', N('2026-10-03')), today) === 'downloaded in October');
   check('caption: past month last year', F.rangeCaption(I.rangeOf('month', N('2025-10-03')), today) === 'downloaded in October 2025');
-  check('period phrase', F.periodPhrase(mo, today) === 'this month' && F.periodPhrase(I.rangeOf('week', N('2026-11-03')), today) === 'that week');
-  check('category label', F.categoryLabel('tv') === 'TV' && F.categoryLabel('movies') === 'Movies');
-  check('source label groups search providers', F.sourceLabel('x1337') === 'search' && F.sourceLabel('link') === 'links' && F.sourceLabel('share') === 'shared to Maglev');
+  check('period phrase', F.periodPhrase(mo, today) === '本月' && F.periodPhrase(I.rangeOf('week', N('2026-11-03')), today) === '那一周');
+  check('category label', F.categoryLabel('tv') === 'TV' && F.categoryLabel('movies') === '电影');
+  check('source label groups search providers', F.sourceLabel('x1337') === 'search' && F.sourceLabel('link') === 'links' && F.sourceLabel('share') === '分享至 Maglev');
   check('readout of a bucket', F.bucketReadout({ downloaded: 9 * GB, finished: 3, failed: 1, cancelled: 0, future: false }) === '9.0 GB · 3 finished · 1 failed');
-  check('readout of an empty bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: false }) === 'Nothing downloaded');
-  check('readout of a future bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: true }) === 'Not here yet');
+  check('readout of an empty bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: false }) === '没有下载');
+  check('readout of a future bucket', F.bucketReadout({ downloaded: 0, finished: 0, failed: 0, cancelled: 0, future: true }) === '暂无');
 
   console.log('timing');
   check('done lead with timing', F.doneLead(161, 1700000000) === 'Done in 2 min 41 s');
-  check('done lead without timing (before 0.26)', F.doneLead(0, 0) === 'Done' && F.doneLead(undefined, undefined) === 'Done' && F.doneLead(120, 0) === 'Done');
+  check('done lead without timing (before 0.26)', F.doneLead(0, 0) === '完成' && F.doneLead(undefined, undefined) === '完成' && F.doneLead(120, 0) === '完成');
   const NOW = Date.UTC(2026, 10, 16, 14, 32);
   check('when: today', F.whenLabel(Date.UTC(2026, 10, 16, 9, 5) / 1000, NOW, 0) === 'Today 09:05');
   check('when: yesterday', F.whenLabel(Date.UTC(2026, 10, 15, 22, 3) / 1000, NOW, 0) === 'Yesterday 22:03');
   check('when: older', F.whenLabel(Date.UTC(2026, 10, 12, 7, 0) / 1000, NOW, 0) === 'Nov 12 07:00');
   const added = Date.UTC(2026, 10, 15, 22, 3) / 1000;
   const tv = F.timingView({ activeSecs: 2466, finishedAt: added + 2640, addedAt: added, sessionBytes: 2466 * 3.2 * MBy, bytesWifi: 7 * GB, bytesMobile: 212 * MBy, seedingSecs: 3600, uploaded: 2 * GB }, NOW, 0);
-  check('timing: took and average', tv.known && tv.tookLabel === 'Took' && tv.took === '41 min 6 s' && tv.avg === '3.2 MB/s');
+  check('timing: took and average', tv.known && tv.tookLabel === '耗时' && tv.took === '41 min 6 s' && tv.avg === '3.2 MB/s');
   check('timing: the two parts add up', tv.span.total === 2640 && tv.span.downloading + tv.span.waiting === 2640 && tv.span.waiting === 174);
   check('timing: added and finished', tv.added === 'Yesterday 22:03' && tv.finished === 'Yesterday 22:47');
   check('timing: network and seeding', tv.network.mobile === 212 * MBy && tv.seeding === '1 h' && tv.uploaded === '2.0 GB');
   const run = F.timingView({ activeSecs: 334, finishedAt: 0, addedAt: added, sessionBytes: 334 * 13.9 * MBy }, NOW, 0);
-  check('timing while downloading', run.tookLabel === 'Downloading for' && run.took === '5 min 34 s' && run.finished === null && run.span === null);
+  check('timing while downloading', run.tookLabel === '下载用时' && run.took === '5 min 34 s' && run.finished === null && run.span === null);
   const pre = F.timingView({ activeSecs: 0, finishedAt: 0 }, NOW, 0);
   check('timing before 0.26 is unknown, never made up', !pre.known && pre.took === null && pre.avg === null && pre.network === null);
   check('average shown for a 2 s download (bytes / time)', F.timingView({ activeSecs: 2, finishedAt: added + 2, sessionBytes: 10 * MBy }, NOW, 0).avg === '5.0 MB/s');
   check('no average without bytes or time', F.timingView({ activeSecs: 0, sessionBytes: 5 * MBy }, NOW, 0).avg === null && F.timingView({ activeSecs: 4, sessionBytes: 0 }, NOW, 0).avg === null);
   const sub = F.timingView({ activeSecs: 0, addedAt: added, finishedAt: added + 1, sessionBytes: 614 * 1024 }, NOW, 0);
-  check('sub-second download shows under 1 s and wall-clock avg', sub.known && sub.tookLabel === 'Took' && sub.took === 'under 1 s' && sub.avg === '614 KB/s');
+  check('sub-second download shows under 1 s and wall-clock avg', sub.known && sub.tookLabel === '耗时' && sub.took === 'under 1 s' && sub.avg === '614 KB/s');
   check('sub-second Timing sheet agrees with detail row', sub.span.totalLabel === '1 s' && sub.span.downloadingLabel === 'under 1 s');
   const instant = F.timingView({ activeSecs: 0, addedAt: added, finishedAt: added, sessionBytes: 614 * 1024 }, NOW, 0);
   check('instant finish (same second) shows under 1 s and no made-up avg', instant.known && instant.took === 'under 1 s' && instant.avg === null && instant.span.totalLabel === 'under 1 s' && instant.span.downloadingLabel === 'under 1 s');
@@ -295,7 +295,7 @@ async function main() {
   const layout = read('app/_layout.tsx');
   const settings = read('app/(tabs)/settings.tsx');
   check('stats route is declared inside a guard', /Stack\.Screen name="stats"/.test(layout));
-  check('Settings has a Stats row', /title: 'Stats'|title="Stats"/.test(settings) && /\/stats/.test(settings));
+  check('Settings has a Stats row', /title: '统计'|title="统计"/.test(settings) && /\/stats/.test(settings));
   check('the screen reads one slice of the stats store', /getStatsStore/.test(screen) && /store\s*\.slice\(sr\)/.test(screen) && /cardsOf/.test(screen));
   check('the screen respects Keep stats', /keepStats/.test(screen) && /setStatsPrefs/.test(screen));
   const all = ['app/stats.tsx', ...fs.readdirSync(path.join(root, 'components/stats')).map((f) => `components/stats/${f}`)].map(read).join('\n');
@@ -339,10 +339,10 @@ async function main() {
     const TK = await import('../utils/stats/ticket.ts');
     const CP = await import('../constants/copy.ts');
     const dir = fs.readdirSync(path.join(root, 'components/stats'));
-    for (const f of ['Overview', 'Cargo', 'Saved', 'Speed', 'Blocker', 'Records']) check(`${f}Section is its own file`, dir.includes(`${f}Section.tsx`));
+    for (const f of ['概览', 'Cargo', '已保存', '速度', '拦截', '记录']) check(`${f}Section is its own file`, dir.includes(`${f}Section.tsx`));
     // The words stay plain (no train words for where downloads came from), and the section pills sit on no line.
     const copyTxt = fs.readFileSync(path.join(__dirname, '../constants/copy.ts'), 'utf8');
-    check('stats words are plain: Where from and Top sites, no cargo or stations', /cargo: 'Where from'/.test(copyTxt) && /title: 'Top sites'/.test(copyTxt) && !/Top stations|main station|your cargo/.test(copyTxt));
+    check('stats words are plain: Where from and Top sites, no cargo or stations', /cargo: '来源'/.test(copyTxt) && /title: '主要网站'/.test(copyTxt) && !/Top stations|main station|your cargo/.test(copyTxt));
     check('the section pills have no line under them', !/bar: \{[^}]*borderBottom/.test(fs.readFileSync(path.join(__dirname, '../app/stats.tsx'), 'utf8')));
     check('the dropped StatsKit is gone and nothing imports it', !dir.includes('StatsKit.tsx') && !all.includes('StatsKit'));
     const scr2 = read('app/stats.tsx');

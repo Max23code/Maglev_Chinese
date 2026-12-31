@@ -36,7 +36,7 @@ async function searchOnce(query: string, category: Watch['category']) {
     signal: ac.signal,
   });
   const answered = update.sources.some((s) => s.state === 'done' || s.state === 'empty');
-  if (!answered) throw new Error('no source answered');
+  if (!answered) throw new Error('没有源响应');
   return update.results;
 }
 

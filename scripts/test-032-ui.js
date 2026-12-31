@@ -24,11 +24,11 @@ async function main() {
   const F = await import('../utils/downloadFolder.ts');
   const fail = () => { throw new Error('must not be called'); };
   check('cancelled pick', (await F.pickFolderForThisDownload(async () => ({ cancelled: true }))).kind === 'cancelled');
-  const direct = await F.pickFolderForThisDownload(async () => ({ ok: true, uri: 'content://x', displayName: 'Movies', mode: 'direct', path: '/storage/emulated/0/Movies' }));
-  check('direct folder gives its path and name', direct.kind === 'ok' && direct.path === '/storage/emulated/0/Movies' && direct.label === 'Movies');
-  const picked = {ok:true, uri:'content://com.android.externalstorage.documents/tree/ABCD-1234%3AMovies', displayName:'Movies', mode:'staging', path:null, permissionPersisted:true, stagingPath:'/private/Staging/.picked/abc'};
+  const direct = await F.pickFolderForThisDownload(async () => ({ ok: true, uri: 'content://x', displayName: '电影', mode: 'direct', path: '/storage/emulated/0/Movies' }));
+  check('direct folder gives its path and name', direct.kind === 'ok' && direct.path === '/storage/emulated/0/Movies' && direct.label === '电影');
+  const picked = {ok:true, uri:'content://com.android.externalstorage.documents/tree/ABCD-1234%3AMovies', displayName:'电影', mode:'staging', path:null, permissionPersisted:true, stagingPath:'/private/Staging/.picked/abc'};
   const card = await F.pickFolderForThisDownload(async () => picked);
-  check('Android 14 card outside Download keeps its own staging path and label', card.kind === 'staging' && card.path === picked.stagingPath && card.label === 'Movies');
+  check('Android 14 card outside Download keeps its own staging path and label', card.kind === 'staging' && card.path === picked.stagingPath && card.label === '电影');
   check('lost grant cannot use a staging path', (await F.pickFolderForThisDownload(async () => ({...picked, permissionPersisted:false}))).kind === 'unsupported');
   const settingsPage = read('app/settings/storage.tsx');
   const moduleSource = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/MaglevEngineModule.kt');
@@ -51,7 +51,7 @@ async function main() {
   const choice = { kind: 'folder', path: card.path, stagedLabel: card.label };
   const preview = choices.saveCardPreview({ choice, rootDisplay: 'Download/Maglev' });
   check('the card explains staging without showing a private path',
-    preview.destination === 'Movies' && /space on your phone/.test(preview.note));
+    preview.destination === '电影' && /space on your phone/.test(preview.note));
   check('a one-off staged folder reaches the add with sorting off',
     choices.saveTarget(choice, null).folder === picked.stagingPath && !choices.saveTarget(choice, null).sort);
   const staged = await F.pickFolderForThisDownload(async () => ({ ok: true, uri: 'content://x', displayName: 'SD card', mode: 'staging', path: null }));
@@ -78,9 +78,9 @@ async function main() {
   console.log('Copy: engine -> downloader');
   const copy = read('constants/copy.ts');
   const addErr = read('utils/addErrorNotice.ts');
-  check("engineError title is \"The downloader didn't start\"", /engineError: \{\s*title: "The downloader didn't start"/.test(copy));
-  check("engineStopped title is 'The downloader stopped'", /title: 'The downloader stopped'/.test(copy));
-  check("button is 'Start the downloader'", /START_ENGINE_LABEL = 'Start the downloader'/.test(addErr));
+  check("engineError title is \"The downloader didn't start\"", /engineError: \{\s*title: "下载器没有启动"/.test(copy));
+  check("engineStopped title is '下载器已停止'", /title: '下载器已停止'/.test(copy));
+  check("button is '启动下载器'", /START_ENGINE_LABEL = '启动下载器'/.test(addErr));
   const errScreen = read('app/engine-error.tsx');
   check('error screen messages say downloader', /The downloader took too long to start\./.test(errScreen) && /The downloader didn't say why\./.test(errScreen));
   check("assistant NOT_READY says downloader", /The downloader isn't ready yet\./.test(read('utils/assistant/toolRunner.ts')));
@@ -99,7 +99,7 @@ async function main() {
     const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'peer-list-'));
     const cache = path.join(dir, 'cache');
     const source = path.join(cache, 'DocumentPicker', 'uuid.p2p');
-    const docs = path.join(dir, 'files');
+    const docs = path.join(dir, '个文件');
     const storage = {
       documentDirectory: pathToFileURL(docs).href + '/',
       cacheDirectory: pathToFileURL(cache).href + '/',
@@ -149,8 +149,8 @@ async function main() {
     }
   }
   const advanced = read('app/settings/network-advanced.tsx');
-  check('Network keeps Wi-Fi only, mobile data, VPN', ['Wi-Fi only', 'Share on mobile data', 'Only download over a VPN'].every((t) => network.includes(`title="${t}"`)));
-  for (const t of ['Incoming port', 'UPnP', 'DHT', 'Local peer discovery', 'SOCKS5 proxy', 'Block bad addresses']) {
+  check('Network keeps Wi-Fi only, mobile data, VPN', ['仅 Wi-Fi', '使用移动数据分享', '仅通过 VPN 下载'].every((t) => network.includes(`title="${t}"`)));
+  for (const t of ['传入端口', 'UPnP', 'DHT', '本地节点发现', 'SOCKS5 proxy', '拦截恶意地址']) {
     check(`'${t}' moved to Advanced`, advanced.includes(`title="${t}"`) && !network.includes(`title="${t}"`));
   }
   check('Network links to the Advanced page', /router\.push\('\/settings\/network-advanced'/.test(network));
@@ -172,15 +172,15 @@ async function main() {
   check('reads the block list state and rules', (() => { const r = S.readNetworkStatus({ blocklist: { state: 'on', rules: 1200 } }); return r.blocklist.state === 'on' && r.blocklist.rules === 1200; })());
   check('ignores a block list state it does not know', S.readNetworkStatus({ blocklist: { state: 'weird', rules: 3 } }).blocklist === null);
   const un = S.blocklistSubtitle('list.p2p', { state: 'unreadable', rules: 0 });
-  check("unreadable: danger subtitle \"Couldn't read the block list\"", un.danger === true && un.text === "Couldn't read the block list");
+  check("unreadable: danger subtitle \"Couldn't read the block list\"", un.danger === true && un.text === "无法读取屏蔽列表");
   const on = S.blocklistSubtitle('list.p2p', { state: 'on', rules: 1200 });
   check('on: file name and rule count', !on.danger && on.text === 'list.p2p · 1200 rules');
   check('on: one rule is singular', S.blocklistSubtitle('a', { state: 'on', rules: 1 }).text === 'a · 1 rule');
-  check('no file and no status: "No file chosen"', S.blocklistSubtitle('', null).text === 'No file chosen');
+  check('no file and no status: "未选择文件"', S.blocklistSubtitle('', null).text === '未选择文件');
 
   const banner = read('components/settings/NetworkRestartBanner.tsx');
-  check('banner says "Restart the downloader to apply these changes" with a Restart action',
-    /restartTitle: 'Restart the downloader to apply these changes'/.test(read('constants/copy.ts')) && /restartAction: 'Restart'/.test(read('constants/copy.ts')) && /copy\.restartTitle/.test(banner));
+  check('banner says "重启下载器以应用这些更改" with a Restart action',
+    /restartTitle: '重启下载器以应用这些更改'/.test(read('constants/copy.ts')) && /restartAction: '重启'/.test(read('constants/copy.ts')) && /copy\.restartTitle/.test(banner));
   check('restart calls the module restartEngine when present and treats ok:false as a failure', /typeof maglevEngine\.restartEngine === 'function'/.test(banner) && /ok === false/.test(banner));
   check('restart has a busy state and notices for done and error', /setBusy\(true\)/.test(banner) && /copy\.restarted/.test(banner) && /copy\.restartFailed/.test(banner));
   check('banner appears on Network and Advanced', /NetworkRestartBanner/.test(network) && /NetworkRestartBanner/.test(advanced));

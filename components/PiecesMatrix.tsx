@@ -31,14 +31,14 @@ function PiecesMatrixBase({ cells, totalPieces }: PiecesMatrixProps) {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Pieces</Text>
+        <Text style={styles.title}>分块</Text>
         <Text style={styles.meta}>{cells === null ? 'Loading…' : totalPieces > 0 ? `${totalPieces} total` : '—'}</Text>
       </View>
 
       <View
         style={styles.grid}
         accessible
-        accessibilityLabel={`Pieces: ${counts.have} complete, ${counts.partial} partial, ${counts.missing} missing, shown as a 16 by 16 grid`}
+        accessibilityLabel={`分块：${counts.have} 个完整，${counts.partial} 个部分，${counts.missing} 个缺失，以 16×16 网格显示`}
       >
         {ROWS.map((r) => (
           <PieceRow key={r} values={ROWS.map((c) => cells?.[r * SIDE + c] ?? 0).join('')} colors={colors} styles={styles} />

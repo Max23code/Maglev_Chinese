@@ -167,9 +167,9 @@ const base = (over = {}) => ({ schema: 1, serial: 2026111402, generatedAt: '2026
   const publicRow = { ...parsed('public', prowlarr('public') + proxy, 100),
     magnet: magnet.buildMagnet(A, 'Example'), torrentUrl: 'https://public.example/file.torrent' };
   const priority = ['public', 'bare', 'tracked'];
-  for (const type of ['private', 'unknown', 'public']) {
-    const bare = parsed('bare', type === 'unknown' ? '' : prowlarr(type), 90);
-    const tracked = parsed('tracked', (type === 'unknown' ? '' : jackett(type)) + enclosed, 1);
+  for (const type of ['private', '未知', 'public']) {
+    const bare = parsed('bare', type === '未知' ? '' : prowlarr(type), 90);
+    const tracked = parsed('tracked', (type === '未知' ? '' : jackett(type)) + enclosed, 1);
     for (const rows of [[bare, tracked], [tracked, bare], [publicRow, tracked], [tracked, publicRow],
       ...(type === 'public' ? [] : [[bare, publicRow], [publicRow, bare]])]) {
       const expected = rows.includes(tracked) ? privateMagnet : type === 'private' ? '' : plain;
@@ -946,7 +946,7 @@ const base = (over = {}) => ({ schema: 1, serial: 2026111402, generatedAt: '2026
       check('a manual result that expires while waiting cannot cover the source row', eq(runs, ['both']), runs);
     } finally { Date.now = originalNow; }
   }
-  const body = JSON.stringify(base({ serial: 10, sources: { nyaa: { enabled: false, note: 'Down' } } }));
+  const body = JSON.stringify(base({ serial: 10, sources: { nyaa: { enabled: false, note: '下载' } } }));
   const ENDPOINTS = { src: C.SOURCES_URL, sig: C.SIGNATURE_URL };
   function harness(o = {}) {
     const log = { fetched: [], applied: [], ad: [], marked: [], states: [] };
@@ -2529,7 +2529,7 @@ const base = (over = {}) => ({ schema: 1, serial: 2026111402, generatedAt: '2026
   h = harness({ ad: { ok: false, code: 'NO_WEBVIEW', skipped: true } });
   await C.runListCheck(h.d, { manual: true, part: 'ad' });
   check('Check now with no browser to block for says so', eq(h.state().ad, { kind: 'skipped', reason: 'noBrowser' }));
-  // A list that is on but not in use yet: neither "Up to date" nor "no browser".
+  // A list that is on but not in use yet: neither "已是最新" nor "no browser".
   h = harness({ ad: { ok: false, code: 'LIST_WAITING', skipped: true } });
   await C.runListCheck(h.d, { manual: true, part: 'ad' });
   check('Check now beside a list that is on and not in use claims nothing', eq(h.state().ad, { kind: 'skipped' }));

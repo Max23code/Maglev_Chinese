@@ -37,10 +37,10 @@ const PING_TOOL = {
   type: 'function',
   function: {
     name: 'ping',
-    description: 'Reports that the tool call worked.',
+    description: '报告工具调用成功。',
     parameters: {
       type: 'object',
-      properties: { ok: { type: 'boolean', description: 'Always true.' } },
+      properties: { ok: { type: 'boolean', description: '始终为真。' } },
       required: ['ok'],
     },
   },
@@ -51,8 +51,8 @@ export function buildProbeBody(model: string): string {
     model,
     stream: false,
     messages: [
-      { role: 'system', content: 'You are a connection test. Answer by calling a tool.' },
-      { role: 'user', content: 'Call the ping tool with ok set to true.' },
+      { role: 'system', content: '你是一个连接测试。通过调用工具来作答。' },
+      { role: 'user', content: '调用 ping 工具，将 ok 设为 true。' },
     ],
     tools: [PING_TOOL],
     // "auto", never a forced tool: some providers return 400 for a forced tool_choice (design 8.2).

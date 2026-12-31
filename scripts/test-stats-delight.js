@@ -280,8 +280,8 @@ async function main() {
   console.log('settings order');
   const settings = read('app/(tabs)/settings.tsx');
   const appAt = settings.indexOf('const appRows');
-  const about = settings.indexOf("title: 'About'", appAt);
-  const updates = settings.indexOf("title: 'Updates'", appAt);
+  const about = settings.indexOf("title: '关于'", appAt);
+  const updates = settings.indexOf("title: '更新'", appAt);
   const map = settings.indexOf('appRows.map');
   const statsRow = settings.indexOf('<StatsRow />', map);
   check('App rows are About, then Updates', appAt > 0 && about > appAt && updates > about);

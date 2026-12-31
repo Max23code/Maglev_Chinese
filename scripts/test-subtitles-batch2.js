@@ -221,7 +221,7 @@ const epQ = (over = {}) => ({ fileName: 'Breaking.Bad.S05E16.720p.HDTV.mkv', vid
   check('language page: rows with id, path and release', f2Rows.length === 7 && f2Rows[0].id === '3703203' && f2Rows[0].path === '/subtitles/inception/english/3703203' && f2Rows[0].releaseName === 'Inception.2010.x264 YIFY', JSON.stringify(f2Rows[0]));
   check('language page: HI marker in the release name', f2Rows.filter((r) => r.hearingImpaired).length === 1 && f2Rows.find((r) => r.hearingImpaired).releaseName.endsWith('HI'));
   check('episode filter: exact episode and season packs only', f2m.rowFitsEpisode({ allNames: 'Show.S05E16.720p' }, 5, 16) && !f2m.rowFitsEpisode({ allNames: 'Show.S05E15.720p' }, 5, 16) && f2m.rowFitsEpisode({ allNames: 'Show Complete Season 5' }, 5, 16));
-  check('download button', f2m.parseDownloadPath(text('subf2m', 'subtitle-page_inception_english_3703203.html')) === '/subtitles/inception/english/3703203/download');
+  check('下载按钮', f2m.parseDownloadPath(text('subf2m', 'subtitle-page_inception_english_3703203.html')) === '/subtitles/inception/english/3703203/download');
   check('language folders: user order, regional codes, at most 3', eq(f2m.languageFolders(['pt-BR', 'es-419', 'xx', 'de', 'fr']), ['brazillian-portuguese', 'spanish', 'german']));
   {
     const log = fakeFetch([
@@ -237,7 +237,7 @@ const epQ = (over = {}) => ({ fileName: 'Breaking.Bad.S05E16.720p.HDTV.mkv', vid
     check('search: HI flag on the candidate', found.some((x) => x.hearingImpaired === true));
     const p = await f2m.subf2m.download(found[0], c);
     check('download: page, then the zip with the page as referer', p.kind === 'zip' && log[log.length - 1].headers.Referer === 'https://subf2m.co/subtitles/inception/english/3703203');
-    fakeFetch([[() => true, () => ({ status: 429, body: 'slow down' })]]);
+    fakeFetch([[() => true, () => ({ status: 429, body: '减速' })]]);
     let err;
     try {
       await f2m.subf2m.search(movieQ(), c);

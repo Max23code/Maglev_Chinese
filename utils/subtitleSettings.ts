@@ -20,7 +20,7 @@ export function hasOpenSubtitlesKey(): boolean {
 
 /** "Phone language (English)": what the empty list follows. */
 export function phoneLanguageLabel(locale: string | null | undefined = phoneLocale()): string {
-  return `Phone language (${languageName(defaultLanguages(locale)[0])})`;
+  return `手机语言（${languageName(defaultLanguages(locale)[0])}）`;
 }
 
 /** The value shown on the Languages row. */
@@ -63,17 +63,17 @@ const MATCH_LABEL = { hash: 'fingerprint', name: 'name', imdb: 'IMDb' } as const
 /** "By fingerprint and name". */
 function matchesLine(matches: SubtitleProvider['matches']): string {
   const parts = matches.map((m) => MATCH_LABEL[m]);
-  if (parts.length === 0) return 'By name';
+  if (parts.length === 0) return '按名称';
   if (parts.length === 1) return `By ${parts[0]}`;
-  return `By ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `由 ${parts.slice(0, -1).join(', ')} 和 ${parts[parts.length - 1]} 提供`;
 }
 
 /** "Many languages", or up to three names and a count. */
 function languagesLine(languages: SubtitleProvider['languages']): string {
-  if (languages === 'many') return 'Many languages';
-  if (languages.length === 0) return 'Few languages';
+  if (languages === 'many') return '多种语言';
+  if (languages.length === 0) return '少数语言';
   const names = languages.map(languageName);
-  return names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`;
+  return names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} 等 ${names.length - 3} 种`;
 }
 
 export interface SourceRow {
@@ -119,6 +119,6 @@ export function sourceRows(
 
 /** The row value on the Settings > Subtitles page: "3 on", or "None yet" with an empty registry. */
 export function sourcesValue(rows: readonly SourceRow[]): string {
-  if (rows.length === 0) return 'None yet';
+  if (rows.length === 0) return '暂无';
   return `${rows.filter((r) => r.on).length} on`;
 }

@@ -3,7 +3,7 @@
  * Add-flow wording and folder contract.
  *
  * Maglev adds torrents AND plain links, so the generic entry screen must not call itself
- * "Add torrent", the field must not hint a magnet only, add-download must let the user pick the
+ * "添加种子", the field must not hint a magnet only, add-download must let the user pick the
  * folder (DownloadOptions.folder defaults to the active target in EngineHost.addDownload), and the
  * empty Transfers screen and clipboard chip must speak about links too.
  */
@@ -21,7 +21,7 @@ function check(name, ok) {
 const addTorrent = read('app', 'add-torrent.tsx');
 const addDownload = read('app', 'add-download.tsx');
 {
-  const retry = addDownload.match(/label: 'Try again', onPress: (\(\) => void submit\(urlRef\.current, [^}]+?\))/)?.[1];
+  const retry = addDownload.match(/label: '重试', onPress: (\(\) => void submit\(urlRef\.current, [^}]+?\))/)?.[1];
   const calls = [];
   const allowLanRef = { current: true };
   if (retry) {
@@ -43,34 +43,34 @@ const fab = read('components', 'FloatingActionButton.tsx');
 
 const inputStart = addTorrent.indexOf('// ---------- Input');
 const inputBlock = inputStart >= 0 ? addTorrent.slice(inputStart) : addTorrent.slice(-2500);
-check('entry screen is titled "Add a link"', /<Screen title=\{params\.multiple \? addMenu\.multipleTitle : 'Add a link'\}/.test(inputBlock));
-check('entry screen is not titled "Add torrent"', !/<Screen title="Add torrent"/.test(inputBlock));
-check('input label is "Link" and the help names videos, pages, files and torrents', /label="Link"/.test(addTorrent) && /: 'A video, web page, file, magnet or \.torrent link'\}/.test(addTorrent) && !addTorrent.includes('info hash"'));
-check('placeholder is not a magnet URI', !/placeholder="magnet:/.test(addTorrent) && /placeholder="Paste a link"/.test(addTorrent));
-check('Open .torrent file is kept', addTorrent.includes('Open .torrent file'));
+check('entry screen is titled "添加链接"', /<Screen title=\{params\.multiple \? addMenu\.multipleTitle : '添加链接'\}/.test(inputBlock));
+check('entry screen is not titled "添加种子"', !/<Screen title="添加种子"/.test(inputBlock));
+check('input label is "链接" and the help names videos, pages, files and torrents', /label="链接"/.test(addTorrent) && /: 'A video, web page, file, magnet or \.torrent link'\}/.test(addTorrent) && !addTorrent.includes('info hash"'));
+check('placeholder is not a magnet URI', !/placeholder="magnet:/.test(addTorrent) && /placeholder="粘贴链接"/.test(addTorrent));
+check('Open .torrent file is kept', addTorrent.includes('打开 .torrent 文件'));
 
 const blocked = addDownload.split("if (phase === 'error' && errorView?.primary === 'blocked') {")[1]?.split('</Screen>')[0];
 check('blocked link keeps Network settings available while checking or resolving a duplicate',
-  /\(duplicate\.checking \|\| duplicate\.recovery \|\| duplicate\.hit\)[\s\S]*label="Open settings"[\s\S]*router\.push\('\/settings\/network'\)/.test(blocked ?? ''));
+  /\(duplicate\.checking \|\| duplicate\.recovery \|\| duplicate\.hit\)[\s\S]*label="打开设置"[\s\S]*router\.push\('\/settings\/network'\)/.test(blocked ?? ''));
 check('blocked link pushes the typed Network route so Back returns to Add a link',
-  blocked?.includes("label: 'Open settings', onPress: () => router.push('/settings/network')")
-  && read('app', 'settings', 'network.tsx').includes('<SettingsPage title="Network">')
+  blocked?.includes("label: '打开设置', onPress: () => router.push('/settings/network')")
+  && read('app', 'settings', 'network.tsx').includes('<SettingsPage title="网络">')
   && read('components', 'settings', 'SettingsParts.tsx').includes('onBack={() => router.back()}'));
 
 check('Add anyway submits the original blocked link without reusing a stale probe name',
-  blocked?.includes("label: 'Add anyway', onPress: () => void start(true)")
+  blocked?.includes("label: '仍然添加', onPress: () => void start(true)")
   && addDownload.includes('const renamed = !fromError && probe')
   && addDownload.includes('await startDownload(urlRef.current, {'));
 
 const saveToCard = read('components', 'add', 'SaveToCard.tsx');
 const useSaveTo = read('components', 'add', 'useSaveTo.ts');
-check('add-download has a Save to card', /<SaveToCard/.test(addDownload) && /title: 'Save to'/.test(read('constants', 'copy.ts')));
+check('add-download has a Save to card', /<SaveToCard/.test(addDownload) && /title: '保存到'/.test(read('constants', 'copy.ts')));
 check('add-download can pick a folder from the phone', /maglevEngine\.pickFolder\(\)/.test(useSaveTo) && /Choose from phone/.test(read('constants', 'copy.ts')));
 check('the Save to card keeps 44px chips and rows', /<Chip/.test(saveToCard) && /<ListRow/.test(saveToCard) && !/numberOfLines/.test(saveToCard));
 
 check('empty state copy mentions links and torrents', /Nothing downloading/.test(copy) && /link/i.test(copy.match(/none:\s*\{[^}]*\}/)[0]) && /torrent/i.test(copy.match(/none:\s*\{[^}]*\}/)[0]));  // 0.15: new title
 // 0.15: Search and Browser are now always-shown tiles (required props), not optional quiet buttons.
-check('empty state offers Search and Browser tiles', /onSearch:/.test(empty) && /onBrowse:/.test(empty) && /title="Search"/.test(empty) && /title="Browser"/.test(empty));
+check('empty state offers Search and Browser tiles', /onSearch:/.test(empty) && /onBrowse:/.test(empty) && /title="Search"/.test(empty) && /title="浏览器"/.test(empty));
 check('empty state tiles are wired to Search and Browser', /onPress=\{onSearch\}/.test(empty) && /onPress=\{onBrowse\}/.test(empty));
 check('clipboard copy works for any link', /Add the link you copied/.test(copy) && !/Magnet link in clipboard/.test(copy));
 check('the message bar offers the copied link by its name or host', /clipboardLabel\((p\.)?clip\)/.test(bar) && /new URL|host/i.test(read('constants', 'clipboardCopy.ts')));
@@ -79,7 +79,7 @@ check('FAB label mentions link and torrent', /Add a link or torrent/.test(fab));
 // Add multiple links: the + menu row, the paste box and the review list.
 const indexTabs = read('app', '(tabs)', 'index.tsx');
 const links = read('app', 'add-links.tsx');
-check('+ menu has Add multiple links and opens the paste box', /multipleTitle: 'Add multiple links'/.test(copy) && /onAddMultiple=\{\(\) => router\.push\(\{ pathname: '\/add-torrent', params: \{ multiple: '1' \} \}\)\}/.test(indexTabs));
+check('+ menu has Add multiple links and opens the paste box', /multipleTitle: '添加多个链接'/.test(copy) && /onAddMultiple=\{\(\) => router\.push\(\{ pathname: '\/add-torrent', params: \{ multiple: '1' \} \}\)\}/.test(indexTabs));
 check('paste box counts links, offers Review and Import a .txt file', /Import a \.txt file/.test(copy) && /linkBatchCopy\.review\(found\.length\)/.test(addTorrent) && /type: \['text\/plain'\]/.test(addTorrent) && /MAX_TEXT_BYTES/.test(addTorrent));
 check('review list is a screen and routes engine-first', /name="add-links"/.test(read('app', '_layout.tsx')) && /AddLinksScreen/.test(links));
 check('every addable kind can be ticked and the options sheet is there', !/ADDABLE/.test(links) && /linkQueueStart/.test(links) && /router\.dismissTo\('\/'\)/.test(links) && !/linkQueueUndo/.test(links) && /useSaveTo\(\{ batch: true/.test(links) && /mobileDataCountLine/.test(links));
@@ -181,7 +181,7 @@ async function finder() {
 
   const { MaglevMockEngine } = await import('../modules/maglev-engine/src/MaglevMockEngine.ts');
   const eng = new MaglevMockEngine();
-  const started = await eng.linkQueueStart({ title: 'Links', paused: false, quality: 'best', entries: [{ kind: 'file', url: 'https://example.com/a.zip' }, { kind: 'video', url: 'https://www.youtube.com/watch?v=x' }] });
+  const started = await eng.linkQueueStart({ title: '链接', paused: false, quality: 'best', entries: [{ kind: 'file', url: 'https://example.com/a.zip' }, { kind: 'video', url: 'https://www.youtube.com/watch?v=x' }] });
   const listed = started.ok ? (await eng.videoWorkList()).queues.find((q) => q.id === started.id) : null;
   check('mock batch adds files, counts them and lists as a batch', started.ok && listed && listed.batch === true && listed.counts.added === 1 && listed.counts.failed === 1 && listed.entries.length === 0 && eng.downloads.snapshots().length === 1 && eng.downloads.snapshots()[0].origin === `${started.id}:e0`);
   const got = started.ok ? await eng.linkQueueGet(started.id) : null;
@@ -192,7 +192,7 @@ async function finder() {
   check('mock Undo removes what the batch added, twice is fine', undone.ok && again.ok && eng.downloads.snapshots().length === 0 && after.queue.state === 'undone' && after.queue.entries[0].result === 'removed');
 
   const magnet = 'magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef01&dn=Batch';
-  const torrentBatch = await eng.linkQueueStart({ title: 'Torrent', paused: true, quality: 'best', entries: [{ kind: 'torrent', url: magnet }] });
+  const torrentBatch = await eng.linkQueueStart({ title: '种子', paused: true, quality: 'best', entries: [{ kind: 'torrent', url: magnet }] });
   const original = (await eng.listTorrents()).torrents.find((row) => row.name === 'Batch');
   const removedOriginal = original && (await eng.delete(original.id, false, original.transferInstance)).ok;
   const readded = await eng.addTorrent(magnet, { paused: true });
@@ -253,15 +253,15 @@ async function repairFlow() {
     const render = new Function('React', 'Screen', 'EmptyBlock', 'Button', 'meta', 'quickShareCopy', 'close', 'styles',
       'riskyBanner', 'addFailureBanner', 'adding', 'doAdd', 'repickQueue', outputText + '\nreturn render();');
     const screen = render({ createElement: (type, props, ...children) => ({ type, props, children }) },
-      'Screen', 'EmptyBlock', 'Button', { name: 'Saved', infoHash: 'match', canRepair: true },
-      { repair: 'Restore', repairNote: 'Your folder and file choices stay the same.' }, close, {},
+      'Screen', 'EmptyBlock', 'Button', { name: '已保存', infoHash: 'match', canRepair: true },
+      { repair: '恢复', repairNote: '你的文件夹和文件选择保持不变。' }, close, {},
       null, null, false, (...args) => calls.push(args), repickQueue);
     const detail = screen.children.find(node => node?.type === 'EmptyBlock').props.body;
     const action = screen.children.find(node => node?.type === 'Button').props;
     check('rendering repair does not submit an add', calls.length === 0);
     check(repickQueue ? 'queue repick discloses that Restore may resume and does not queue a new torrent' : 'direct Restore keeps its existing action',
       repickQueue ? /may resume/i.test(detail) && /won.t add.*queue/i.test(detail) && /allow resume/i.test(action.label) :
-        action.label === 'Restore' && detail === 'Your folder and file choices stay the same.');
+        action.label === '恢复' && detail === '你的文件夹和文件选择保持不变。');
     action.onPress();
     check('only the explicit repair action submits the preview hash', JSON.stringify(calls) === '[[true,false,"match"]]');
   }

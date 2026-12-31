@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static checks for link-download native actions: open folder, completion "Open", notification routing.
+// Static checks for link-download native actions: open folder, completion "打开", notification routing.
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');

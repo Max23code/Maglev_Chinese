@@ -40,7 +40,7 @@ export function createWatchStore(storage: SyncStorage, key = WATCH_KEY): WatchSt
       storage.setItemSync(key, latest => {
         const raw = latest === null ? [] : JSON.parse(latest);
         const current = normalizeWatches(raw);
-        if (!Array.isArray(raw) || current.length !== raw.length) throw new Error('Unreadable watches');
+        if (!Array.isArray(raw) || current.length !== raw.length) throw new Error('无法读取的监视项');
         return JSON.stringify(current.map((w, index) => {
           const check = list.find(row => row.id === w.id && row.query === w.query && row.category === w.category);
           if (!check || w.paused || check.lastCheckedAt <= w.lastCheckedAt) return raw[index];

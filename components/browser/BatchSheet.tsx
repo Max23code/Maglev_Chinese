@@ -221,8 +221,8 @@ export function BatchSheet({
       {/* Its own row: three buttons side by side would not fit at large text sizes. It downloads nothing, so a full phone still allows it. */}
       <Button label={queueCopy.addToQueue} variant="secondary" fullWidth disabled={list.length === 0 || gate.held || save.blocked} onPress={() => start(true)} />
       <ButtonPair>
-        <Button label="Start" fullWidth disabled={doesntFit || list.length === 0 || gate.held || save.blocked} onPress={() => start(false)} />
-        <Button label="Cancel" variant="secondary" fullWidth onPress={onClose} />
+        <Button label="开始" fullWidth disabled={doesntFit || list.length === 0 || gate.held || save.blocked} onPress={() => start(false)} />
+        <Button label="取消" variant="secondary" fullWidth onPress={onClose} />
       </ButtonPair>
     </View>
   );
@@ -240,7 +240,7 @@ export function BatchSheet({
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.head}>
-            <Text style={styles.meta}>{totals.knownCount > 0 ? foundTray.batchKnown(formatBytes(totals.knownBytes)) : 'Size unknown'}</Text>
+            <Text style={styles.meta}>{totals.knownCount > 0 ? foundTray.batchKnown(formatBytes(totals.knownBytes)) : '大小未知'}</Text>
             {installers && pinned !== 'installer' ? <Banner tone="warning" title={banners.browser.installer.title} body={banners.browser.installer.body} /> : null}
           </View>
         }

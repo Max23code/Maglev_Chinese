@@ -115,7 +115,7 @@ export function SupportSheet({ visible, onClose }: { visible: boolean; onClose: 
           <Text style={s.note}>{upi.note}</Text>
           <ButtonPair>
             <Button label={upi.copy} fullWidth onPress={() => void onCopy()} />
-            <Button label="Back" variant="secondary" fullWidth onPress={onBack} />
+            <Button label="返回" variant="secondary" fullWidth onPress={onBack} />
           </ButtonPair>
         </View>
       )}

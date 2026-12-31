@@ -26,7 +26,7 @@ check('sharing helper exists', exists('components/search/sharing.ts'));
 if (exists('components/search/sharing.ts')) {
   const s = require('../components/search/sharing.ts');
   check('0 seeders reads "0 seeders"', s.sharingBadge(0) === '0 seeders');
-  check('1 seeder reads "Low seeders: 1"', s.sharingBadge(1) === 'Low seeders: 1');
+  check('1 seeder reads "做种数低：1"', s.sharingBadge(1) === '做种数低：1');
   check('the hint says the limit is the torrent\'s, not the app\'s', /people sharing them/.test(s.sharingHint(0)) && /people sharing them/.test(s.sharingHint(1)) && s.sharingHint(5) === null);
   check('1 seeder is flagged low', typeof s.sharingBadge(1) === 'string' && s.isLowShare(1));
   check('12 seeders has no badge', s.sharingBadge(12) === null && !s.isLowShare(12));
@@ -80,21 +80,21 @@ check('settings page titles are sentence case', caps.length === 0, caps.join('; 
 const queue = read('components/settings/QueueSection.tsx');
 check('queue: no "Active seeds" / "Seed ratio limit"', !/Active seeds|Seed ratio limit/.test(queue) && /Sharing at once/.test(queue) && /Share until I have uploaded this many times the size/.test(queue));
 const copy = read('constants/copy.ts');
-check('copy: empty transfers title', /none: \{ title: 'Nothing downloading'/.test(copy));
-check('copy: Wi-Fi wait title', /waitingForNetwork: \{ title: 'Waiting for Wi-Fi' \}/.test(copy));
+check('copy: empty transfers title', /none: \{ title: '没有正在下载的内容'/.test(copy));
+check('copy: Wi-Fi wait title', /waitingForNetwork: \{ title: '正在等待 Wi-Fi' \}/.test(copy));
 
 // --- One toast: Search and Feeds raise the app's notice instead of a banner of their own that pushes the page down.
 check('no second toast component', !exists('components/search/Notice.tsx'));
 for (const [name, src] of [['Search', search], ['Feeds', feeds]]) {
   check(`${name} raises showNotice`, /showNotice\(/.test(src) && !/useNotice|NoticeBanner/.test(src));
 }
-check('Feeds says an add with the app notice and View', /showNotice\(\{ message: [^\n]*notices\.browser\.addedToTransfers[^\n]*actionLabel: 'View'/.test(feeds));
+check('Feeds says an add with the app notice and View', /showNotice\(\{ message: [^\n]*notices\.browser\.addedToTransfers[^\n]*actionLabel: '查看'/.test(feeds));
 {
   const { addErrorNotice, addErrorSnackbar } = require('../utils/addErrorNotice.ts');
   const say = (e, start) => addErrorSnackbar(addErrorNotice(e, start).notice);
   const [stopped, ms] = say({ code: 'NOT_INITIALIZED', message: "The download engine isn't running yet." }, () => {});
-  check('a stopped downloader keeps its reason, its button and 12 s', stopped.message === "The downloader stopped. It couldn't be started again." && stopped.actionLabel === 'Start the downloader' && stopped.error === true && ms === 12000, JSON.stringify([stopped, ms]));
-  check('a duplicate is a sentence, not an error', say({ code: 'DUPLICATE' })[0].message === 'Already in Transfers.' && !say({ code: 'DUPLICATE' })[0].error);
+  check('a stopped downloader keeps its reason, its button and 12 s', stopped.message === "The downloader stopped. It couldn't be started again." && stopped.actionLabel === '启动下载器' && stopped.error === true && ms === 12000, JSON.stringify([stopped, ms]));
+  check('a duplicate is a sentence, not an error', say({ code: 'DUPLICATE' })[0].message === '已在传输中。' && !say({ code: 'DUPLICATE' })[0].error);
   check('every add notice ends its sentences', ['DUPLICATE', 'INVALID_SOURCE', 'INTERNAL'].every((code) => /[.!?]$/.test(say({ code })[0].message)));
 }
 
@@ -145,7 +145,7 @@ function noticeApp() {
 
 async function notices() {
   const added = (a) => /Added to Transfers/.test(a.notice?.message ?? '');
-  const stopped = (a) => a.notice?.actionLabel === 'Start the downloader';
+  const stopped = (a) => a.notice?.actionLabel === '启动下载器';
   let a = noticeApp();
   await a.add();
   check('a stopped downloader offers Start', stopped(a), a.notice?.message);
@@ -181,7 +181,7 @@ async function notices() {
     a.showNotice({ message: 'Removed X.', actionLabel: 'Undo', onAction() {}, expiresAt }, ms);
     await a.add();
     check(`an add leaves a ${name} Undo up`, a.notice?.actionLabel === 'Undo', a.notice?.message);
-    a.showNotice({ message: 'Following Y.', actionLabel: 'Open Feeds', onAction() {} });
+    a.showNotice({ message: 'Following Y.', actionLabel: '打开订阅', onAction() {} });
     await a.flush();
     check(`so does any plain confirmation (${name})`, a.notice?.actionLabel === 'Undo', a.notice?.message);
     a.remove();

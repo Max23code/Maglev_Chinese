@@ -19,21 +19,21 @@ pub(super) struct FileRemovalSelection {
 
 pub(super) fn saved_load_error(member_denied: bool) -> EngineError {
     if member_denied {
-        EngineError::new(ErrorCode::MemberAccessDenied, "Maglev can't open that file. Check the file permission.")
+        EngineError::new(ErrorCode::MemberAccessDenied, "Maglev 无法打开该文件。请检查文件权限。")
     } else {
-        EngineError::new(ErrorCode::MetadataTimeout, "Couldn’t load this torrent. Retry or open its .torrent file.")
+        EngineError::new(ErrorCode::MetadataTimeout, "无法加载该种子。请重试或打开其 .torrent 文件。")
     }
 }
 
 fn longer_saved_file_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "A file in this torrent's folder is bigger than the torrent's file of the same name. Maglev left it alone.",
+        "此种子文件夹中的某个文件比种子中同名的文件更大。Maglev 未改动它。",
     )
 }
 
 fn membership_busy() -> EngineError {
-    EngineError::new(ErrorCode::Unsupported, "This torrent is changing. Try again in a moment.")
+    EngineError::new(ErrorCode::Unsupported, "该种子正在变化。请稍后重试。")
 }
 
 fn matches_restore_instance(row: Option<&TorrentMeta>, expected: &str) -> bool {
@@ -155,7 +155,7 @@ impl MaglevEngine {
     pub(super) fn retry_saved_with_ticket(
         &self, id: &str, hash: Id20, replacement: Option<Bytes>, ticket: Option<&str>,
     ) -> Result<(), EngineError> {
-        let runtime = self.runtime.try_lock().ok_or_else(|| EngineError::internal("Try again in a moment."))?;
+        let runtime = self.runtime.try_lock().ok_or_else(|| EngineError::internal("请稍后重试。"))?;
         if self.shutting_down.load(Ordering::SeqCst) || runtime.is_none() {
             return Err(EngineError::not_initialized());
         }
@@ -184,7 +184,7 @@ impl MaglevEngine {
                     } else {
                         meta.update(id, |row| row.host_ticket = None);
                     }
-                    return Err(EngineError::internal("Maglev couldn't save this torrent. Try again."));
+                    return Err(EngineError::internal("Maglev 无法保存该种子。请重试。"));
                 }
             }
         }
@@ -307,37 +307,37 @@ impl MaglevEngine {
             Some(HEALTH_FILES_MISSING) => {
                 return Err(EngineError::new(
                     ErrorCode::FilesMissing,
-                    "Some files are missing. Choose what to do with them first.",
+                    "部分文件缺失。请先选择如何处理。",
                 ))
             }
             Some(HEALTH_FILES_CHANGED) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Files were changed after downloading. Recheck them first.",
+                    "文件在下载后被改动。请先重新检查。",
                 ))
             }
             Some(HEALTH_FILES_FOREIGN) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Files from an earlier install are in this folder. Choose a folder first.",
+                    "该文件夹中有之前安装留下的文件。请先选择文件夹。",
                 ))
             }
             Some(HEALTH_FILES_MISMATCH) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "Some files here are different. Choose what to do with them first.",
+                    "这里的部分文件不同。请先选择如何处理。",
                 ))
             }
             Some(HEALTH_STORAGE_UNAVAILABLE) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "The SD card isn't there.",
+                    "SD 卡不存在。",
                 ))
             }
             Some(_) => {
                 return Err(EngineError::new(
                     ErrorCode::Unsupported,
-                    "No one is sharing this yet. Tap Keep trying.",
+                    "还没有人分享此内容。点按「继续尝试」。",
                 ))
             }
         }
@@ -353,7 +353,7 @@ impl MaglevEngine {
                 self.save_meta();
                 return Err(EngineError::new(
                     ErrorCode::FilesMissing,
-                    "Some downloaded files are missing. Recheck to download them again.",
+                    "部分已下载文件缺失。重新检查以再次下载。",
                 ));
             }
         }
@@ -680,13 +680,13 @@ impl MaglevEngine {
         if let Some((_, denied)) = self.session.deferred_status(id).filter(|(recheck, _)| !(allow_recheck && *recheck)) {
             return Err(EngineError::new(
                 if denied { ErrorCode::MemberAccessDenied } else { ErrorCode::MetadataTimeout },
-                "Retry this torrent or remove it and keep the files.",
+                "重试该种子，或将其移除并保留文件。",
             ));
         }
         if self.moves.lock().contains_key(id) {
             return Err(EngineError::new(
                 ErrorCode::Unsupported,
-                "This torrent is moving. Wait for the move to finish.",
+                "该种子正在移动。请等待移动完成。",
             ));
         }
         Ok(())
@@ -752,7 +752,7 @@ impl MaglevEngine {
         self.reject_if_moving(id)?;
         let bytes = h
             .with_metadata(|m| m.torrent_bytes.clone())
-            .map_err(|_| EngineError::internal("This torrent has no info to check yet"))?;
+            .map_err(|_| EngineError::internal("该种子暂无信息可供检查"))?;
         let only_files = only_files_override.or_else(|| h.only_files());
         let picked = folder.is_some();
         let folder = folder.unwrap_or_else(|| h.output_folder().to_string_lossy().into_owned());
@@ -913,7 +913,7 @@ impl MaglevEngine {
 
     pub fn delete(&self, id: &str, delete_files: bool) -> Result<(), EngineError> {
         if self.delete_as(id, delete_files, None, false)? {
-            return Err(EngineError::new(ErrorCode::Permission, "The torrent was removed, but some files couldn't be deleted"));
+            return Err(EngineError::new(ErrorCode::Permission, "种子已移除，但部分文件无法删除"));
         }
         Ok(())
     }
@@ -932,9 +932,9 @@ impl MaglevEngine {
         let deferred = self.session.is_restore_deferred(&id);
         let _runtime = if deferred {
             if delete_files {
-                return Err(EngineError::new(ErrorCode::Unsupported, "Choose Keep files until the torrent can load."));
+                return Err(EngineError::new(ErrorCode::Unsupported, "在种子加载前，请选择「保留文件」。"));
             }
-            let guard = self.runtime.try_lock().ok_or_else(|| EngineError::internal("Try again in a moment."))?;
+            let guard = self.runtime.try_lock().ok_or_else(|| EngineError::internal("请稍后重试。"))?;
             if self.shutting_down.load(Ordering::SeqCst) || guard.is_none() {
                 return Err(EngineError::not_initialized());
             }
@@ -969,7 +969,7 @@ impl MaglevEngine {
         let removal = if deferred {
             self.handle.block_on(self.session.forget_deferred(hash))
                 .map(|()| false)
-                .map_err(|_| EngineError::internal("Couldn’t remove this torrent. Try again."))
+                .map_err(|_| EngineError::internal("无法移除该种子。请重试。"))
         } else if had_handle {
             self.run(DELETE_TIMEOUT, async {
                 let before_delete = || {
@@ -1030,7 +1030,7 @@ impl MaglevEngine {
         self.reject_if_moving(&id)?;
         let h = self.find(hash).ok_or_else(EngineError::not_found)?;
         let indices: Vec<u32> = serde_json::from_str(indices_json)
-            .map_err(|_| EngineError::internal("The file selection couldn't be read"))?;
+            .map_err(|_| EngineError::internal("无法读取文件选择"))?;
         let set: HashSet<usize> = indices.into_iter().map(|i| i as usize).collect();
         let admission = self.downloads.admission();
         let stats = h.stats();
@@ -1040,9 +1040,9 @@ impl MaglevEngine {
             self.session.update_only_files(&h, &set).await.map_err(|e| {
                 let raw = format!("{e:#}");
                 if raw.contains("invalid value") {
-                    EngineError::new(ErrorCode::NotFound, "One of those files isn't in the torrent")
+                    EngineError::new(ErrorCode::NotFound, "其中一个文件不在该种子中")
                 } else {
-                    EngineError::internal("Couldn't change the file selection right now. Try again in a moment.")
+                    EngineError::internal("目前无法更改文件选择。请稍后重试。")
                 }
             })
         })??;
@@ -1071,7 +1071,7 @@ impl MaglevEngine {
             }))
         }).map_err(|_| EngineError::not_found())?;
         if self.selection_room(id, folder, proposed.total, proposed.progress).held {
-            return Err(EngineError::new(ErrorCode::DiskFull, "Free up space or choose fewer files."));
+            return Err(EngineError::new(ErrorCode::DiskFull, "请释放空间或选择更少的文件。"));
         }
         Ok(())
     }
@@ -1151,11 +1151,11 @@ impl MaglevEngine {
                         if raw.contains("invalid value") {
                             EngineError::new(
                                 ErrorCode::InvalidSource,
-                                "One of those files isn't in the torrent",
+                                "其中一个文件不在该种子中",
                             )
                         } else {
                             EngineError::internal(
-                                "Couldn't change the file selection right now. Try again in a moment.",
+                                "目前无法更改文件选择。请稍后重试。",
                             )
                         }
                     })
@@ -1181,7 +1181,7 @@ impl MaglevEngine {
     /// and `added_at` are not touched. A torrent that is checking or in error is refused with `UNSUPPORTED`.
     pub fn remove_files(&self, id: &str, files_json: &str, transfer_instance: &str) -> Result<serde_json::Value, EngineError> {
         let files = serde_json::from_str(files_json)
-            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "The file choices couldn't be read"))?;
+            .map_err(|_| EngineError::new(ErrorCode::InvalidSource, "无法读取文件选项"))?;
         let selection = FileRemovalSelection { transfer_instance: transfer_instance.to_owned(), files };
         self.remove_selected_files(id, &selection, false)
     }
@@ -1192,7 +1192,7 @@ impl MaglevEngine {
         let (id, hash) = Self::parse_id(id)?;
         let busy = || EngineError::new(
             ErrorCode::Unsupported,
-            "Wait until the torrent has been checked, then remove files",
+            "等种子检查完成后再移除文件",
         );
         let freed = self.run(DELETE_TIMEOUT, async {
             let _tick = self.tick_lock.lock().await;
@@ -1223,14 +1223,14 @@ impl MaglevEngine {
                 // Stop answers a missing-file prompt. A recovered file is not part of that decision.
                 if settle_missing {
                     if !folder.is_dir() {
-                        return Err(EngineError::new(ErrorCode::StorageUnavailable, "Maglev can't reach that folder right now"));
+                        return Err(EngineError::new(ErrorCode::StorageUnavailable, "Maglev 目前无法访问该文件夹"));
                     }
                     for index in &remove {
                         match std::fs::symlink_metadata(folder.join(&md.file_infos[*index].relative_filename)) {
                             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
                             Ok(_) => return Err(crate::transfer_instance::stale()),
                             Err(_) => return Err(EngineError::new(
-                                ErrorCode::StorageUnavailable, "Maglev can't check those files right now",
+                                ErrorCode::StorageUnavailable, "Maglev 目前无法检查这些文件",
                             )),
                         }
                     }
@@ -1304,11 +1304,11 @@ impl MaglevEngine {
                     return busy();
                 }
                 if raw.contains("invalid value") {
-                    return EngineError::new(ErrorCode::InvalidSource, "One of those files isn't in the torrent");
+                    return EngineError::new(ErrorCode::InvalidSource, "其中一个文件不在该种子中");
                 }
                 let (code, message) = classify_runtime_error(&raw);
                 if code == ErrorCode::Internal {
-                    EngineError::new(code, "Couldn't delete those files. Try again in a moment.")
+                    EngineError::new(code, "无法删除这些文件。请稍后重试。")
                 } else {
                     EngineError::new(code, message)
                 }
